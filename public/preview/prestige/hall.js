@@ -3,6 +3,11 @@ import {playerHead} from '../../assets/exact-player-profile.js';
 
 const date = value => new Date(value).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 const gold = value => value==null ? null : value.toLocaleString('en-US') + ' gold';
+const perkNames = {
+  second_ally_home: 'Second allied home',
+  extra_stall: 'Additional guild market stall',
+  second_vault: 'Second guild vault'
+};
 const sampleMode = new URLSearchParams(location.search).get('source') !== 'server';
 const art = file => new URL(file, import.meta.url).href;
 const badge = (tier, size) => el('img', {src:art('badge-' + tier + '.png'), width:size, height:size, alt:''});
@@ -44,7 +49,7 @@ function milestone(guildId, entry, tier, players) {
       const head=playerHead(player,32);
       head.alt=player.name?'':'Credited member';
       const profile=(sampleMode?'':'../')+'players.html#'+encodeURIComponent(player.id);
-      heads.append(player.name ? el('a',{href:profile},[head,player.name]) : head);
+      heads.append(el('a',{href:profile,'aria-label':player.name || 'View credited member profile'},[head,player.name]));
     }
     people.append(heads);
     const remaining=entry.creditedTotal-entry.credited.length;
@@ -90,7 +95,7 @@ function renderFirsts(snapshot) {
       first && !first.disbanded ? guildLink(first,tier.tier) : el('strong',{text:first?.name ?? 'Unclaimed'}),
       first && el('time',{datetime:first.reachedAt,text:date(first.reachedAt)}),
       first?.disbanded && el('span',{class:'tag tag-plain',text:'Disbanded'})]));
-    document.querySelector('#fees').append(el('li',{text:'Prestige ' + tier.roman + ' · ' + [gold(tier.fee), ...tier.perks.map(p=>p.split('_').join(' '))].join(' · ')}));
+    document.querySelector('#fees').append(el('li',{text:'Prestige ' + tier.roman + ' · ' + [gold(tier.fee), ...tier.perks.map(p=>perkNames[p])].join(' · ')}));
   }
 }
 
@@ -146,12 +151,12 @@ try {
     const response=await fetch(art('sample.json'));
     if(!response.ok) throw new Error('Sample unavailable');
     snapshot=await response.json();
-    players=(await api('players').catch(()=>({items:[]}))).items;
     status.textContent='Sample guilds and milestones · '+date(snapshot.generatedAt);
   } else {
     snapshot=await api('prestige');
     status.textContent=(snapshot.stale?'Last known standings':'Server standings')+' · Updated '+new Date(snapshot.generatedAt).toLocaleString();
   }
+  players=(await api('players').catch(()=>({items:[]}))).items;
   render(snapshot,new Map(players.map(player=>[player.id,player])));
 } catch {
   status.textContent=sampleMode?'Sample standings unavailable.':'Server standings unavailable.';
