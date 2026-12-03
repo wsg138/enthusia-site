@@ -130,3 +130,10 @@
   .rules-preview .rule { padding: 16px; }
   .rules-preview .head-block { padding: 15px 18px; }
 }
+
+.rules-preview .rule-detail {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #c56a27;
+  color: #ffe1bd;
+}
