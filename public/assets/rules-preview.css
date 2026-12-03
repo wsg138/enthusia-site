@@ -1,7 +1,8 @@
-.rules-preview {
+.en section.rules-preview {
   padding: 48px 0 72px;
   background: #790e0b;
   border-top: 4px solid #ffcb25;
+  box-shadow: none;
 }
 
 .rules-preview .rules-layout {
@@ -124,7 +125,7 @@
 .rules-preview .rule { scroll-margin-top: 24px; }
 
 @media (max-width: 860px) {
-  .rules-preview { padding: 24px 0 48px; }
+  .en section.rules-preview { padding: 24px 0 48px; }
   .rules-preview .rules-toc { padding: 18px; }
   .rules-preview .rule { padding: 16px; }
   .rules-preview .head-block { padding: 15px 18px; }
