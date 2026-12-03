@@ -1,0 +1,80 @@
+.rules-preview {
+  padding: 48px 0 72px;
+  background: #790e0b;
+  border-top: 4px solid #ffcb25;
+}
+
+.rules-preview .rules-layout {
+  gap: 28px;
+}
+
+.rules-preview .rules-toc {
+  background: #990f0c;
+  padding: 22px;
+}
+
+.rules-preview .rules-toc a {
+  color: #fff3d3;
+  border-bottom: 1px solid #d78022;
+  padding: 9px 8px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.rules-preview .rules-toc a:hover,
+.rules-preview .rules-toc a:focus-visible {
+  background: #ffca23;
+  color: #4b0c08;
+}
+
+.rules-preview .rule-section {
+  gap: 12px;
+}
+
+.rules-preview .head-block {
+  padding: 18px 22px;
+  border: 4px solid #460908;
+  background: #a71912;
+  box-shadow: inset 0 0 0 3px #e8af28, 5px 5px 0 #4c0908;
+}
+
+.rules-preview .head-block h2 {
+  color: #ffda3c;
+  text-shadow: 3px 3px 0 #5a0b08;
+  overflow-wrap: anywhere;
+}
+
+.rules-preview .rule-list {
+  gap: 8px;
+  padding: 8px 0 0;
+}
+
+.rules-preview .rule {
+  background: #94140f;
+  border: 3px solid #4a0907;
+  border-left: 7px solid #efb52b;
+  box-shadow: inset 0 0 0 1px #bf3e20;
+  padding: 18px 22px;
+}
+
+.rules-preview .rule h3 {
+  color: #ffda57;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.rules-preview .rule p {
+  color: #fff0db;
+  line-height: 1.65;
+}
+
+.rules-preview .rules-body > p a {
+  color: #ffdc59;
+}
+
+@media (max-width: 860px) {
+  .rules-preview { padding: 24px 0 48px; }
+  .rules-preview .rules-toc { padding: 18px; }
+  .rules-preview .rule { padding: 16px; }
+  .rules-preview .head-block { padding: 15px 18px; }
+}
