@@ -1,6 +1,6 @@
 import { projectSnapshot } from './community/contracts.js';
 import {readPlayerGuildMemberships} from './community/upstream.js';
-import {readLiveGuildDirectory} from './live-guild-directory.js';
+import {guildDirectoryRequest, readLiveGuildDirectory} from './live-guild-directory.js';
 import {projectGuildDirectory} from './guild-directory-source.js';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const NAME=/^[A-Za-z0-9_. -]{1,40}$/;
@@ -73,9 +73,8 @@ function associateDirectory(players,directory,now){
     return true;
   } catch {return false;}
 }
-function directoryConfigured(env){return Boolean(env.GUILDS_DIRECTORY_API_URL&&env.GUILDS_API_BEARER);}
 export async function enrichStoredPlayerGuilds(snapshot,env,now=Date.now(),fetchImpl=fetch) {
-  if(!directoryConfigured(env)||!Array.isArray(snapshot.items))return snapshot;
+  if(!Array.isArray(snapshot.items)||!guildDirectoryRequest(env))return snapshot;
   const directory=await readLiveGuildDirectory(env,fetchImpl);
   const players=new Map(snapshot.items.filter(player=>UUID.test(player.id)).map(player=>[player.id.toLowerCase(),{...player}]));
   if(!associateDirectory(players,directory,now))return snapshot;
@@ -101,7 +100,7 @@ export async function readPublicPlayerDirectory(env,now=Date.now(),fetchImpl=fet
       for(const row of result.items)Object.assign(players.get(row.id),{guildsKnown:true,guildMemberships:row.guildMemberships});
     }
   }
-  if (env.GUILDS_DIRECTORY_API_URL && env.GUILDS_API_BEARER) {
+  if (guildDirectoryRequest(env)) {
     const directory=await readLiveGuildDirectory(env,fetchImpl);
     if(associateDirectory(players,directory,now))sources.push(directory);
   }

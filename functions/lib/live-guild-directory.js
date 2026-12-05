@@ -5,9 +5,10 @@ function directoryHeaders(env){
   return headers;
 }
 export function guildDirectoryRequest(env) {
-  if (!env.GUILDS_DIRECTORY_API_URL || !env.GUILDS_API_BEARER) return null;
+  const endpoint=env.GUILDS_DIRECTORY_API_URL || env.GUILDS_DIRECTORY_DEFAULT_URL;
+  if (!endpoint || !env.GUILDS_API_BEARER) return null;
   try {
-    const url=new URL(env.GUILDS_DIRECTORY_API_URL);
+    const url=new URL(endpoint);
     if(url.protocol!=='https:'||url.username||url.password)return null;
     return {url,headers:directoryHeaders(env)};
   } catch {return null;}
@@ -50,7 +51,7 @@ async function fetchDirectoryPage(request,fetchImpl){
 export async function readLiveGuildDirectory(env,fetchImpl=fetch){
   const request=guildDirectoryRequest(env);
   if(!request){
-    if(env.GUILDS_DIRECTORY_API_URL)console.warn('Guild directory credentials or configuration unavailable');
+    if(env.GUILDS_DIRECTORY_API_URL || env.GUILDS_DIRECTORY_DEFAULT_URL)console.warn('Guild directory credentials or configuration unavailable');
     return null;
   }
   const state={entries:[],ids:new Set(),offset:0,revision:null,total:null,generatedAt:null};

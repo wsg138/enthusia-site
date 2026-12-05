@@ -4,7 +4,7 @@ import { readCommunityUpstream } from '../functions/lib/community/upstream.js';
 const at=new Date(Date.now()-60000).toISOString();
 test('weekly quests use the configured Guilds host and its existing service credentials', async () => {
   const env = {
-    GUILDS_DIRECTORY_API_URL: 'https://guilds.example/api/community/guild-directory?limit=50',
+    GUILDS_DIRECTORY_DEFAULT_URL: 'https://guilds.example/api/community/guild-directory?limit=50',
     GUILDS_API_BEARER: 'guild-bearer',
     CF_ACCESS_CLIENT_ID: 'service-id',
     CF_ACCESS_CLIENT_SECRET: 'service-secret',
