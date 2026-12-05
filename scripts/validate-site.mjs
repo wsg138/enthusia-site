@@ -151,7 +151,8 @@ const fixture = JSON.parse(await readFile(path.join(marketDir, "sample-market-sn
 if (artwork.readUInt32BE(16) !== transform.imageWidth || artwork.readUInt32BE(20) !== transform.imageHeight) {
   errors.push("market: artwork dimensions differ from the map transform");
 }
-if (clientData.trim() !== `window.ENTHUSIA_MARKET_DATA = ${JSON.stringify({layout})};`) {
+const browserLayout = "window.ENTHUSIA_MARKET_DATA = " + JSON.stringify({layout}) + ";";
+if (clientData.trim() !== browserLayout) {
   errors.push("market: JSON and browser layout differ");
 }
 const fixtureById = new Map(fixture.stalls.map(stall => [stall.id, stall]));

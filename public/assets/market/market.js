@@ -299,9 +299,11 @@
     root.querySelectorAll("canvas[data-guild-banner]:not([data-banner-loading])").forEach(canvas=>{canvas.dataset.bannerLoading="true";drawGuildBanner(canvas,JSON.parse(canvas.dataset.guildBanner)).then(()=>canvas.dataset.bannerRendered="true").catch(()=>canvas.closest(".owner-image")?.remove())});
   }
   const ownerType = owner => owner.type === "PLAYER" ? "Player" : owner.type === "GUILD" ? "Guild" : "Unowned";
+  const coordinateLabel = location => `X ${location.x}, Y ${location.y}, Z ${location.z}`;
+  const coordinateValue = location => `${location.x} ${location.y} ${location.z}`;
   function locationMarkup(location, compact = false) {
     if (!location || ![location.x, location.y, location.z].every(Number.isFinite)) return `<span class="coordinates unavailable">Coordinates unavailable</span>`;
-    const value = `X ${location.x}, Y ${location.y}, Z ${location.z}`;
+    const value = coordinateLabel(location);
     const copyValue = `${location.x} ${location.y} ${location.z}`;
     return `<span class="coordinates${compact ? " compact" : ""}"><span>${esc(value)}</span><button class="copy-coordinates" data-copy="${esc(copyValue)}" aria-label="Copy coordinates ${esc(value)}">Copy</button></span>`;
   }
@@ -611,14 +613,41 @@
       el.title.textContent = building.label;
       el.summary.textContent = "Purchase sign locations";
       el.back.hidden = true;
-      const stalls = building.floors.map(floor => {
-        const coordinates = floor.stallIds.map(id => {
+      const notice = document.createElement("p");
+      notice.textContent = "Live shop and rent data is temporarily unavailable.";
+      const groups = document.createElement("div");
+      groups.className = "building-stall-groups";
+      for (const floor of building.floors) {
+        const section = document.createElement("section");
+        section.className = "stall-group";
+        const title = document.createElement("h3");
+        title.textContent = floor.name;
+        section.append(title);
+        for (const id of floor.stallIds) {
           const stall = layout.stalls.find(entry => entry.id === id);
-          return `<div><strong>${displayStall(id)}</strong>${stall.purchaseSigns.map(sign => locationMarkup(sign)).join("")}</div>`;
-        }).join("");
-        return `<section class="stall-group"><h3>${esc(floor.name)}</h3>${coordinates}</section>`;
-      }).join("");
-      el.content.innerHTML = `<p>Live shop and rent data is temporarily unavailable.</p><div class="building-stall-groups">${stalls}</div>`;
+          const row = document.createElement("div");
+          const name = document.createElement("strong");
+          name.textContent = displayStall(id);
+          row.append(name);
+          for (const sign of stall.purchaseSigns) {
+            const coordinates = document.createElement("span");
+            coordinates.className = "coordinates";
+            const label = document.createElement("span");
+            label.textContent = coordinateLabel(sign);
+            const copy = document.createElement("button");
+            copy.type = "button";
+            copy.className = "copy-coordinates";
+            copy.textContent = "Copy";
+            copy.dataset.copy = coordinateValue(sign);
+            copy.setAttribute("aria-label", "Copy coordinates " + label.textContent);
+            coordinates.append(label, copy);
+            row.append(coordinates);
+          }
+          section.append(row);
+        }
+        groups.append(section);
+      }
+      el.content.replaceChildren(notice, groups);
       bindCopy(el.content);
       return;
     }
