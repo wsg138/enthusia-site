@@ -4,6 +4,7 @@ compatibility_date = "2025-09-08"
 
 [env.production.vars]
 GUILDS_API_URL = "http://api.enthusia.info:2052/api/leaderboards/guilds?period=ALL_TIME&limit=10"
+GUILDS_DIRECTORY_API_URL = "https://guilds-api.enthusia.info/api/community/guild-directory"
 APP_ENV = "production"
 STAFF_API_TARGET = "production"
 COMPETITIONS_ENABLED = "true"

@@ -44,21 +44,32 @@ function acceptDirectoryPage(data,state){
 }
 async function fetchDirectoryPage(request,fetchImpl){
   const response=await fetchImpl(request.url.toString(),{headers:request.headers,redirect:'error',signal:globalThis.AbortSignal.timeout(5000)});
-  if(!response.ok)throw new Error('directory_unavailable');
+  if(!response.ok)throw new Error('upstream_http_'+response.status);
   return response.json();
 }
 export async function readLiveGuildDirectory(env,fetchImpl=fetch){
-  const request=guildDirectoryRequest(env);if(!request)return null;
+  const request=guildDirectoryRequest(env);
+  if(!request){
+    if(env.GUILDS_DIRECTORY_API_URL)console.warn('Guild directory credentials or configuration unavailable');
+    return null;
+  }
   const state={entries:[],ids:new Set(),offset:0,revision:null,total:null,generatedAt:null};
   try {
     for(let page=0;page<20;page++){
       request.url.searchParams.set('offset',String(state.offset));request.url.searchParams.set('limit','50');
       if(state.revision!==null)request.url.searchParams.set('revision',state.revision);
       const status=acceptDirectoryPage(await fetchDirectoryPage(request,fetchImpl),state);
-      if(status==='invalid')return null;
+      if(status==='invalid'){
+        console.warn('Guild directory returned an inconsistent page');
+        return null;
+      }
       if(status==='complete')return {entries:state.entries,generatedAt:state.generatedAt};
     }
-  } catch {return null;}
+  } catch (error) {
+    const httpStatus=/^upstream_http_(\d{3})$/.exec(error?.message)?.[1];
+    console.warn('Guild directory request failed', {httpStatus:httpStatus??null, category:error?.name==='TimeoutError'?'timeout':'upstream'});
+    return null;
+  }
   return null;
 }
 function validPlayerBoard(data){
