@@ -2,6 +2,37 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readCommunityUpstream } from '../functions/lib/community/upstream.js';
 const at=new Date(Date.now()-60000).toISOString();
+test('weekly quests use the configured Guilds host and its existing service credentials', async () => {
+  const env = {
+    GUILDS_DIRECTORY_API_URL: 'https://guilds.example/api/community/guild-directory?limit=50',
+    GUILDS_API_BEARER: 'guild-bearer',
+    CF_ACCESS_CLIENT_ID: 'service-id',
+    CF_ACCESS_CLIENT_SECRET: 'service-secret',
+  };
+  const calls = [];
+  const unavailable = async (url, options) => {
+    calls.push({ url: String(url), headers: options.headers, redirect: options.redirect });
+    return new Response(null, { status: 503 });
+  };
+  await readCommunityUpstream('guildquests', env, unavailable);
+  assert.deepEqual(calls, [{
+    url: 'https://guilds.example/api/community/guildquests',
+    headers: {
+      Accept: 'application/json', Authorization: 'Bearer guild-bearer',
+      'CF-Access-Client-Id': 'service-id', 'CF-Access-Client-Secret': 'service-secret',
+    },
+    redirect: 'error',
+  }]);
+  await readCommunityUpstream('guildquests', {
+    ...env, COMMUNITY_GUILDQUESTS_API_URL: 'https://quests.example/public',
+    COMMUNITY_GUILDQUESTS_API_TOKEN: 'separate-bearer',
+  }, unavailable);
+  assert.deepEqual(calls[1], {
+    url: 'https://quests.example/public',
+    headers: { accept: 'application/json', authorization: 'Bearer separate-bearer' },
+    redirect: 'error',
+  });
+});
 test('configured real feeds are bounded and projected without private fields',async()=>{
   const calls=[];
   const fetchImpl=async(url,options)=>{calls.push({url:String(url),options});return Response.json({generatedAt:at,items:[{id:'player',name:'Player',balance:4,ip:'private'}]});};

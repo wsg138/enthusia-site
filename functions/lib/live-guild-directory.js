@@ -4,7 +4,7 @@ function directoryHeaders(env){
   if(env.CF_ACCESS_CLIENT_ID&&env.CF_ACCESS_CLIENT_SECRET){headers['CF-Access-Client-Id']=env.CF_ACCESS_CLIENT_ID;headers['CF-Access-Client-Secret']=env.CF_ACCESS_CLIENT_SECRET;}
   return headers;
 }
-function directoryRequest(env) {
+export function guildDirectoryRequest(env) {
   if (!env.GUILDS_DIRECTORY_API_URL || !env.GUILDS_API_BEARER) return null;
   try {
     const url=new URL(env.GUILDS_DIRECTORY_API_URL);
@@ -48,7 +48,7 @@ async function fetchDirectoryPage(request,fetchImpl){
   return response.json();
 }
 export async function readLiveGuildDirectory(env,fetchImpl=fetch){
-  const request=directoryRequest(env);if(!request)return null;
+  const request=guildDirectoryRequest(env);if(!request)return null;
   const state={entries:[],ids:new Set(),offset:0,revision:null,total:null,generatedAt:null};
   try {
     for(let page=0;page<20;page++){

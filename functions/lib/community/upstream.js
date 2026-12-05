@@ -1,4 +1,5 @@
 import { SNAPSHOT_KINDS, projectSnapshot,validateSale } from './contracts.js';
+import { guildDirectoryRequest } from '../live-guild-directory.js';
 const MAX_BYTES=150000;
 function configuration(kind,env) {
   if(!SNAPSHOT_KINDS.has(kind)&&kind!=='sales'&&kind!=='player_guilds')return null;
@@ -29,7 +30,12 @@ async function boundedJson(response) {
 }
 export async function readCommunityUpstream(kind,env,fetchImpl=fetch,now=Date.now()) {
   if(kind==='sales')return null;
-  const config=configuration(kind,env);if(!config)return null;
+  let config=configuration(kind,env);
+  if(kind==='guildquests' && !env.COMMUNITY_GUILDQUESTS_API_URL) {
+    const guilds=guildDirectoryRequest(env);
+    if(guilds) config={url:new URL('/api/community/guildquests',guilds.url),headers:guilds.headers};
+  }
+  if(!config)return null;
   try {
     const response=await fetchImpl(config.url,{method:'GET',headers:config.headers,
       redirect:'error',signal:globalThis.AbortSignal.timeout(5000)});
