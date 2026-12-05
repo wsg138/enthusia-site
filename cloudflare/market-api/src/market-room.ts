@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { EXPECTED_STALL_SET, NATURAL_STALL_IDS } from "./expected-stalls";
+import { EXPECTED_STALL_SET, NATURAL_STALL_IDS, WINTER_MARKET_STALL_COUNT } from "./expected-stalls";
 import { error, json } from "./responses";
 import type { Stall } from "./schemas";
 import type { Env, StoredEvent } from "./types";
@@ -95,6 +95,9 @@ export class EnthusiaMarketRoom extends DurableObject<Env> {
     const duplicate = this.duplicate(body.eventId);
     if (duplicate) return duplicate;
     const meta = this.meta();
+    if (Number(meta.stall_count) === WINTER_MARKET_STALL_COUNT && body.stalls.length !== WINTER_MARKET_STALL_COUNT) {
+      return error("stale_layout", "The winter market is already active.", 409);
+    }
     if (meta.server_epoch === body.serverEpoch && body.snapshotRevision <= Number(meta.snapshot_revision)) {
       return error("stale_snapshot", "Snapshot revision is not newer than the active snapshot.", 409);
     }
@@ -108,7 +111,7 @@ export class EnthusiaMarketRoom extends DurableObject<Env> {
       );
     }
     const inserted = this.first<{ count: number }>("SELECT COUNT(*) AS count FROM stalls WHERE generation = ?", generation)?.count ?? 0;
-    if (inserted !== 71) return error("storage_failure", "Complete generation could not be prepared.", 500);
+    if (inserted !== body.stalls.length) return error("storage_failure", "Complete generation could not be prepared.", 500);
     const sequence = Number(meta.sequence) + 1;
     const event: StoredEvent = { type: "market.replaced", schemaVersion: 1, sequence, snapshotRevision: body.snapshotRevision, generatedAt: body.generatedAt };
     const response = { ok: true, applied: true, duplicate: false, sequence, snapshotRevision: body.snapshotRevision, stallCount: inserted };
@@ -164,7 +167,7 @@ export class EnthusiaMarketRoom extends DurableObject<Env> {
     return json({
       schemaVersion: 1, serverId: this.env.MARKET_SERVER_ID, serverEpoch: meta.server_epoch,
       snapshotRevision: Number(meta.snapshot_revision), sequence: Number(meta.sequence), generatedAt: meta.generated_at,
-      updatedAt: meta.updated_at, stallCount: rows.length, stalls: NATURAL_STALL_IDS.map((id) => byId.get(id)),
+      updatedAt: meta.updated_at, stallCount: rows.length, stalls: NATURAL_STALL_IDS.filter((id) => byId.has(id)).map((id) => byId.get(id)),
     }, 200, { "Cache-Control": "no-cache, no-store, must-revalidate" });
   }
 

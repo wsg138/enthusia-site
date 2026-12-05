@@ -10,6 +10,8 @@ export const EXPECTED_STALL_IDS = [
   "stall68", "stall69", "stall7", "stall70", "stall71", "stall8", "stall9"
 ] as const;
 
+export const WINTER_MARKET_STALL_COUNT = 50;
+
 export const EXPECTED_STALL_SET = new Set<string>(EXPECTED_STALL_IDS);
 
 export const NATURAL_STALL_IDS = [...EXPECTED_STALL_IDS].sort(

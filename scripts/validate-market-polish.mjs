@@ -28,7 +28,7 @@ socket.onmessage = event => {
 };
 const send = (method, params = {}) => new Promise((resolve, reject) => { const id = ++sequence; pending.set(id, { resolve, reject }); socket.send(JSON.stringify({ id, method, params })); });
 const evaluate = async expression => { const result = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }); if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text); return result.result.value; };
-async function ready() { for (let attempt = 0; attempt < 80; attempt += 1) { if (await evaluate("window.__MARKET_TEST__?.counts.stalls===71")) return; await delay(100); } throw new Error("Market did not become ready"); }
+async function ready() { for (let attempt = 0; attempt < 80; attempt += 1) { if (await evaluate("window.__MARKET_TEST__?.counts.stalls===50")) return; await delay(100); } throw new Error("Market did not become ready"); }
 async function navigate() { await send("Page.navigate", { url: marketUrl }); await ready(); await delay(120); }
 
 async function validateViewport(width, height, mobile) {
@@ -41,7 +41,7 @@ try {
   await send("Runtime.enable"); await send("Log.enable"); await send("Page.enable");
   const desktop = await validateViewport(1600, 1000, false);
   const mobile = await validateViewport(390, 844, true);
-  const checks = [desktop, mobile].every(result => result.counts.buildings === 15 && result.counts.stalls === 71 && result.displayed <= Math.min(353, result.available + 1) && result.noOverflow && result.backingScale === 1 && Math.abs(result.slotWidth - result.displayed * 18 / 176) < .25 && Math.abs(result.itemWidth - result.displayed * 16 / 176) < .25 && result.separateLayers && result.genericCount > 1 && result.orangeCount === 0 && result.orangeSuggestion === "ORANGE_SHULKER_BOX" && result.trimTemplateCount === 18 && result.pseudoTrimCount === 0 && result.rentOptions.join() === "ALL,AVAILABLE,UNDER_3_DAYS,UNDER_1_DAY" && result.rentChip.startsWith("Rent: Under 1 day") && result.trimHeading === "Coast Armor Trim" && result.identifierFits && !result.horizontalOverflow);
+  const checks = [desktop, mobile].every(result => result.counts.buildings === 34 && result.counts.stalls === 50 && result.displayed <= Math.min(353, result.available + 1) && result.noOverflow && result.backingScale === 1 && Math.abs(result.slotWidth - result.displayed * 18 / 176) < .25 && Math.abs(result.itemWidth - result.displayed * 16 / 176) < .25 && result.separateLayers && result.genericCount > 1 && result.orangeCount === 0 && result.orangeSuggestion === "ORANGE_SHULKER_BOX" && result.trimTemplateCount === 18 && result.pseudoTrimCount === 0 && result.rentOptions.join() === "ALL,AVAILABLE,UNDER_3_DAYS,UNDER_1_DAY" && result.rentChip.startsWith("Rent: Under 1 day") && result.trimHeading === "Coast Armor Trim" && result.identifierFits && !result.horizontalOverflow);
   console.log(JSON.stringify({ target: marketUrl, desktop, mobile, browserErrors, passed: checks && browserErrors.length === 0 }, null, 2));
   if (!checks || browserErrors.length) process.exitCode = 1;
 } finally {

@@ -13,7 +13,7 @@ const authoritativeStalls = fallback.stalls.map(stall => ({...stall, owner: stal
     : {...stall.owner, avatarUrl: `https://minotar.net/helm/Test${stall.id}/96.png`, avatar: {kind: "MINECRAFT_HEAD", source: "JAVA", includesOuterLayer: true}}}));
 const apiSnapshot = (sequence = 10, stalls = authoritativeStalls, revision = 1) => ({
   schemaVersion: 1, serverId: "enthusia-main", serverEpoch: "test-epoch", snapshotRevision: revision,
-  sequence, generatedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), stallCount: 71, stalls
+  sequence, generatedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), stallCount: stalls.length, stalls
 });
 const response = (body, ok = true, status = 200) => ({ok, status, async json() { return structuredClone(body); }});
 
@@ -68,7 +68,7 @@ async function test(name, callback) {
 await test("successful API startup", async () => {
   const h = harness([response(apiSnapshot())]);
   const loaded = await h.client.loadInitialSnapshot();
-  assert.equal(loaded.stalls.length, 71); assert.equal(h.client.source, "api"); assert.equal(h.client.sequence, 10);
+  assert.equal(loaded.stalls.length, 50); assert.equal(h.client.source, "api"); assert.equal(h.client.sequence, 10);
 });
 
 await test("API failure exposes an unavailable public state without a snapshot", async () => {
@@ -85,13 +85,13 @@ await test("a successful public API retry replaces the unavailable state with au
   const h = harness([new Error("offline"), response(apiSnapshot(11))]);
   await h.client.loadInitialSnapshot();
   const restored = await h.client.refreshSnapshot("retry");
-  assert.equal(restored.stalls.length, 71); assert.equal(h.client.source, "api"); assert.equal(h.client.sequence, 11);
+  assert.equal(restored.stalls.length, 50); assert.equal(h.client.source, "api"); assert.equal(h.client.sequence, 11);
   assert.equal(h.snapshots.length, 1); assert.equal(h.snapshots[0].meta.source, "api");
 });
 
 await test("file previews may use the explicit local fixture", async () => {
   const h = harness([], "file:"); const loaded = await h.client.loadInitialSnapshot();
-  assert.equal(loaded.stalls.length, 71); assert.equal(h.client.source, "fixture"); assert.equal(h.statuses.at(-1).state, "fixture");
+  assert.equal(loaded.stalls.length, 50); assert.equal(h.client.source, "fixture"); assert.equal(h.statuses.at(-1).state, "fixture");
 });
 
 await test("only approved owner-head URLs validate", async () => {

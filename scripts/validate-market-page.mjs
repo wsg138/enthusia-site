@@ -70,7 +70,7 @@ try {
 
   browserErrors.length = 0;
   failedResources.length = 0;
-  await navigate("market.html", "window.__MARKET_TEST__?.counts.buildings===15");
+  await navigate("market.html", "window.__MARKET_TEST__?.counts.buildings===34");
   results.counts = await evaluate("window.__MARKET_TEST__.counts");
   results.liveUpdatePreservesContext = await evaluate(`(()=>{
     const T=window.__MARKET_TEST__,stall=T.adapter.getShops().find(shop=>shop.stall.owner.type==='PLAYER').stall;
@@ -155,16 +155,16 @@ try {
   results.mobileViewports = {};
   for (const [width, height] of [[320,568],[360,640],[375,667],[390,844],[430,932],[844,390]]) {
     await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: true});
-    await navigate("market.html", "window.__MARKET_TEST__?.counts.stalls===71");
+    await navigate("market.html", "window.__MARKET_TEST__?.counts.stalls===50");
     results.mobileViewports[`${width}x${height}`] = await evaluate("(()=>{const T=window.__MARKET_TEST__,shop=T.adapter.getShops().find(x=>x.sellItem.metadata?.container?.type==='SHULKER');T.openStall(shop.stall,null,shop.id);const owner=Boolean(document.querySelector('.stall-hero .owner-image'));T.openInspector(shop.id,'sellItem');const drawer=getComputedStyle(document.querySelector('#market-drawer')),inspector=getComputedStyle(document.querySelector('#item-inspector')),visible=[drawer,inspector].filter(style=>style.display!=='none'&&style.visibility!=='hidden').length;return owner&&visible===1&&document.querySelectorAll('.minecraft-slot').length===27&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1})()");
   }
   results.mobile = Object.values(results.mobileViewports).every(Boolean);
   await send("Emulation.setDeviceMetricsOverride", {width:390,height:844,deviceScaleFactor:1,mobile:true});
-  await navigate("market.html", "window.__MARKET_TEST__?.counts.buildings===15");
+  await navigate("market.html", "window.__MARKET_TEST__?.counts.buildings===34");
   results.mobileResultsContext = await evaluate("(()=>{const T=window.__MARKET_TEST__,building=T.layout.buildings.find(value=>value.stallIds.length>1);T.openBuilding(building);T.executeSearch('shulker');const context=document.querySelector('#market-drawer'),results=document.querySelector('#search-results'),content=document.querySelector('.search-results-content');content.scrollTop=content.scrollHeight;const last=document.querySelector('.result-card:last-child')?.getBoundingClientRect(),contextRect=context.getBoundingClientRect();return context.classList.contains('mobile-context-tab')&&results.classList.contains('mobile-sheet-active')&&results.getBoundingClientRect().bottom<=contextRect.top+1&&last.bottom<=contextRect.top-4})()");
   results.mobileFooterFlow = await evaluate("(()=>{const footer=document.querySelector('.site-footer'),sheet=document.querySelector('#search-results');return getComputedStyle(footer).position!=='fixed'&&Number(getComputedStyle(footer).zIndex||0)<Number(getComputedStyle(sheet).zIndex||0)&&document.documentElement.scrollWidth<=document.documentElement.clientWidth})()");
   await send("Emulation.setDeviceMetricsOverride", {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
-  await navigate("market.html", "window.__MARKET_TEST__?.counts.stalls===71");
+  await navigate("market.html", "window.__MARKET_TEST__?.counts.stalls===50");
   results.increasedTextMetrics = await evaluate("(()=>{document.documentElement.style.fontSize='200%';const root=document.querySelector('.market-page-root'),heading=document.querySelector('.map-heading'),map=document.querySelector('#market-map'),search=document.querySelector('.item-search'),viewport=document.documentElement.clientWidth;return{pageWidth:root.scrollWidth,viewportWidth:Math.min(viewport,root.clientWidth),mapTop:map.getBoundingClientRect().top,headingBottom:heading.getBoundingClientRect().bottom,searchWidth:search.scrollWidth,searchClientWidth:search.clientWidth}})()");
   results.increasedTextSize = results.increasedTextMetrics.pageWidth <= results.increasedTextMetrics.viewportWidth + 1
     && results.increasedTextMetrics.mapTop >= results.increasedTextMetrics.headingBottom - 1

@@ -142,8 +142,23 @@ const layout = JSON.parse(await readFile(path.join(marketDir, "market-layout.jso
 const number = value => Number(String(value).match(/\d+/)?.[0] ?? Number.MAX_SAFE_INTEGER);
 const footprints = [...layout.buildings].sort((a, b) => number(a.id) - number(b.id) || a.id.localeCompare(b.id)).map(building => ({id: building.id, footprint: building.footprint}));
 const fingerprint = createHash("sha256").update(JSON.stringify(footprints)).digest("hex");
-if (layout.buildings.length !== 15 || layout.stalls.length !== 71) errors.push(`market: expected 15 buildings and 71 stalls, found ${layout.buildings.length}/${layout.stalls.length}`);
-if (fingerprint !== "6f6d926c79fecbcf250043aab2445dccc94c60d92ff70bc042ac8b4650f5b2d8") errors.push(`market: polygon fingerprint mismatch ${fingerprint}`);
+if (layout.buildings.length !== 34 || layout.stalls.length !== 50) errors.push(`market: expected 34 buildings and 50 stalls, found ${layout.buildings.length}/${layout.stalls.length}`);
+if (fingerprint !== "6e616f95109895fc65fd882b9d9e3b9383080eab517978496db48b2d6a80e4c8") errors.push(`market: polygon fingerprint mismatch ${fingerprint}`);
+const transform = layout.renderTransform;
+const artwork = await readFile(path.join(marketDir, "overview.png"));
+const clientData = await readFile(path.join(marketDir, "market-data.js"), "utf8");
+const fixture = JSON.parse(await readFile(path.join(marketDir, "sample-market-snapshot.json"), "utf8"));
+if (artwork.readUInt32BE(16) !== transform.imageWidth || artwork.readUInt32BE(20) !== transform.imageHeight) {
+  errors.push("market: artwork dimensions differ from the map transform");
+}
+if (clientData.trim() !== `window.ENTHUSIA_MARKET_DATA = ${JSON.stringify({layout})};`) {
+  errors.push("market: JSON and browser layout differ");
+}
+const fixtureById = new Map(fixture.stalls.map(stall => [stall.id, stall]));
+if (fixture.stalls.length !== layout.stalls.length || layout.stalls.some(stall => {
+  const demo = fixtureById.get(stall.id);
+  return !demo || demo.buildingId !== stall.buildingId || demo.floor !== stall.floor;
+})) errors.push("market: local fixture does not match the map stalls");
 const catalog = JSON.parse(await readFile(path.join(marketDir, "minecraft", "item-catalog.json"), "utf8"));
 if (catalog.items?.length !== 1487 || catalog.excludedCount !== 17) errors.push(`market: expected 1487 public Minecraft 1.21.11 catalog items and 17 exclusions, found ${catalog.items?.length ?? 0}/${catalog.excludedCount ?? 0}`);
 const variants = JSON.parse(await readFile(path.join(marketDir, "minecraft", "item-variant-catalog.json"), "utf8"));

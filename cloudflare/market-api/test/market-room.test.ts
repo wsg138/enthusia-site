@@ -45,4 +45,18 @@ describe("market storage and public API", () => {
     const market = await (await SELF.fetch("https://example.test/v1/market")).json<{ snapshotRevision: number; stallCount: number }>();
     expect(market.snapshotRevision).toBe(1); expect(market.stallCount).toBe(71);
   });
+  it("switches a legacy generation to the 50 winter stalls without retaining omitted stalls", async () => {
+    const initial = await initialize();
+    const winter = fullSyncBody(2, initial.body.serverEpoch);
+    winter.stalls = winter.stalls.filter(({stall}) => Number(stall.id.slice(5)) <= 50);
+    expect((await signedFetch("/internal/v1/full-sync", "POST", winter)).status).toBe(200);
+    const market = await (await SELF.fetch("https://example.test/v1/market"))
+      .json<{stallCount: number; stalls: Array<{id: string}>}>();
+    expect(market.stallCount).toBe(50);
+    expect(market.stalls.map(stall => stall.id)).toEqual(Array.from({length: 50}, (_, i) => `stall${i + 1}`));
+    expect((await SELF.fetch("https://example.test/v1/stalls/stall51")).status).toBe(404);
+
+    const legacy = fullSyncBody(3, initial.body.serverEpoch);
+    expect((await signedFetch("/internal/v1/full-sync", "POST", legacy)).status).toBe(409);
+  });
 });
