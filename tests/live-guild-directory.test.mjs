@@ -15,7 +15,7 @@ test('assembles a bounded directory and keeps credentials on the configured upst
   });
   assert.deepEqual(result.entries.map(x=>x.id),['a','b']);
   assert.equal(calls.length,2);assert.equal(calls[0].options.headers.Authorization,'Bearer test-secret');
-  assert.equal(calls[0].options.redirect,'error');assert.equal(new URL(calls[1].url).searchParams.get('offset'),'1');
+  assert.equal(calls[0].options.redirect,'manual');assert.equal(new URL(calls[1].url).searchParams.get('offset'),'1');
   assert.equal(new URL(calls[0].url).searchParams.has('revision'),false);
   assert.equal(new URL(calls[1].url).searchParams.get('revision'),revision);
 });

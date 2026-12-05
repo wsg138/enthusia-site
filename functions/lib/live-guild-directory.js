@@ -44,7 +44,7 @@ function acceptDirectoryPage(data,state){
   state.offset=expected;return 'next';
 }
 async function fetchDirectoryPage(request,fetchImpl){
-  const response=await fetchImpl(request.url.toString(),{headers:request.headers,redirect:'error',signal:globalThis.AbortSignal.timeout(5000)});
+  const response=await fetchImpl(request.url.toString(),{headers:request.headers,redirect:'manual',signal:globalThis.AbortSignal.timeout(5000)});
   if(!response.ok)throw new Error('upstream_http_'+response.status);
   return response.json();
 }
