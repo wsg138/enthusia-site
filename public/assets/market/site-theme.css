@@ -101,4 +101,4 @@
   }
 }
 
-@media(max-width:600px){.market-page .map-viewport{height:auto;min-height:0;aspect-ratio:4/3}}
+@media(max-width:600px){.market-workspace .map-viewport{height:auto;min-height:0;aspect-ratio:4/3}}
