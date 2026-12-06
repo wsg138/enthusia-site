@@ -8379,6 +8379,40 @@
       "path": "vanilla/textures/generated/item/honey_block.png",
       "sha256": "3dd769e70cff0d4900e9e1713d8a5ef2c50376687888779feafae3a98898e316",
       "size": 211
+    },
+    {
+      "path": "vanilla/textures/generated/item/ender_chest.png",
+      "sha256": "9e114a6bae16e7866fed45a1d69e3ae7d501bfc93c05c6858edfed0021697e11",
+      "size": 407,
+      "source": {
+        "minecraftVersion": "26.3",
+        "textures": [
+          "assets/minecraft/textures/entity/chest/ender.png"
+        ]
+      }
+    },
+    {
+      "path": "vanilla/textures/generated/item/heavy_core.png",
+      "sha256": "b2c89886c978ae7e1c56ccdd139753315190faa566efae71f994c3f72a0ea995",
+      "size": 264,
+      "source": {
+        "minecraftVersion": "26.3",
+        "textures": [
+          "assets/minecraft/textures/block/heavy_core.png"
+        ]
+      }
+    },
+    {
+      "path": "vanilla/textures/generated/item/poplar_log.png",
+      "sha256": "64cf7e1dff9115c88608d6db6536762b89152058160a6d653b9d32a62a71730d",
+      "size": 556,
+      "source": {
+        "minecraftVersion": "26.3",
+        "textures": [
+          "assets/minecraft/textures/block/poplar_log.png",
+          "assets/minecraft/textures/block/poplar_log_top.png"
+        ]
+      }
     }
   ]
 }
