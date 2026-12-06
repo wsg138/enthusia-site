@@ -5133,11 +5133,11 @@
     "ENDER_CHEST": {
       "layers": [
         {
-          "src": "minecraft/vanilla/textures/item/paper.png"
+          "src": "minecraft/vanilla/textures/generated/item/ender_chest.png"
         }
       ],
-      "resolution": "DIRECT_OFFICIAL_TEXTURE",
-      "sourceTexture": "item/paper"
+      "resolution": "STABLE_DERIVED_BLOCK_ICON",
+      "model": "item/ender_chest"
     },
     "ENDER_DRAGON_SPAWN_EGG": {
       "layers": [
@@ -6428,10 +6428,11 @@
     "HEAVY_CORE": {
       "layers": [
         {
-          "src": "minecraft/vanilla/textures/block/heavy_core.png"
+          "src": "minecraft/vanilla/textures/generated/item/heavy_core.png"
         }
       ],
-      "resolution": "STABLE_BLOCK_TEXTURE"
+      "resolution": "STABLE_DERIVED_BLOCK_ICON",
+      "model": "block/heavy_core"
     },
     "HEAVY_WEIGHTED_PRESSURE_PLATE": {
       "layers": [
@@ -10554,6 +10555,15 @@
         }
       ],
       "resolution": "DIRECT_OFFICIAL_TEXTURE"
+    },
+    "POPLAR_LOG": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/item/poplar_log.png"
+        }
+      ],
+      "resolution": "STABLE_DERIVED_BLOCK_ICON",
+      "model": "block/poplar_log"
     },
     "POPPY": {
       "layers": [
