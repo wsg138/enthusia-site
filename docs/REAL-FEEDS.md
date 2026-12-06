@@ -327,3 +327,9 @@ the required tables and verified coverage exist. Prior sales can appear in
 price history before the awards migration, and those sales have no automatic
 award attribution. Keep an affected week pending unless its attribution is
 reconciled or a reviewed result is recorded.
+
+### Outbound Market sales
+
+The optional `POST /api/community/sales-ingest` route accepts generation-bound v2 pages from Market over HTTPS. Configure `COMMUNITY_SALES_PUSH_ENABLED=true` and store a dedicated matching `COMMUNITY_SALES_PUSH_SECRET` as a Pages secret. The existing scheduled pull importer stays disabled for this producer. A signed discovery request returns the receiver's committed checkpoint. The sender uses that checkpoint again after a lost or rejected response.
+
+The dedicated key signs the timestamp, request nonce, route path and raw JSON body, separated by newline characters. The receiver checks the active generation, expected cursor and revision before committing a page. Sale IDs, nonce consumption, cursor advancement and award coverage are applied together. A replay or a stale page cannot advance the cursor. An existing pull cursor requires operator reconciliation before switching transports, and requests cannot activate or rotate a generation.
