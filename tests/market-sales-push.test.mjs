@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHmac, randomUUID } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { d1 } from './support/d1-sqlite.mjs';
@@ -9,7 +9,7 @@ import { handleCommunity } from '../functions/lib/community/service.js';
 const path = '/api/community/sales-ingest';
 const generation = '4a200000-0000-4000-8000-000000000001';
 const otherGeneration = '4a200000-0000-4000-8000-000000000002';
-const secret = 'outbound-test-secret-for-market-sales-v2';
+const secret = randomBytes(32).toString('hex');
 const sale = {
   id: 'market-4a200000-0000-4000-8000-000000000100', stall: 'stall12', guild: '',
   item: 'diamond', quantity: 2, gold: 30, occurredAt: new Date().toISOString(),
