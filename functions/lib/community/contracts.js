@@ -54,6 +54,12 @@ export function publicRecord(row) {
   if(!row||row.status!=='published')return null;
   const safe={};
   for(const key of ['kind','slug','title','body','category','date','image','target','tags','verification','options','closesAt','revision','updatedAt','pinned','authorName','authorRank'])if(row[key]!==undefined)safe[key]=row[key];
+  // Correct the legacy Roadmap copy until the published record is edited in the CMS.
+  if (safe.kind === 'roadmap' && safe.slug === 'minecraft-26-2' && safe.title === 'Minecraft 26.2' &&
+      safe.body === 'Minecraft 26.2 is live. The roadmap also listed an expanded Overworld border.') {
+    safe.title = 'Minecraft 26.3';
+    safe.body = 'SMP runs on Minecraft 26.3. Players should start seeing the new biome and structures in newly generated terrain beyond 100,000 blocks on either the X or Z axis in the Overworld.';
+  }
   return safe;
 }
 function links(input) {return Array.isArray(input)?input.slice(0,8).map(v=>({label:text(v.label,80,true),url:publicUrl(v.url)})):[];}

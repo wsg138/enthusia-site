@@ -8,6 +8,24 @@ test('public content strips drafts, actor identity and private metadata', () => 
   assert.equal(JSON.stringify(row).includes('secret'), false);
   assert.equal(JSON.stringify(row).includes('private'), false);
 });
+test('the public Roadmap corrects the old live Minecraft version without masking later edits', () => {
+  const record = {
+    status: 'published',
+    kind: 'roadmap',
+    slug: 'minecraft-26-2',
+    title: 'Minecraft 26.2',
+    body: 'Minecraft 26.2 is live. The roadmap also listed an expanded Overworld border.',
+    tags: ['live', 'stage:Live now'],
+    revision: 4,
+  };
+  const updated = publicRecord(record);
+  assert.equal(updated.title, 'Minecraft 26.3');
+  assert.match(updated.body, /new biome and structures.*100,000 blocks.*Overworld/);
+  assert.equal(updated.slug, record.slug);
+  assert.deepEqual(updated.tags, record.tags);
+  assert.equal(publicRecord({...record, title: 'Minecraft 26.4', body: 'New release'}).body, 'New release');
+  assert.equal(publicRecord({...record, kind: 'timeline'}).title, record.title);
+});
 test('record validation bounds bodies, links, timestamps and poll options', () => {
   assert.throws(()=>validateRecord({kind:'news',slug:'bad',title:'X',body:'x',image:'javascript:alert(1)'}));
   assert.throws(()=>validateRecord({kind:'polls',slug:'poll',title:'Pick',options:['one','one'],closesAt:'bad'}));
