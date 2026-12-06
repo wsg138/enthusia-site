@@ -9,7 +9,11 @@ import { handleCommunity } from '../functions/lib/community/service.js';
 function database(migrated = true) {
   const sql = new DatabaseSync(':memory:');
   sql.exec(readFileSync(new URL('../migrations/community/0001_community.sql', import.meta.url), 'utf8'));
-  if (migrated) sql.exec(readFileSync(new URL('../migrations/community/0002_market_generation_fence.sql', import.meta.url), 'utf8'));
+  if (migrated) {
+    sql.exec(readFileSync(new URL('../migrations/community/0002_market_generation_fence.sql', import.meta.url), 'utf8'));
+    sql.exec(readFileSync(new URL('../migrations/community/0003_weekly_stall_awards.sql', import.meta.url), 'utf8'));
+    sql.exec(readFileSync(new URL('../migrations/community/0004_market_automatic_awards.sql', import.meta.url), 'utf8'));
+  }
   const db = {
     prepare(query) {
       let values = [];
@@ -227,6 +231,64 @@ test('a generation activated after legacy validation still rejects the signed sa
   assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM community_nonces').get().n, 0);
 });
 
+test('closed-week player and guild awards are independent and require verified results', async () => {
+  const { sql, db } = database();
+  const { marketWeekKey } = await import('../public/assets/market/eastern-week.js');
+  const week = marketWeekKey(new Date(), -1);
+  const representative = '4a200000-0000-4000-8000-000000000001';
+  const insert = sql.prepare('INSERT INTO market_weekly_stall_awards VALUES (?, ?, ?, ?, ?)');
+  insert.run(week, 'player', 'stall18', 'ExamplePlayer', representative);
+  insert.run(marketWeekKey(new Date()), 'guild', 'stall20', 'WrongWeek', representative);
+  const read = async view => {
+    const request = new Request('https://example.com/api/community/insights?view=' + view);
+    return (await handleCommunity({ request, params: { path: ['insights'] }, env: { COMMUNITY_DB: db } })).json();
+  };
+  assert.deepEqual(await read('stall-week'), { week, coverageComplete: true, winner: {
+    name: 'stall18', ownerName: 'ExamplePlayer', representativeUuid: representative,
+  } });
+  assert.deepEqual(await read('guild-stall-week'), { week, coverageComplete: false, winner: null });
+  insert.run(week, 'guild', 'stall69', 'Example Guild', representative);
+  assert.equal((await read('guild-stall-week')).winner.ownerName, 'Example Guild');
+  sql.prepare("UPDATE market_weekly_stall_awards SET stall_id=NULL,owner_name=NULL,representative_uuid=NULL WHERE week=? AND category='guild'").run(week);
+  assert.deepEqual(await read('guild-stall-week'), { week, coverageComplete: true, winner: null });
+});
+test('terminal sales pages rank each stall category only after complete coverage', async () => {
+  const { sql, db } = database();
+  const { marketWeekKey, marketWeekRange } = await import('../public/assets/market/eastern-week.js');
+  const [start, end] = marketWeekRange(marketWeekKey(new Date(), -1));
+  const generation = '4a200000-0000-4000-8000-000000000001';
+  const owner = {id:generation, name:'First Owner', representative:generation};
+  const other = {id:'4a200000-0000-4000-8000-000000000002', name:'Other Owner', representative:generation};
+  sql.prepare("INSERT INTO market_generation_state VALUES (1,?,0,'active')").run(generation);
+  const env = {COMMUNITY_DB:db, COMMUNITY_SYNC_ENABLED:'true', COMMUNITY_SALES_PROTOCOL:'2',
+    COMMUNITY_SALES_API_URL:'https://source.example/sales', COMMUNITY_SALES_API_TOKEN:'test-token'};
+  const row = (n,stall,gold,awardOwner,guild='',occurredAt=start) => ({
+    id:'market-4a200000-0000-4000-8000-'+String(n).padStart(12,'0'), stall, guild, item:'redstone', quantity:1, gold, awardOwner, occurredAt,
+    direction:'SELL', currency:'RAW_GOLD',
+  });
+  const items = [
+    row(1,'stall12',40,owner), row(2,'stall12',45,owner), row(3,'stall12',75,other),
+    row(4,'stall13',80,other), row(5,'stall69',100,{...other,name:'Guild Winner'},'Guild Winner'),
+    row(6,'stall70',95,owner,'Other Guild'), row(7,'stall70',900,owner,'Other Guild',end),
+  ];
+  let through = new Date(Date.parse(end)-1).toISOString();
+  const poll = () => runCommunitySync(env,async url => Response.json(url.search === '?protocol=2' ?
+    {protocol:2,generation} : {protocol:2,generation,items,nextCursor:null,checkpointCursor:'7',
+      complete:false,awardCoverage:{from:start,through}}));
+  const read = async view => {
+    const request = new Request('https://example.com/api/community/insights?view='+view);
+    return (await handleCommunity({request,params:{path:['insights']},env})).json();
+  };
+  assert.equal((await poll()).results.at(-1).records,7);
+  assert.equal((await read('stall-week')).coverageComplete,false);
+  through=end;
+  assert.equal((await poll()).results.at(-1).records,0);
+  assert.equal((await read('stall-week')).winner.ownerName,'First Owner');
+  assert.equal((await read('guild-stall-week')).winner.name,'stall69');
+  sql.prepare("UPDATE market_generation_state SET mode='reconcile'").run();
+  assert.equal((await read('guild-stall-week')).coverageComplete,false);
+});
+
 test('legacy writes remain usable before migration 0002 and a stale write fails across its installation', async () => {
   const { writeLegacySalesBatch } = await import('../functions/lib/community/sales-generation-fence.js');
   const { sql, db } = database(false);
@@ -243,4 +305,26 @@ test('legacy writes remain usable before migration 0002 and a stale write fails 
   db.batch = batch;
   assert.equal((await writeLegacySalesBatch(db, [insert('retry')]))[0].meta.changes, 1);
   assert.deepEqual(sql.prepare('SELECT id FROM market_sales ORDER BY id').all().map(row => row.id), ['first', 'retry']);
+});
+
+test('prices continue and weekly results remain pending before awards migrations', async () => {
+  const { sql, db } = database(false);
+  sql.exec(readFileSync(new URL('../migrations/community/0002_market_generation_fence.sql', import.meta.url), 'utf8'));
+  const generation='4a200000-0000-4000-8000-000000000001';
+  sql.prepare("INSERT INTO market_generation_state VALUES (1,?,0,'active')").run(generation);
+  const env={COMMUNITY_DB:db,COMMUNITY_SYNC_ENABLED:'true',COMMUNITY_SALES_PROTOCOL:'2',
+    COMMUNITY_SALES_API_URL:'https://source.example/sales',COMMUNITY_SALES_API_TOKEN:'test-token'};
+  const occurredAt = new Date(Date.now()-1000).toISOString();
+  const sale={id:'market-4a200000-0000-4000-8000-000000000100',stall:'stall4',guild:'',item:'diamond',
+    quantity:1,gold:2,occurredAt,direction:'SELL',currency:'RAW_GOLD',
+    awardOwner:{id:generation,name:'Owner',representative:generation}};
+  const poll=await runCommunitySync(env,async url => Response.json(url.search === '?protocol=2'
+    ? {protocol:2,generation}
+    : {protocol:2,generation,items:[sale],nextCursor:null,checkpointCursor:'1',complete:false,
+      awardCoverage:{from:occurredAt,through:new Date().toISOString()}}));
+  assert.equal(poll.results.at(-1).records,1);
+  const request = new Request('https://example.com/api/community/insights?view=stall-week');
+  const response=await handleCommunity({request,params:{path:['insights']},env});
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).coverageComplete,false);
 });

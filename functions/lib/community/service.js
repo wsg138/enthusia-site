@@ -9,7 +9,7 @@ import { projectGuildDirectory } from '../guild-directory-source.js';
 import { readPublicPlayerDirectory, enrichStoredPlayerGuilds } from '../player-directory-source.js';
 import { readCommunityUpstream } from './upstream.js';
 import { salesStatements,snapshotStatement } from './persistence.js';
-import { writeLegacySalesBatch } from './sales-generation-fence.js';
+import { writeLegacySalesBatch, hasMarketAwardStorage } from './sales-generation-fence.js';
 import { topFiveByWeek,consecutiveTopWeeks } from './market-history.js';
 import { marketWeekKey, marketWeekRange } from '../../../public/assets/market/eastern-week.js';
 import { CONTENT_KINDS, SNAPSHOT_KINDS, identifier, text, validateRecord, decodeRow, publicRecord, projectSnapshot, verifyProducer } from './contracts.js';
@@ -152,17 +152,46 @@ const easternWeekSql=`date(occurred_at, CASE WHEN julianday(occurred_at)>=julian
 // A producer flag alone cannot establish historical coverage or continuity after a restore.
 const salesCoverageComplete = false;
 
-async function stallOfTheWeek(db) {
+async function stallOfTheWeek(db, category) {
   const week = marketWeekKey(new Date(), -1);
+  const hasReviewedAwards = await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='market_weekly_stall_awards'").first();
+  const result = hasReviewedAwards ? await db.prepare(`SELECT stall_id AS name, owner_name AS ownerName,
+    representative_uuid AS representativeUuid FROM market_weekly_stall_awards
+    WHERE week=? AND category=?`).bind(week, category).first() : null;
+  if (result != null) return json({week, coverageComplete:true, winner:result.name == null ? null : result},
+    200, {'cache-control':'no-store'});
+  if (!await hasMarketAwardStorage(db)) return json({week, coverageComplete:false, winner:null}, 200, {'cache-control':'no-store'});
   const [start, end] = marketWeekRange(week);
-  const winner = salesCoverageComplete ? await db.prepare(`SELECT stall AS name, SUM(gold) AS gold
-    FROM market_sales WHERE occurred_at>=? AND occurred_at<? AND stall<>''
-    GROUP BY stall ORDER BY gold DESC, stall ASC LIMIT 1`).bind(start, end).first() : null;
-  return json({week, coverageComplete: salesCoverageComplete, winner}, 200, {'cache-control':'no-store'});
+  const cutoff = new Date(Date.now()-15*60000).toISOString();
+  const automatic = await db.prepare(`WITH qualified AS (
+    SELECT s.id, s.stall, s.gold, s.occurred_at, a.owner_id, a.owner_name, a.representative_uuid
+    FROM market_sales s JOIN market_sale_award_owners a ON a.sale_id=s.id
+    WHERE a.category=? AND s.occurred_at>=? AND s.occurred_at<?
+  ), ranked AS (
+    SELECT stall, owner_id FROM qualified GROUP BY stall, owner_id
+    ORDER BY SUM(gold) DESC, stall, owner_id LIMIT 1
+  )
+  SELECT q.stall AS name, q.owner_name AS ownerName, q.representative_uuid AS representativeUuid
+  FROM market_award_coverage c JOIN market_generation_state g
+    ON g.id=1 AND g.mode='active' AND g.generation=c.generation
+  LEFT JOIN ranked r ON 1=1
+  LEFT JOIN qualified q ON q.stall=r.stall AND q.owner_id=r.owner_id
+  JOIN community_snapshots coverage ON coverage.kind='sales_coverage'
+    AND json_extract(coverage.payload,'$.awardReady')=1
+  WHERE c.id=1 AND c.capture_from<=? AND c.captured_through>=? AND c.observed_at>=?
+    AND NOT EXISTS (
+      SELECT 1 FROM market_sales s LEFT JOIN market_sale_award_owners a ON a.sale_id=s.id
+      WHERE a.sale_id IS NULL AND s.occurred_at>=? AND s.occurred_at<?
+    )
+  ORDER BY q.occurred_at DESC, q.id DESC LIMIT 1`).bind(category,start,end,start,end,cutoff,start,end).first();
+  return json({week, coverageComplete:automatic != null, winner:automatic?.name == null ? null : automatic},
+    200, {'cache-control':'no-store'});
 }
 
 async function insights(db,url){
-  if (url.searchParams.get('view') === 'stall-week') return stallOfTheWeek(db);
+  const view = url.searchParams.get('view');
+  if (view === 'stall-week') return stallOfTheWeek(db, 'player');
+  if (view === 'guild-stall-week') return stallOfTheWeek(db, 'guild');
   const [start,end]=marketWeekRange(url.searchParams.get('week'));
   const mode=url.searchParams.get('mode')==='guild'?'guild':'stall';
   const leaders=await db.prepare(`SELECT ${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM market_sales WHERE occurred_at>=? AND occurred_at<? AND ${mode}<>'' GROUP BY ${mode} ORDER BY gold DESC,${mode} ASC LIMIT 50`).bind(start,end).all();
