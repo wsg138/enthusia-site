@@ -8,6 +8,7 @@ import { publicMarketBanners } from '../guild-banner-source.js';
 import { projectGuildDirectory } from '../guild-directory-source.js';
 import { readPublicPlayerDirectory, enrichStoredPlayerGuilds } from '../player-directory-source.js';
 import { readCommunityUpstream } from './upstream.js';
+import { receiveMarketSales } from './sales-push.js';
 import { salesStatements,snapshotStatement } from './persistence.js';
 import { writeLegacySalesBatch, hasMarketAwardStorage } from './sales-generation-fence.js';
 import { topFiveByWeek,consecutiveTopWeeks } from './market-history.js';
@@ -355,6 +356,9 @@ async function routeCommunity(context, parts, dependencies) {
   switch (parts[0]) {
     case 'news-media': return parts.length===2 && context.request.method==='GET'
       ? readNewsMedia(context.request,context.env,parts[1],(request,env)=>dependencies.editor(request,env,true)) : notFound();
+    case 'sales-ingest':
+      return parts.length===1 && context.request.method==='POST'
+        ? receiveMarketSales(context.env,context.request,await body(context.request)) : notFound();
     case 'ingest':
       return parts.length===1 && context.request.method==='POST'
         ? ingest(context.env.COMMUNITY_DB,context.request,context.env) : notFound();
@@ -375,7 +379,7 @@ function requestError(error) {
 
 function requestBoundary(request, parts) {
   if (!['GET','POST'].includes(request.method)) return json({error:'method_not_allowed'},405,{allow:'GET, POST'});
-  if (request.method==='POST' && parts[0]!=='ingest' && !requireSameOrigin(request)) return json({error:'origin_required'},403);
+  if (request.method==='POST' && !(['ingest','sales-ingest'].includes(parts[0]) && parts.length===1) && !requireSameOrigin(request)) return json({error:'origin_required'},403);
   return null;
 }
 

@@ -104,19 +104,45 @@ export async function readSalesV2(env,fetchImpl=fetch,now=Date.now(),expectedGen
     const input=await boundedJson(response);
     if(input?.protocol!==2||typeof input.generation!=='string'||!salesGenerationPattern.test(input.generation))return null;
     if(discovery)return Object.keys(input).every(key=>['protocol','generation'].includes(key))?{generation:input.generation}:null;
-    if(input.generation!==expectedGeneration||!Array.isArray(input.items)||input.items.length>250||input.complete!==false)return null;
-    if(input.nextCursor!==null&&(typeof input.nextCursor!=='string'||!/^\d{1,19}$/.test(input.nextCursor)))return null;
-    if(input.nextCursor!==null&&BigInt(input.nextCursor)<=BigInt(cursor))return null;
-    const checkpointCursor=salesCheckpoint(input,cursor);
-    if(input.checkpointCursor===undefined||checkpointCursor===null)return null;
-    if(input.items.some(row=>row?.direction!=='SELL'||row.currency!=='RAW_GOLD'||
-      typeof row.id!=='string'||!salesRecordingPattern.test(row.id)))return null;
-    const awardCoverage = Object.hasOwn(input, 'awardCoverage') ? readAwardCoverage(input.awardCoverage, now) : undefined;
-    if (input.nextCursor !== null && awardCoverage) return null;
-    const items = input.items.map(row => ({...validateSale(row, now), awardOwner: readAwardOwner(row.awardOwner)}));
-    return {kind:'sales',generation:input.generation,items,nextCursor:input.nextCursor,checkpointCursor,complete:false,awardCoverage};
+    return parseSalesV2Page(input,expectedGeneration,cursor,now);
   } catch { return null; }
 }
+export function parseSalesV2Page(input, expectedGeneration, cursor, now = Date.now()) {
+  if (!validSalesPageEnvelope(input, expectedGeneration)) return null;
+  if (!validV2NextCursor(input.nextCursor, cursor)) return null;
+  const checkpointCursor = salesCheckpoint(input, cursor);
+  if (input.checkpointCursor === undefined || checkpointCursor === null) return null;
+  if (!input.items.every(validPublicSaleRow)) return null;
+  const awardCoverage = pageAwardCoverage(input, now);
+  const items = input.items.map(row => ({...validateSale(row, now), awardOwner: readAwardOwner(row.awardOwner)}));
+  return {kind:'sales', generation:input.generation, items, nextCursor:input.nextCursor,
+    checkpointCursor, complete:false, awardCoverage};
+}
+
+function validSalesPageEnvelope(input, generation) {
+  return input?.protocol === 2 && input.generation === generation && input.complete === false &&
+    Array.isArray(input.items) && input.items.length <= 250;
+}
+
+function validV2NextCursor(next, after) {
+  if (next === null) return true;
+  const digits = typeof next === 'string' && next.length > 0 && next.length <= 19 &&
+    Array.from(next).every(character => character >= '0' && character <= '9');
+  return digits && BigInt(next) > BigInt(after);
+}
+
+function pageAwardCoverage(input, now) {
+  if (!Object.hasOwn(input, 'awardCoverage')) return undefined;
+  const coverage = readAwardCoverage(input.awardCoverage, now);
+  if (coverage && input.nextCursor !== null) throw new Error('invalid_award_coverage');
+  return coverage;
+}
+
+function validPublicSaleRow(row) {
+  return row?.direction === 'SELL' && row.currency === 'RAW_GOLD' &&
+    typeof row.id === 'string' && row.id.length === 43 && salesRecordingPattern.test(row.id);
+}
+
 function salesCheckpoint(input,cursor) {
   if(input.checkpointCursor===undefined)return input.nextCursor;
   const checkpoint=input.checkpointCursor;
