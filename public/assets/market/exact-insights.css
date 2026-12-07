@@ -84,6 +84,7 @@
 .mi-layers{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .mi-layers .chip{min-height:44px;padding:4px 16px}
 .mi-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;color:var(--muted)}
+.map-card[data-layer="prices"] [data-bucket="listed"],.layer-key i[data-bucket="listed"]{fill:rgba(85,173,255,.42);background:#55adff}
 .stall .st-sub{display:block;font-size:14px;line-height:16px;color:#6b3a2a;min-height:16px}
 .stall.l-cheap:not([aria-pressed="true"]){background:#cfeccc}
 .stall.l-pricey:not([aria-pressed="true"]){background:#ffcfc6}

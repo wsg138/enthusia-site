@@ -91,7 +91,8 @@
     if (!card || !heading || !viewport) return;
     const ns = "http://www.w3.org/2000/svg", t = map.layout.renderTransform;
     const px = point => ({ x: (point.x - t.originX) * t.pixelsPerBlock, y: (point.z - t.originZ) * t.pixelsPerBlock });
-    let current = layerById(new URLSearchParams(location.search).get("layer")).id;
+    let requested = new URLSearchParams(location.search).get("layer");
+    let current = layerById(requested).id;
 
     const bar = document.createElement("div");
     bar.className = "layer-bar"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Map layer");
@@ -156,12 +157,13 @@
       }
     }
     function select(id) {
+      requested = id;
       current = layerById(id).id;
       try { const url = new URL(location.href); if (current === "default") url.searchParams.delete("layer"); else url.searchParams.set("layer", current); history.replaceState(null, "", url); } catch (error) { /* the layer still works without a shareable URL */ }
       render();
     }
     map.subscribe(render);
-    api.refresh = () => { if (buttons.length !== allLayers().length) buildButtons(); current = layerById(current).id; render(); };
+    api.refresh = () => { if (buttons.length !== allLayers().length) buildButtons(); current = layerById(requested).id; render(); };
     map.tooltipLine = building => lines.get(building.id) || "";
     render();
   }

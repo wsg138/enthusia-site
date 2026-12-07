@@ -1,4 +1,4 @@
-import { priceVerdict } from './exact-prices.js';
+import { priceVerdict,describeMapPrices } from './exact-prices.js?v=map-prices';
 import { findMarketItem } from './exact-items.js';
 import { api,el } from '../community-dom.js';
 import { marketHistoryModel,applyMarketHistory,marketMovers,historyPosition,nearestHistoryIndex,previousMarketWinner,marketStallId,marketStallLabel } from './history-model.js?v=recorded-days';
@@ -8,6 +8,7 @@ import { marketWeekKey,marketWeekStart } from './eastern-week.js';
 const preview=document.documentElement.hasAttribute('data-preview-root');
 window.EnthusiaMarketDesignApi=api;
 window.EnthusiaMarketPriceVerdict=priceVerdict;
+window.EnthusiaMarketDescribePrices=describeMapPrices;
 window.EnthusiaMarketFindItem=findMarketItem;
 window.EnthusiaMarketHistory={marketMovers,historyPosition,nearestHistoryIndex,previousMarketWinner,marketStallId,marketStallLabel,marketWeekKey,marketWeekStart};
 window.EnthusiaMarketDrawShareCard=drawMarketShareCard;
@@ -61,7 +62,7 @@ async function start(){
     // Standings may omit banners; join only public guild profiles, without blocking sales data.
     const guilds=await api('guilds').catch(()=>({items:[]}));
     model.guildBanners=new Map(guilds.items.filter(guild=>guild.banner).map(guild=>[guild.name.toLowerCase(),guild.banner]));
-    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','recorded-days');script.src=view.href;document.body.append(script);
+    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','map-prices');script.src=view.href;document.body.append(script);
   }catch(error){for(const id of ['mi-strip','mi-winner','mi-week','mi-rows','mi-detail'])document.getElementById(id)?.replaceChildren(el('p',{class:'mi-empty',role:'status',text:error.message}));}
 }
 start();
