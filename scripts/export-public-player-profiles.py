@@ -17,6 +17,12 @@ LIFETIME = re.compile(
 )
 VANILLA = re.compile(r"^minecraft:([a-z0-9_]+)$")
 ADVANCEMENT = re.compile(r"^minecraft:(story|nether|end|adventure|husbandry)/([a-z0-9_]+)$")
+ROLE_FORMATTING = re.compile(
+    r"</?!?(?:[a-z][a-z0-9_-]*|#[0-9a-f]{6})(?::[^<>]*)?>"
+    r"|(?:\u00a7x(?:\u00a7[0-9a-f]){6}|&x(?:&[0-9a-f]){6})"
+    r"|[&\u00a7]#[0-9a-f]{6}|^[ \t]*#[0-9a-f]{6}|[&\u00a7][0-9a-fk-orx]",
+    re.IGNORECASE,
+)
 COUNTERS = {
     "deaths": "deaths", "playerKills": "player_kills", "mobKills": "mob_kills",
     "jumps": "jump", "fishCaught": "fish_caught", "villagerTrades": "traded_with_villager",
@@ -123,7 +129,8 @@ def read_guilds(path):
             raise ValueError("The guild roster has incomplete membership links")
         for player, guild, name, level, role in rows:
             grouped[str(uuid.UUID(player))].append({
-                "id": str(uuid.UUID(guild)), "name": name[:96], "level": level, "role": role[:48]
+                "id": str(uuid.UUID(guild)), "name": name[:96], "level": level,
+                "role": ROLE_FORMATTING.sub("", role).strip()[:48],
             })
     return grouped
 
