@@ -475,16 +475,13 @@
 
   var provider = {
     layers: [
-      ...(items.length ? [{ id: "prices", label: "Prices", legend: [["cheap", "Cheap: 5% or more under average"], ["fair", "Fair"], ["pricey", "Pricey: 5% or more over"]] }] : []),
+      { id: "prices", label: "Prices", legend: [["cheap", "Cheap: 5% or more under average"], ["fair", "Fair"], ["pricey", "Pricey: 5% or more over"], ["listed", "Listed prices without a sales average"]] },
       ...(model.preview || (model.coverageComplete && Object.keys(model.stallTotals || {}).length) ? [{ id: "gold", label: "Weekly gold", legend: [["hot", "Top 3 buildings"], ["warm", "Next 4"], ["cool", "Quieter"]] }] : [])
     ],
     describe: function (layerId, building, byId) {
       var stalls = building.stallIds.map(function (id) { return byId.get(id); }).filter(Boolean);
       if (layerId === "prices") {
-        var best = null;
-        stalls.forEach(function (st) { st.shops.forEach(function (shop) { var v = shopVerdict(shop); if (v && (!best || v.p < best.p)) best = v; }); });
-        if (!best) return { bucket: "none", label: "", line: "No comparable prices here" };
-        return { bucket: best.kind, label: pct(best.p), line: "Best price: " + best.label + " " + pct(best.p) + " vs the 30 day average" };
+        return window.EnthusiaMarketDescribePrices(stalls.flatMap(stall=>stall.shops),shopVerdict);
       }
       var total = stalls.reduce(function (sum, st) { return sum + goldOf(st); }, 0);
       var totals = window.EnthusiaMarketMap.layout.buildings.map(function (bd) { return bd.stallIds.reduce(function (sum, id) { return sum + goldOf(byId.get(id)); }, 0); }).sort(function (x, y) { return y - x; });
