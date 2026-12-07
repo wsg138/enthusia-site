@@ -199,6 +199,7 @@ async function insights(db,url){
   const priceStart=before(30), priceEnd=new Date(now).toISOString();
   const leaders=await db.prepare(`SELECT ${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM market_sales WHERE occurred_at>=? AND occurred_at<? AND ${mode}<>'' GROUP BY ${mode} ORDER BY gold DESC,${mode} ASC LIMIT 50`).bind(start,end).all();
   const prices=await db.prepare(`SELECT item,SUM(gold)/SUM(quantity) AS price,SUM(quantity) AS quantity,COUNT(*) AS trades,MAX(occurred_at) AS lastSale,
+    COUNT(DISTINCT substr(occurred_at,1,10)) AS recordedDays,
     (SUM(gold) FILTER (WHERE occurred_at>=?3)) / (SUM(quantity) FILTER (WHERE occurred_at>=?3)) AS latestDay,
     (SUM(gold) FILTER (WHERE occurred_at>=?4 AND occurred_at<?3)) /
       (SUM(quantity) FILTER (WHERE occurred_at>=?4 AND occurred_at<?3)) AS previousDay

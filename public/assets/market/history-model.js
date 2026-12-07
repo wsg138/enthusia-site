@@ -12,7 +12,7 @@ export function marketHistoryModel(current,previous) {
   return {weeks:current.weeks,currentWeek:current.week,coverageComplete:current.coverageComplete===true,
     winners:previous.hallOfFame.map(record=>({...row(record.winner),week:record.week})),
     live:current.leaders.map(row),items:current.prices.map(value=>({key:value.item,
-      name:saleItemName(value.item),price:value.price,sales:value.quantity,days:[],
+      name:saleItemName(value.item),price:value.price,sales:value.quantity,days:[],recordedDays:value.recordedDays,
       d1:value.change24h??null,d7:value.change,lo:value.price,hi:value.price,mean:value.price})),
     boards:{'-1':previous.leaders.map(row)},
     stallTotals:Object.fromEntries(current.stallTotals.filter(value=>value.stall).map(value=>[value.stall,value.gold]))};
