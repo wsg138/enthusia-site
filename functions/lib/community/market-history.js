@@ -1,3 +1,6 @@
+// SQLite has no timezone database. Apply modern US daylight-saving boundaries.
+export const easternSaleDaySql=`date(occurred_at, CASE WHEN julianday(occurred_at)>=julianday(strftime('%Y',occurred_at)||'-03-01','weekday 0','+7 days','+7 hours') AND julianday(occurred_at)<julianday(strftime('%Y',occurred_at)||'-11-01','weekday 0','+6 hours') THEN '-4 hours' ELSE '-5 hours' END)`;
+
 export function topFiveByWeek(rows) {
   const weeks=new Map();
   for(const row of rows) {

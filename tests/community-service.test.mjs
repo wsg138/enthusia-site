@@ -17,6 +17,38 @@ function request(db,path,method='GET',payload,extra={}){
   return handleCommunity({request:new Request('https://site.example/api/community/'+path,{method,headers:{origin:'https://site.example',...extra.headers},...(payload===undefined?{}:{body:JSON.stringify(payload)})}),params:{path},env:{COMMUNITY_DB:db,...extra.env}},extra.dependencies??dependencies);
 }
 const news={kind:'news',slug:'hello',title:'Hello',body:'**Hi**',status:'draft'};
+test('lifetime Market sales expose recorded and recovered aggregates separately with stable pagination', async()=>{
+  const {db,sql}=database();
+  const get=(query='')=>handleCommunity({
+    request:new Request('https://site.example/api/community/insights?view=lifetime-sales'+query),
+    params:{path:'insights'},env:{COMMUNITY_DB:db},
+  },dependencies);
+  try {
+    const add=sql.prepare("INSERT INTO market_sales VALUES (?, 'stall48', 'private-guild-marker', ?, ?, ?, ?)");
+    for(let i=0;i<26;i++)add.run('internal-sale-'+i,'test_item_'+String(i).padStart(2,'0'),2,5,'2026-07-09T04:01:00.000Z');
+    add.run('internal-sale-repeat','test_item_00',3,7,'2026-07-09T04:02:00.000Z');
+    add.run('pre-launch-sale','excluded_item',1,1,'2026-07-09T03:59:00.000Z');
+    const first=await (await get()).json();
+    assert.equal(first.source,'recorded');
+    assert.equal(first.coverageComplete,false);
+    assert.equal(first.transactions,27);
+    assert.equal(first.rows.length,25);
+    assert.equal(first.hasMore,true);
+    assert.deepEqual(first.rows[0],{day:'2026-07-09',item:'test_item_00',transactions:2,quantity:5,total:12});
+    assert.doesNotMatch(JSON.stringify(first),/private-guild-marker|internal-sale-/);
+    const second=await (await get('&page=2')).json();
+    assert.equal(second.rows[0].item,'test_item_25');
+    assert.equal(second.hasMore,false);
+    const recovered=await (await get('&source=recovered')).json();
+    assert.equal(recovered.source,'recovered');
+    assert.equal(recovered.transactions,323);
+    assert.equal(recovered.firstDay,'2026-11-02');
+    assert.equal(recovered.lastDay,'2026-11-22');
+    const standard=await (await request(db,'insights')).json();
+    assert.equal(standard.sales,28);
+    assert.equal((await get('&page=-1')).status,400);
+  } finally {sql.close();}
+});
 test('configured Discord publisher can publish during a Minecraft lookup outage',async()=>{
   const {db,sql}=database();
   const publisherId='123456789012345678', founderRoleId='234567890123456789';

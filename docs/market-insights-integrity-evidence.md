@@ -13,3 +13,11 @@ Review finding: a fresh completeness flag does not prove that earlier weeks are 
 Read-only inspection of Market main `57704f1acfaf8aacfdd65cb4ae74c0f36b55712d`: the trade flow has `shop.stallId` and an optional `guildId`, and the event carries `shopId` and `guildId`. `ShopTransactionRecorder` currently discards the guild identifier and does not record a stall. The immutable history outbox currently writes version 1 records. Future attribution therefore needs a compatible event/record change, a versioned outbox reader that retains version 1 compatibility, a database migration and a bounded public projection. Old transactions must remain unattributed unless a historical source proves otherwise. The existing Market checkout and its uncommitted exporter work have not been modified.
 
 The full website suite passed (644 tests), including Eastern week boundaries, DST transitions and attribution. The explicit `market-integrity-demo=1` preview mode uses sample data and does not query or change production sales. Supported mobile-browser acceptance, live provider and production verification are not established. Project-local SPEAR state helpers and an EARS validator were not found in this checkout.
+
+## Lifetime sales history
+
+The public archive groups the website ledger by Eastern calendar day and material from the July 9, 2026 Market launch onward. It reports the earliest and latest recorded dates and keeps coverage marked partial. Pages expose only transaction counts, quantities, and recorded totals by item and day.
+
+The recovery source contains 71 aggregates from 323 unique completed SELL records dated November 2–22, 2026. They came from deduplicated local Market database copies. Rows lack confirmed public tracker eligibility and sale-time stall attribution, so the recovery source is shown separately and does not enter the website ledger, price comparisons, or awards. Its recorded gross total comes directly from the legacy transaction field.
+
+The regression checks launch-boundary filtering, paging, aggregation, data separation, and omission of private fields. Full coverage still requires a retained production Market archive or older SMP backups. No SMP change is needed for this view.
