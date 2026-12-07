@@ -106,7 +106,7 @@
     }
     if (entry.isGuild || !entry.headId) return window.EnthusiaGuildBannerRenderer.createPlaceholder(entry.name);
     var head = el("img", "px lb-head");
-    head.src = "https://minotar.net/helm/" + encodeURIComponent(entry.headId) + "/" + size;
+    head.src = "/api/player-skin?" + new URLSearchParams({player:entry.headId,size});
     head.alt = "";
     head.width = size;
     head.height = size;
@@ -134,7 +134,7 @@
   function podiumVisual(entry) {
     if (entry.isGuild || entry.banner || !entry.headId) return entryVisual(entry, 64);
     var body = el("img", "px");
-    body.src = "https://mc-heads.net/player/" + encodeURIComponent(entry.headId) + "/72";
+    body.src = "/api/player-skin?" + new URLSearchParams({player:entry.headId,size:72,view:"body"});
     body.alt = "";
     body.width = 72;
     body.height = 144;

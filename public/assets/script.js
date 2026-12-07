@@ -774,7 +774,7 @@ function createStaffVisual(identity, hidden) {
 
   const avatar = document.createElement("img");
   avatar.className = "staff-avatar";
-  avatar.src = `https://minotar.net/helm/${encodeURIComponent(avatarUsername || displayName)}/96`;
+  avatar.src = "/api/player-skin?" + new URLSearchParams({player:avatarUsername || displayName,size:96});
   avatar.alt = hidden ? "" : `${displayName} Minecraft head`;
   avatar.width = 78;
   avatar.height = 78;
@@ -979,7 +979,7 @@ function createGuildLeaderboardVisual(entry) {
 function createPlayerLeaderboardVisual(entry) {
   const visual = document.createElement("img");
   const username = normalizeText(entry?.username || entry?.displayName || entry?.name || "Steve");
-  visual.src = `https://minotar.net/helm/${encodeURIComponent(username)}/64`;
+  visual.src = "/api/player-skin?" + new URLSearchParams({player:username,size:64});
   visual.alt = "";
   visual.width = 40;
   visual.height = 40;

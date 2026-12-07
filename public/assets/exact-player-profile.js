@@ -1,3 +1,4 @@
+import { playerSkinUrl } from './player-skin-url.js';
 import {el,link,api} from './community-dom.js';
 import {refreshPublicFeed} from './live-feed-refresh.js';
 import {ownedPlayerStalls} from './player-market-model.js';
@@ -76,7 +77,7 @@ async function appendMarket(host,item,node){
 function playerVisualIdentity(item){return /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(item.id)?item.id:item.name;}
 export function playerHead(item,size=64) {
   const identity=playerVisualIdentity(item);
-  const head=el('img',{src:item.previewExample?new URL('./market/player-head-base.svg',import.meta.url).href:'https://mc-heads.net/avatar/'+encodeURIComponent(identity)+'/'+size,
+  const head=el('img',{src:item.previewExample?new URL('./market/player-head-base.svg',import.meta.url).href:playerSkinUrl(identity,size),
     alt:item.name+' Minecraft head',width:size,height:size,loading:'lazy',
     style:'image-rendering:pixelated;flex:none;max-width:100%'});
   head.addEventListener('error',()=>{head.src=new URL('./market/player-head-base.svg',import.meta.url).href;},{once:true});
@@ -84,7 +85,7 @@ export function playerHead(item,size=64) {
 }
 function playerSkin(item){
   if(item.previewExample)return playerHead(item);
-  const skin=el('img',{class:'px player-profile-skin',src:'https://mc-heads.net/body/'+encodeURIComponent(playerVisualIdentity(item))+'/96',
+  const skin=el('img',{class:'px player-profile-skin',src:playerSkinUrl(playerVisualIdentity(item),96,'body'),
     alt:item.name+' Minecraft skin',width:96,height:192,loading:'lazy'});
   skin.addEventListener('error',()=>skin.replaceWith(playerHead(item)),{once:true});
   return skin;

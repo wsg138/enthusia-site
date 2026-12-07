@@ -1,3 +1,4 @@
+import { playerSkinUrl } from './player-skin-url.js';
 import { api,el,link } from './community-dom.js';
 import { notice,formattedDate } from './exact-markup.js';
 import { playerProfile,playerHead } from './exact-player-profile.js';
@@ -73,7 +74,7 @@ function draw(){
       const rank=one('.rk span',node);if(rank)rank.textContent=index+1;
       if(!preview){one('.nm>span',node).textContent=item.name;one('.nm small',node).textContent='Level '+(item.level??'Not available')+' · '+(item.members??'Not available')+' members'+(item.elo===null||item.elo===undefined?' · ELO unavailable':' · '+item.elo+' ELO');for(const tag of node.querySelectorAll('.tag'))tag.remove();if(item.recruiting)node.append(el('span',{class:'tag tag-good',text:'Recruiting'}));for(const banner of node.querySelectorAll('.bn'))banner.replaceWith(guildBanner(item));}
     }else if(kind==='bounties'){
-      node.classList.toggle('done',item.state==='claimed');if(!preview){one('h3',node).textContent=item.name;const fields=[...node.children].filter(child=>child.tagName==='SPAN');if(fields[1])fields[1].textContent=item.gold??'Unavailable';if(fields[3])fields[3].textContent=item.description??'';if(fields[4])fields[4].textContent=item.expiresAt?formattedDate(item.expiresAt):'';const img=one('img',node);if(img)img.src='https://minotar.net/helm/'+encodeURIComponent(item.name)+'/96';}
+      node.classList.toggle('done',item.state==='claimed');if(!preview){one('h3',node).textContent=item.name;const fields=[...node.children].filter(child=>child.tagName==='SPAN');if(fields[1])fields[1].textContent=item.gold??'Unavailable';if(fields[3])fields[3].textContent=item.description??'';if(fields[4])fields[4].textContent=item.expiresAt?formattedDate(item.expiresAt):'';const img=one('img',node);if(img)img.src=playerSkinUrl(item.name,96);}
     }else if(!preview){node.classList.add('player-picker-card');node.replaceChildren(playerHead(item,32),el('span',{text:item.name}));}
     if(kind!=='bounties'){node.setAttribute('aria-pressed',String(selected?.id===item.id));node.addEventListener('click',()=>choose(item));}return node;
   }));

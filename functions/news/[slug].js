@@ -1,3 +1,4 @@
+import { playerSkinUrl } from '../../public/assets/player-skin-url.js';
 import { identifier, publicUrl } from '../lib/community/contracts.js';
 
 const entities = {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'};
@@ -11,14 +12,14 @@ function articleContent(post) {
   const fields = {
     tag: {Changelog:'tag-dark',Event:'tag-gold'}[post.category] || 'tag-red',
     category:post.category, timestamp:post.date, date, title:post.title, name,
-    skin:encodeURIComponent(skin), rank:post.authorRank, cover, body:post.body
+    skin:encodeURIComponent(skin), skinUrl:playerSkinUrl(skin,40), rank:post.authorRank, cover, body:post.body
   };
   const header = [
     '<article class="release panel">',
     '<a class="release-back" href="/news">← All news</a>',
     '<header class="release-header"><div class="release-meta"><span class="tag {{tag}}">{{category}}</span><time datetime="{{timestamp}}">{{date}}</time></div>',
     '<h1>{{title}}</h1>',
-    '<div class="release-byline"><img alt="" width="40" height="40" src="https://minotar.net/helm/{{skin}}/40"> <span data-profile-key="{{skin}}">{{name}}</span> <span class="tag tag-gold">{{rank}}</span></div></header>'
+    '<div class="release-byline"><img alt="" width="40" height="40" src="{{skinUrl}}"> <span data-profile-key="{{skin}}">{{name}}</span> <span class="tag tag-gold">{{rank}}</span></div></header>'
   ].join('\n');
   const figure = '<figure class="release-cover"><img class="news-cover" src="{{cover}}" alt="Cover for {{title}}"></figure>';
   const body = [
