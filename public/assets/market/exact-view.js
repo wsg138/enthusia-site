@@ -273,6 +273,12 @@
     return svg;
   }
 
+  function recordedDays(item) {
+    var count = item.recordedDays ?? (item.loaded ? item.days.length : undefined);
+    var label = count === 0 ? "No history" : count === 1 ? "1 day" : count > 1 ? count + " days" : "—";
+    return h("span", { class: "mi-recorded-days", text: label });
+  }
+
   function change(p, cls) {
     if (!Number.isFinite(p)) return h("span", {class: "mi-flat " + (cls || ""), text: "—", "aria-label": "Insufficient sales history"});
     return h("span", { class: "mi-" + dir(p) + " " + (cls || ""), text: pct(p) });
@@ -315,14 +321,15 @@
       return;
     }
     list.forEach(function (it) {
+      var days = model.preview ? spark(it) : recordedDays(it);
+      if (model.preview) days.setAttribute("class", "mi-spark hs");
       var row = h("button", { class: "mi-row mi-grid", type: "button", "aria-pressed": it.name === state.sel ? "true" : "false" }, [
         h("span", { class: "mi-item" }, [itemSlot(it), h("span", { class: "t", text: it.name })]),
         h("span", { text: gold(it.price) }),
         change(it.d1, "h24"),
         change(it.d7, "h7"),
-        spark(it)
+        days
       ]);
-      row.lastChild.setAttribute("class", "mi-spark hs");
       row.addEventListener("click", function () { state.sel = it.name; state.idx = it.days.length-1; renderRows(); renderDetail(); });
       box.appendChild(row);
     });

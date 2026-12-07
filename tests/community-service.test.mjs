@@ -134,6 +134,20 @@ test('price tracker compares weighted unit prices only when both 24-hour windows
     assert.equal(prices.find(row=>row.item==='spruce_log').change24h,null);
   } finally {sql.close();}
 });
+test('price summaries include distinct recorded days for every item without requesting its chart',async()=>{
+  const {db,sql}=database();
+  try {
+    const day=age=>new Date(Date.now()-age*86400000).toISOString().slice(0,10);
+    const sale=(id,item,age,hour)=>({id,item,quantity:1,gold:1,occurredAt:day(age)+'T'+hour+':00:00.000Z'});
+    const items=[sale('oak-a','oak_log',2,'01'),sale('oak-b','oak_log',2,'12'),
+      sale('oak-c','oak_log',1,'01'),sale('oak-old','oak_log',31,'01'),
+      sale('diamond-a','diamond',1,'02')];
+    assert.equal((await signed(db,{kind:'sales',items},'recorded-day-counts')).status,200);
+    const {prices,history}=await (await request(db,'insights')).json();
+    assert.deepEqual(history,[]);
+    assert.deepEqual(Object.fromEntries(prices.map(row=>[row.item,row.recordedDays])),{oak_log:2,diamond:1});
+  } finally {sql.close();}
+});
 test('guild route uses a configured authenticated full directory without exposing credentials',async()=>{
   const {db,sql}=database();const savedFetch=globalThis.fetch;
   const guildId='87654321-4321-4321-4321-cba987654321';
