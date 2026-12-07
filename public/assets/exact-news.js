@@ -1,3 +1,4 @@
+import { playerSkinUrl } from './player-skin-url.js';
 import { releaseHistory } from './release-history.js';
 import { changelogEmbed,changelogColor } from './changelog-embed.js?v=redesign-gold';
 import { api,el } from './community-dom.js?v=news-receipts';
@@ -15,7 +16,7 @@ function author(record) {
     // Historical News records store the staff byline. The roster lists Fain's Minecraft account as FainNeito.
     const skinName = name === 'Fain' && record.authorRank === 'Founder' ? 'FainNeito' : name;
     image.hidden = !skinName;
-    if (skinName) image.src = 'https://minotar.net/helm/' + encodeURIComponent(skinName) + '/40';
+    if (skinName) image.src = playerSkinUrl(skinName,40);
   }
   text('[data-author-name]', name ?? 'Staff');
   text('[data-author-rank]', record.authorRank ?? 'Staff');

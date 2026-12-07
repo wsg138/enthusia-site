@@ -42,7 +42,7 @@
       return h("img", { class: "px " + (cls || ""), width: size, height: size, alt: "", src: new URL("minecraft/vanilla/textures/generated/item/barrel.png", itemAssetBase).href });
     }
     var img = h("img", { class: "px " + (cls || ""), width: size, height: size, alt: "" });
-    img.src = "https://minotar.net/helm/" + encodeURIComponent(name) + "/" + size;
+    img.src = "/api/player-skin?" + new URLSearchParams({player:name,size});
     return img;
   }
 

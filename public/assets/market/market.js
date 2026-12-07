@@ -288,8 +288,12 @@
   }
 
   const ownerHeadUrl = window.EnthusiaMarketOwnerUrl.ownerHeadUrl;
+  const playerSkinUrl = window.EnthusiaMarketOwnerUrl.playerSkinUrl;
   function genericPlayer(owner, size, headUrl = null) {
-    const data = headUrl ? ` data-owner-head-url="${esc(headUrl)}" data-owner-head-name="${esc(owner.name)}" data-skin-source="${esc(owner.avatar?.source || "JAVA")}" data-outer-layer="${owner.avatar?.includesOuterLayer === true}"` : "";
+    const fallbackUrl = playerSkinUrl(owner);
+    const captured = headUrl?.startsWith("https://market-api.enthusia.info/v1/player-heads/");
+    const source = captured ? headUrl : fallbackUrl;
+    const data = source ? ` data-owner-head-url="${esc(source)}" data-owner-head-fallback="${esc(captured ? fallbackUrl || "" : "")}" data-owner-head-name="${esc(owner.name)}" data-skin-source="${esc(owner.avatar?.source || "JAVA")}" data-outer-layer="${owner.avatar?.includesOuterLayer === true}"` : "";
     return `<span class="owner-image player-head fallback${size}" aria-label="Generic player icon for ${esc(owner.name)}"${data}><img src="${assetBase}player-head-base.svg" alt="Generic player icon for ${esc(owner.name)}" width="82" height="82" decoding="async"><img class="skin-overlay" src="${assetBase}player-head-overlay.svg" alt="" width="82" height="82" decoding="async"></span>`;
   }
   function ownerVisual(owner, large = false) {
@@ -338,7 +342,12 @@
     root.querySelectorAll("[data-owner-head-url]:not([data-head-loading])").forEach(node=>{
       node.dataset.headLoading="true"; const image=new Image(); image.className="resolved-head"; image.alt=`Minecraft head for ${node.dataset.ownerHeadName}`; image.width=82; image.height=82; image.decoding="async"; image.dataset.skinSource=node.dataset.skinSource; image.dataset.outerLayer=node.dataset.outerLayer;
       image.onload=()=>{node.replaceChildren(image);node.classList.remove("fallback");node.classList.add("resolved");node.setAttribute("aria-label",image.alt)};
-      image.onerror=()=>{image.onload=image.onerror=null;node.removeAttribute("data-owner-head-url");node.dataset.headFailed="true"}; image.src=node.dataset.ownerHeadUrl;
+      image.onerror=()=>{
+        const fallback=node.dataset.ownerHeadFallback;
+        if(fallback){node.removeAttribute("data-owner-head-fallback");image.src=fallback;return;}
+        image.onload=image.onerror=null;node.removeAttribute("data-owner-head-url");node.dataset.headFailed="true";
+      };
+      image.src=node.dataset.ownerHeadUrl;
     });
     root.querySelectorAll("canvas[data-guild-banner]:not([data-banner-loading])").forEach(canvas => {
       canvas.dataset.bannerLoading = "true";
@@ -1194,7 +1203,6 @@
       for (const entry of item.metadata?.container?.contents || []) visit(entry.item);
     };
     for (const stall of snapshot.stalls) {
-      if (ownerHeadUrl(stall.owner)) urls.add(ownerHeadUrl(stall.owner));
       for (const shop of stall.shops) { visit(shop.sellItem); visit(shop.costItem); }
     }
     for (const source of urls) { const image = new Image(); image.decoding = "async"; image.src = source; }

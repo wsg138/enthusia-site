@@ -21,6 +21,7 @@ class TestImage {
 const context = vm.createContext({
   assetBase: "assets/market/",
   ownerHeadUrl: globalThis.EnthusiaMarketOwnerUrl.ownerHeadUrl,
+  playerSkinUrl: globalThis.EnthusiaMarketOwnerUrl.playerSkinUrl,
   esc: value => String(value ?? "").replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[character]),
   window: {}, Image: TestImage, Promise, JSON, queueMicrotask,
 });
@@ -42,13 +43,13 @@ const rootFor = node => ({querySelectorAll(selector) { return selector.startsWit
 let passed = 0;
 async function test(name, callback) { await callback(); passed += 1; console.log(`PASS: ${name}`); }
 
-await test("null avatarUrl renders a generic player head without requesting an image", () => {
+await test("null avatarUrl loads a player head through the shared skin route", () => {
   state.requested = [];
   const markup = context.ownerVisual(player(null));
   assert.match(markup, /player-head fallback/);
   assert.match(markup, /player-head-base\.svg/);
   assert.match(markup, /player-head-overlay\.svg/);
-  assert.doesNotMatch(markup, /data-owner-head-url/);
+  assert.match(markup, /data-owner-head-url="\/api\/player-skin\?player=Test\+Player/);
 });
 
 await test("captured Bedrock URL renders generic content before loading", () => {
@@ -64,19 +65,24 @@ await test("successful captured-head loading replaces the generic content", asyn
   assert.equal(state.requested[0], capturedUrl); assert.equal(node.replacement?.src, capturedUrl);
 });
 
-await test("captured-head 404 and Minotar failure retain the generic player head", async () => {
+await test("a captured-head failure falls back to the shared player skin route", async () => {
   state.imageResult = "error";
-  for (const url of [capturedUrl, minotarUrl]) {
-    state.requested = []; const node = makeNode(url); context.hydrateOwnerVisuals(rootFor(node));
-    await Promise.resolve();
-    assert.equal(node.replacement, undefined); assert.equal(node.dataset.headFailed, "true"); assert.equal(state.requested[0], url);
-  }
+  state.requested = [];
+  const node = makeNode(capturedUrl);
+  node.dataset.ownerHeadFallback = "/api/player-skin?player=Test+Player&size=82";
+  const fallback = node.dataset.ownerHeadFallback;
+  context.hydrateOwnerVisuals(rootFor(node));
+  await Promise.resolve();
+  state.imageResult = "load";
+  await Promise.resolve();
+  assert.deepEqual(state.requested, [capturedUrl, fallback]);
+  assert.equal(node.replacement?.src, fallback);
 });
 
-await test("invalid URLs are not requested and retain the generic player head", () => {
+await test("invalid URLs are ignored in favor of the shared player skin route", () => {
   state.requested = [];
   const markup = context.ownerVisual(player("player-head-java.svg"));
-  assert.match(markup, /player-head fallback/); assert.doesNotMatch(markup, /data-owner-head-url/);
+  assert.match(markup, /player-head fallback/); assert.match(markup, /data-owner-head-url="\/api\/player-skin\?player=Test\+Player/);
   assert.equal(context.ownerHeadUrl(player("https://example.test/head.png")), null);
 });
 

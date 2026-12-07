@@ -1,3 +1,4 @@
+import { playerSkinUrl } from './player-skin-url.js';
 import { initParticipant } from './competitions-participant-v2.js?v=4';
 import { exactDetailHead, exactDetailStage, exactDetailOverview } from './exact-detail.js?v=entry2';
 import { renderExactFeatured, renderExactGrid } from './exact-competition-catalog.js';
@@ -353,7 +354,7 @@ function renderOverview(root, payload) {
     const teamLabel = document.createElement("strong"); teamLabel.className = "competition-winner-team-label"; teamLabel.textContent = "Winning team";
     const playerNames = participantNames(winnerEntry);
     const members = document.createElement("div"); members.className = "competition-winner-members"; members.dataset.count = String(playerNames.length); members.style.setProperty("--winner-columns", String(Math.min(3, Math.max(1, playerNames.length))));
-    for (const playerName of playerNames) { const member = document.createElement("div"); member.className = "competition-winner-member"; const skin = document.createElement("img"); skin.src = `https://mc-heads.net/body/${encodeURIComponent(playerName)}/180`; skin.alt = `${playerName} Minecraft skin`; skin.addEventListener("error", () => { skin.src = `https://mc-heads.net/avatar/${encodeURIComponent(playerName)}/96`; }, { once: true }); const name = document.createElement("strong"); name.textContent = playerName; member.append(skin, name); members.append(member); }
+    for (const playerName of playerNames) { const member = document.createElement("div"); member.className = "competition-winner-member"; const skin = document.createElement("img"); skin.src = playerSkinUrl(playerName,180,"body"); skin.alt = `${playerName} Minecraft skin`; const name = document.createElement("strong"); name.textContent = playerName; member.append(skin, name); members.append(member); }
     intro.append(teamLabel); copy.append(intro);
     const view = document.createElement("button"); view.type = "button"; view.className = "competition-primary-action"; view.textContent = "View winning entry"; view.addEventListener("click", () => showEntryDialog(payload.submissions, winnerEntry?.id)); copy.append(view);
     if (members.children.length) winner.append(members); winner.append(copy); summary.append(winner); section.append(dates, summary);
@@ -444,7 +445,7 @@ function showEntryDialog(submissions, selectedId) {
     const description = document.createElement("p"); description.textContent = entry.description;
     header.append(type, heading, description);
     const members = document.createElement("div"); members.className = "competition-entry-members";
-    for (const participant of entry.participants ?? []) { const item = document.createElement("div"); item.className = "competition-entry-member"; const head = document.createElement("img"); head.src = `https://mc-heads.net/avatar/${encodeURIComponent(participant.playerName)}/64`; head.alt = `${participant.playerName} Minecraft head`; const details = document.createElement("span"); const name = document.createElement("strong"); name.textContent = participant.playerName; const role = document.createElement("small"); role.textContent = participantLabel(participant).split(" · ").at(-1); details.append(name, role); item.append(head, details); members.append(item); }
+    for (const participant of entry.participants ?? []) { const item = document.createElement("div"); item.className = "competition-entry-member"; const head = document.createElement("img"); head.src = playerSkinUrl(participant.playerName,64); head.alt = `${participant.playerName} Minecraft head`; const details = document.createElement("span"); const name = document.createElement("strong"); name.textContent = participant.playerName; const role = document.createElement("small"); role.textContent = participantLabel(participant).split(" · ").at(-1); details.append(name, role); item.append(head, details); members.append(item); }
     const media = document.createElement("div"); media.className = "competition-entry-gallery";
     const images = entry.images ?? [];
     images.forEach((item, index) => { const button = document.createElement("button"); button.type = "button"; button.setAttribute("aria-label", `Enlarge image ${index + 1}`); const image = document.createElement("img"); image.src = item.url; image.alt = `${entry.title}, image ${index + 1} of ${images.length}`; button.append(image); button.addEventListener("click", () => openImageLightbox(images, index, entry.title)); media.append(button); });
@@ -558,7 +559,7 @@ function resultCard(result, submissions, competition, podium = false) {
   const playerName = entry?.participants?.[0]?.playerName || result.ownerName;
   const playerVisual = document.createElement("img");
   playerVisual.className = podium ? "competition-result-skin" : "competition-result-head";
-  playerVisual.src = podium ? `https://mc-heads.net/body/${encodeURIComponent(playerName)}/180` : `https://mc-heads.net/avatar/${encodeURIComponent(playerName)}/64`;
+  playerVisual.src = podium ? playerSkinUrl(playerName,180,"body") : playerSkinUrl(playerName,64);
   playerVisual.alt = `${playerName} Minecraft ${podium ? "skin" : "head"}`;
   const copy = document.createElement("div");
   const heading = document.createElement("h3");
@@ -729,7 +730,7 @@ function renderJudges(root, payload) {
   const grid = document.createElement("div"); grid.className = "competition-judges-grid";
   for (const judge of payload.judges ?? []) {
     const card = document.createElement("article"); card.className = "competition-judge-card";
-    const image = document.createElement("img"); image.src = `https://mc-heads.net/avatar/${encodeURIComponent(judge.playerName)}/128`; image.alt = `${judge.playerName} Minecraft head`; image.loading = "lazy"; image.addEventListener("error", () => { image.src = new URL("./enthusia-logo-v2.png", import.meta.url).href; }, { once: true });
+    const image = document.createElement("img"); image.src = playerSkinUrl(judge.playerName,128); image.alt = `${judge.playerName} Minecraft head`; image.loading = "lazy"; image.addEventListener("error", () => { image.src = new URL("./enthusia-logo-v2.png", import.meta.url).href; }, { once: true });
     const copy = document.createElement("div"); const name = document.createElement("strong"); name.textContent = judge.playerName; const role = document.createElement("span"); role.textContent = "Competition judge"; copy.append(name, role); card.append(image, copy); grid.append(card);
   }
   section.append(title, intro);

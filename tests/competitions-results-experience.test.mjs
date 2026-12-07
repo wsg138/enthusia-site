@@ -17,7 +17,7 @@ test("voting and judging tabs are conditional", async () => {
   const source = await readFile(new URL("../public/assets/competitions.js", import.meta.url), "utf8");
   assert.match(source, /voting\?\.enabled && competition\.lifecycleState === "VOTING"/);
   assert.match(source, /judging\?\.enabled\) tabDefinitions\.push\(\["judges", "Judges"\]\)/);
-  assert.match(source, /mc-heads\.net\/avatar/);
+  assert.match(source, /playerSkinUrl\(participant\.playerName,64\)/);
 });
 
 test("competition tabs follow lifecycle visibility", async () => {
@@ -47,7 +47,7 @@ test("rules guide winner members and entry viewer use structured layouts", async
 test("detail view includes responsive skins, gallery lightbox, two-column rules, and rewards", async () => {
   const source = await readFile(new URL("../public/assets/competitions.js", import.meta.url), "utf8");
   const styles = await readFile(new URL("../public/assets/competitions.css", import.meta.url), "utf8");
-  assertIncludes(source, ["mc-heads.net/body", "renderRewardsTab", "competition-image-lightbox", "Awarded to", "rewardIcon", "raw_gold", "showRewardDetailDialog", "competition-result-head", "competition-result-skin", "competition-entry-member"]);
+  assertIncludes(source, ['playerSkinUrl(playerName,180,"body")', "renderRewardsTab", "competition-image-lightbox", "Awarded to", "rewardIcon", "raw_gold", "showRewardDetailDialog", "competition-result-head", "competition-result-skin", "competition-entry-member"]);
   assert.match(styles, /competition-rules-list\{grid-template-columns:repeat\(2/);
   assert.match(styles, /competition-entry-gallery\{display:grid;grid-template-columns:repeat\(3/);
   assert.match(styles, /competition-winner-members\[data-count="1"\]/);

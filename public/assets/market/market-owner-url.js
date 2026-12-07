@@ -11,5 +11,11 @@
     return minotarHeadUrlPattern.test(url) || capturedHeadUrlPattern.test(url) ? url : null;
   }
 
-  root.EnthusiaMarketOwnerUrl = Object.freeze({ ownerHeadUrl });
+  function playerSkinUrl(owner) {
+    if (owner?.type !== "PLAYER") return null;
+    const id = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(owner.id) ? owner.id : owner.name;
+    return id ? "/api/player-skin?" + new URLSearchParams({player:id,size:82}) : null;
+  }
+
+  root.EnthusiaMarketOwnerUrl = Object.freeze({ ownerHeadUrl, playerSkinUrl });
 })(typeof window === "undefined" ? globalThis : window);

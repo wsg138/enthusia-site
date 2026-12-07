@@ -1,3 +1,4 @@
+import { playerSkinUrl } from './player-skin-url.js';
 import { el } from './community-dom.js';
 
 export function weeklyDuelLeaders(items) {
@@ -38,7 +39,7 @@ function playerHead(row) {
     return head;
   }
   const identity=/^duels-[a-f0-9-]{36}$/.test(row.id)?row.id.slice(6):row.name;
-  const head=el('img',{class:'wz-head',src:'https://mc-heads.net/avatar/'+encodeURIComponent(identity)+'/32',alt:row.name+' Minecraft head',width:32,height:32,loading:'lazy',decoding:'async'});
+  const head=el('img',{class:'wz-head',src:playerSkinUrl(identity,32),alt:row.name+' Minecraft head',width:32,height:32,loading:'lazy',decoding:'async'});
   head.addEventListener('error',()=>head.replaceWith(el('span',{class:'wz-head',role:'img','aria-label':row.name+' head unavailable'},[
     el('img',{src:new URL('./market/player-head-base.svg',import.meta.url).href,alt:'',width:32,height:32}),
     el('img',{class:'wz-fallback-overlay',src:new URL('./market/player-head-overlay.svg',import.meta.url).href,alt:'',width:32,height:32})
