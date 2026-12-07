@@ -10559,11 +10559,10 @@
     "POPLAR_LOG": {
       "layers": [
         {
-          "src": "minecraft/vanilla/textures/generated/item/poplar_log.png"
+          "src": "minecraft/vanilla/textures/block/poplar_log.png"
         }
       ],
-      "resolution": "STABLE_DERIVED_BLOCK_ICON",
-      "model": "block/poplar_log"
+      "resolution": "STABLE_BLOCK_TEXTURE"
     },
     "POPPY": {
       "layers": [
