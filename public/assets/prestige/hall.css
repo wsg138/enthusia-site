@@ -48,3 +48,7 @@
 .prestige-wrap :is(h2,h3),.prestige-wrap .guild-card summary:hover,.prestige-wrap .fees summary:hover { color:var(--head); }
 .prestige-wrap .unclaimed { background-color:var(--site-crimson); }
 .prestige-wrap .roster summary:hover { color:var(--gold-hi); }
+#directory-prestige-guilds { list-style:none; padding:0; margin-top:12px; }
+#directory-prestige-guilds li { display:flex; align-items:center; gap:12px; padding:12px; }
+#directory-prestige-guilds img { flex:none; }
+#directory-prestige-guilds a { color:var(--gold-hi); overflow-wrap:anywhere; }

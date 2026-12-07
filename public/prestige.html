@@ -143,7 +143,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 </style>
 <link rel="stylesheet" href="assets/exact-design.css"><link rel="stylesheet" href="assets/site-refinements.css">
-<link rel="stylesheet" href="assets/prestige/hall.css">
+<link rel="stylesheet" href="assets/prestige/hall.css?v=directory-fallback">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -225,6 +225,11 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <section id="spotlight" class="tip fret-lg spotlight" aria-label="Prestige spotlight"></section>
 <section><h2>Server firsts</h2><div id="firsts" class="firsts"></div></section>
 <section><h2>Guild ladder</h2><p>Select a guild to see its milestones and credited members.</p><div id="ladder"></div></section>
+<section id="directory-prestige" hidden>
+<h2>Prestige in the guild directory</h2>
+<p id="directory-prestige-coverage"></p>
+<ul id="directory-prestige-guilds"></ul>
+</section>
 <section><h2>By the numbers</h2><dl id="totals" class="totals tip"></dl></section>
 <section id="prestige-guide"><h2>How prestige works</h2><p>At Level 100, an authorized guild leader can pay the prestige fee from the guild bank and choose an eligible purchased perk to keep permanently. The guild returns to Level 1 and gains a permanent home slot. Its members, saved homes, vault contents and bank balance carry over. The first guild to reach each tier keeps its place in the Hall, even after disbanding.</p><details class="tip fees" hidden><summary>Tier fees and perks</summary><ul id="fees"></ul></details></section>
 </div></main>
@@ -305,4 +310,4 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 
-<script src="assets/site-config.js" defer=""></script><script src="assets/enthusia.js" defer=""></script><script src="assets/guild-banner-renderer.js" defer></script><script type="module" src="assets/prestige/hall.js"></script><script type="module" src="assets/staff-navigation.js"></script></body></html>
+<script src="assets/site-config.js" defer=""></script><script src="assets/enthusia.js" defer=""></script><script src="assets/guild-banner-renderer.js" defer></script><script type="module" src="assets/prestige/hall.js?v=directory-fallback"></script><script type="module" src="assets/staff-navigation.js"></script></body></html>
