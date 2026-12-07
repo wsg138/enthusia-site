@@ -7,9 +7,12 @@ const [file,site]=process.argv.slice(2);
 if(!file||!site)throw new Error('Usage: node scripts/publish-community-export.mjs export.json https://your-reviewed-site');
 const url=new URL('/api/community/ingest',site);
 if(url.protocol!=='https:'||url.username||url.password)throw new Error('An HTTPS site origin is required.');
-const secret=process.env.COMMUNITY_INGEST_SECRET;
-if(!secret||secret.length<32)throw new Error('Set COMMUNITY_INGEST_SECRET for this explicit publish invocation.');
-let input=JSON.parse(await readFile(file,'utf8'));
+const chunks=[];
+if(file==='-')for await(const chunk of process.stdin)chunks.push(chunk);
+let input=JSON.parse(file==='-'?Buffer.concat(chunks).toString('utf8'):await readFile(file,'utf8'));
+const secretName=input.kind==='guild-rosters'?'GUILD_ROSTER_INGEST_SECRET':'COMMUNITY_INGEST_SECRET';
+const secret=process.env[secretName];
+if(!secret||secret.length<32)throw new Error('Set '+secretName+' for this publish invocation.');
 if(input.kind==='sales'){
   if(!Array.isArray(input.items)||input.items.length>250)throw new Error('Sales batches must contain at most 250 events.');
   input.items=input.items.map(item=>validateSale(item));

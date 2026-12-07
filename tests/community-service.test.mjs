@@ -92,6 +92,27 @@ test('A newer guild member list keeps current names and uses only matching captu
   assert.deepEqual(updated.rankGroups[0],{name:'V',priority:0,members:[leader]});
   assert.deepEqual(updated.rankGroups.at(-1),{name:'Rank unavailable',priority:null,members:['NewArrival']});
 });
+test('A dedicated roster publisher updates memberships independently of leaderboard data',async()=>{
+  const {db,sql}=database();
+  const originalFetch=globalThis.fetch;
+  globalThis.fetch=async()=>new Response(null,{status:503});
+  const id='23d9b7de-38cb-4ae1-9d3f-1bf124b0a34f';
+  const payload={kind:'guild-rosters',generatedAt:new Date().toISOString(),items:[{
+    id,name:'Vibe',members:1,rankGroups:[{name:'Promoted',priority:0,members:['NewLeader']}],
+  }]};
+  try {
+    assert.equal((await signed(db,payload,'roster-general-secret')).status,401);
+    assert.equal((await signed(db,payload,'roster-dedicated-secret','GUILD_ROSTER_INGEST_SECRET')).status,200);
+    const data=await (await request(db,'guilds')).json();
+    const vibe=data.items.find(row=>row.id===id);
+    assert.deepEqual(vibe.membersList,['NewLeader']);
+    assert.equal(vibe.rankGroups[0].name,'Promoted');
+    assert.equal(vibe.members,1);
+    assert.equal(vibe.rosterCapturedAt,payload.generatedAt);
+    const older={...payload,generatedAt:new Date(Date.now()-60000).toISOString()};
+    assert.equal((await signed(db,older,'roster-older-snapshot','GUILD_ROSTER_INGEST_SECRET')).status,409);
+  } finally {sql.close();globalThis.fetch=originalFetch;}
+});
 test('lifetime Market sales expose recorded and recovered aggregates separately with stable pagination', async()=>{
   const {db,sql}=database();
   const get=(query='')=>handleCommunity({
@@ -391,11 +412,11 @@ test('polls enforce one ballot, hidden results, closed writes and stable options
   assert.equal((await request(db,'polls/p1','POST',{choice:0})).status,409);
   assert.deepEqual((await (await request(db,'polls/p1')).json()).totals,[{choice:1,votes:1}]);
 });
-async function signed(db,payload,nonce='0123456789abcdef'){
+async function signed(db,payload,nonce='0123456789abcdef',keyName='COMMUNITY_INGEST_SECRET'){
   const raw=JSON.stringify(payload),time=String(Date.now()),secret='k'.repeat(32),enc=new TextEncoder();
   const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
   const sig=[...new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode(`${time}\n${nonce}\n/api/community/ingest\n${raw}`)))].map(v=>v.toString(16).padStart(2,'0')).join('');
-  return request(db,'ingest','POST',payload,{env:{COMMUNITY_INGEST_SECRET:secret},headers:{'x-enthusia-timestamp':time,'x-enthusia-nonce':nonce,'x-enthusia-signature':sig}});
+  return request(db,'ingest','POST',payload,{env:{[keyName]:secret},headers:{'x-enthusia-timestamp':time,'x-enthusia-nonce':nonce,'x-enthusia-signature':sig}});
 }
 test('market insights group sales at Eastern week boundaries across daylight saving changes',async()=>{
   const {db,sql}=database();

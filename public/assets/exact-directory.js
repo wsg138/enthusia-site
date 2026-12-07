@@ -19,6 +19,7 @@ function guildRoster(item){
   ]));
   if(!groups.length&&item.membersList?.length)roster.push(memberList(item.membersList));
   if(!item.membersList?.length)roster.push(el('p',{text:item.members===0?'No members.':'Member names are currently unavailable.'}));
+  else if(item.rosterCapturedAt&&item.membersList.length<item.members)roster.push(el('p',{text:'Showing '+item.membersList.length+' of '+item.members+' public member names.'}));
   return el('details',{class:'guild-roster',open:''},[
     el('summary',{text:'Ranks and members'+(item.members==null?'':' ('+item.members.toLocaleString('en-US')+')')}),
     el('div',{class:'guild-roster-content'},roster),
@@ -32,6 +33,7 @@ function guildProfile(node,item){
   const stats=el('div',{class:'stats',style:'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:16px'},metrics.map(([label,number])=>el('div',{class:'stat',style:'display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:16px'},[el('b',{text:value(number),style:'font-size:28px;line-height:36px'}),el('span',{text:label})])));
   const details=el('div',{},[el('p',{text:'Recruitment: '+(item.recruiting===null||item.recruiting===undefined?'Not available':item.recruiting?'Open':'Closed')}),el('p',{text:'Guild stance: '+(item.peaceful===null||item.peaceful===undefined?'Not available':item.peaceful?'Peaceful':'Hostile')})]);
   node.replaceChildren(heading,stats,details,guildRoster(item));
+  if(item.rosterCapturedAt)node.append(el('p',{text:'Roster updated '+formattedDate(item.rosterCapturedAt)+'.'}));
   if(item.capturedAt)node.append(el('p',{text:'Some profile details are from the '+formattedDate(item.capturedAt)+' SMP export.'}));
   if(!item.banner)node.append(el('p',{text:'This guild’s banner design is not available yet.'}));
   for(const entry of item.links??[])node.append(link(entry.url,entry.label,'btn btn-dark'));
@@ -96,6 +98,41 @@ function draw(){
   for(const empty of document.querySelectorAll('[data-b-class*="emptyShow"],[data-b-class*="missShow"]'))empty.hidden=rows.length>0;
   if(kind==='guilds'&&rows.length&&!rows.some(item=>item.id===selected?.id))choose(rows[0]);
 }
+function showRosterStatus(data){
+  status.hidden=false;
+  status.textContent=data.guildRosterStale?'Guild rosters are showing the last successful SMP sync.':'Guild ranks and rosters sync automatically from SMP.';
+}
+function trackGuildRosters(initial){
+  let stamp=initial.guildRosterSyncAt,inFlight=false;
+  showRosterStatus(initial);
+  async function refresh(){
+    if(document.hidden||inFlight)return;
+    inFlight=true;
+    try{
+      const data=await api('guilds');
+      if(!data.guildRosterSyncAt||!Array.isArray(data.items))return;
+      showRosterStatus(data);
+      if(data.guildRosterSyncAt===stamp)return;
+      stamp=data.guildRosterSyncAt;
+      const disclosure=one('.guild-roster');
+      const open=disclosure?.open;
+      const focused=one('summary',disclosure??document)===document.activeElement;
+      const current=items.find(item=>item.id===selected?.id);
+      items=data.items;
+      draw();
+      if(current?.id===selected?.id){
+        const update=items.find(item=>item.id===current.id);
+        if(update)choose(update);
+      }
+      const updated=one('.guild-roster');
+      if(updated&&open!==undefined)updated.open=open;
+      if(updated&&focused)one('summary',updated)?.focus({preventScroll:true});
+    }catch{ /* Keep the last successful roster visible during a connection interruption. */ }
+    finally{inFlight=false;}
+  }
+  window.setInterval(refresh,60000);
+  document.addEventListener('visibilitychange',refresh);
+}
 async function start(){
   for(const empty of document.querySelectorAll('[data-b-class*="missShow"],[data-b-class*="emptyShow"]')){empty.hidden=true;if(!preview)empty.textContent="No public records match this search.";}
   if(kind==='bounties')for(const value of document.querySelectorAll('main .stats .stat>b'))value.textContent='...';
@@ -125,6 +162,7 @@ async function start(){
     if(kind==='guilds'&&data.guildCapturedAt&&(data.limited||data.stale)){status.hidden=false;status.textContent='Guild profile details from the '+formattedDate(data.guildCapturedAt)+' SMP export.'+(data.limited&&!data.stale?' Available leaderboard stats update live.':'');}
     else if(data.limited||data.stale){status.hidden=false;status.textContent=data.limited?(kind==='players'?(data.rosterCapturedAt?'Profiles include the SMP player roster. Leaderboard stats are available for some players.':'Public profiles from a partial leaderboard export.'):kind==='bounties'?'Public bounty export; coverage may be partial.':'Public guild export. Membership and recruitment details may be incomplete.')+(data.stale?(kind==='players'?' Leaderboard stats are stale.':' The export is stale.'):''):'The last server export is stale.';}
     if(kind==='guilds'||kind==='players'){selectProfileLink(requestedId);window.addEventListener('hashchange',()=>selectProfileLink(decodeURIComponent(location.hash.slice(1))));}
+    if(kind==='guilds'&&!preview&&data.guildRosterSyncAt)trackGuildRosters(data);
     if(kind==='guilds'&&!preview&&items.some(item=>!item.banner)){
       const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
       fetch('https://market-api.enthusia.info/v1/market',{headers:{Accept:'application/json'},credentials:'omit',signal:controller.signal})

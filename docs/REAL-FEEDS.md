@@ -76,6 +76,33 @@ synthetic API contract tests do not prove installed 1.22.37 binary compatibility
   public fields, protects source timestamps and persists transaction cursors in
   the same batch as sales. Old/undated exports cannot replace dated snapshots.
 
+### Guild rank and roster sync
+
+The installed LumaGuilds HTTP API supplies member IDs and guild information.
+Rank labels and priorities require a SQLite read of `guilds`, `ranks` and
+`members`. Run the publisher as a separate scheduled process on a trusted
+host with read-only access to the live database and its SQLite sidecars.
+Keep the database and WAL together on the same filesystem. The exporter
+uses one SQLite read transaction and resolves names through the public
+player directory. Private database data and player UUIDs stay out of the
+published payload. Names that cannot be resolved remain absent from it.
+
+Set the same dedicated `GUILD_ROSTER_INGEST_SECRET` in the publisher's
+environment and in Cloudflare Pages. Run the following from the website
+checkout every five minutes after verifying its output on a local copy.
+
+```sh
+set -o pipefail
+python3 scripts/export-live-guild-rosters.py /path/to/live/lumaguilds.db https://enthusia.info |
+  node scripts/publish-community-export.mjs - https://enthusia.info
+```
+
+The website keeps leaderboard fields independent of roster updates. Open
+Guilds pages check for new snapshots once a minute while visible. The
+last good roster remains available if a sync fails, and the page marks the
+source stale after 15 minutes. Activate only from a host that can access
+the live SQLite files together without affecting the SMP process.
+
 ### Achievement catalogue rehearsal
 
 The December 7 isolated Leaf 26.3 rehearsal used the SMP provider binaries
