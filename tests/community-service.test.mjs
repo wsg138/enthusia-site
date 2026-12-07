@@ -17,6 +17,26 @@ function request(db,path,method='GET',payload,extra={}){
   return handleCommunity({request:new Request('https://site.example/api/community/'+path,{method,headers:{origin:'https://site.example',...extra.headers},...(payload===undefined?{}:{body:JSON.stringify(payload)})}),params:{path},env:{COMMUNITY_DB:db,...extra.env}},extra.dependencies??dependencies);
 }
 const news={kind:'news',slug:'hello',title:'Hello',body:'**Hi**',status:'draft'};
+test('Achievements publishes recorded vanilla completions when the custom catalogue is empty',async()=>{
+  const {db,sql}=database();
+  try {
+    for(const binding of [db,null]){
+      const response=await request(binding,'achievements');
+      assert.equal(response.status,200);
+      const catalogue=await response.json();
+      assert.equal(catalogue.source,'vanilla_advancements_capture');
+      assert.equal(catalogue.profileCount,2352);
+      const stone=catalogue.items.find(row=>row.id==='minecraft:story/mine_stone');
+      assert.equal(stone.name,'Stone Age');
+      assert.ok(stone.completed>0&&stone.completed<=catalogue.profileCount);
+      assert.ok(!catalogue.items.some(row=>row.id==='minecraft:nether/all_effects'));
+    }
+    sql.prepare('INSERT INTO community_snapshots (kind,payload,updated_at) VALUES (?,?,?)')
+      .run('achievements',JSON.stringify({items:[{id:'enthusia:example',name:'Custom example'}]}),new Date().toISOString());
+    const custom=await (await request(db,'achievements')).json();
+    assert.equal(custom.items[0].id,'enthusia:example');
+  } finally {sql.close();}
+});
 test('lifetime Market sales expose recorded and recovered aggregates separately with stable pagination', async()=>{
   const {db,sql}=database();
   const get=(query='')=>handleCommunity({
