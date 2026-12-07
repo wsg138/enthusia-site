@@ -132,6 +132,10 @@ a{color:#b3201a}a:hover{color:#7d120e}
 .who{display:flex;align-items:center;gap:12px;padding:6px 16px 6px 6px;background:var(--row);min-width:0;overflow-wrap:anywhere}
 .who>span{display:flex;flex-direction:column;min-width:0}
 .who small{font-size:16px;line-height:24px;color:var(--muted)}
+.guild-roster summary{cursor:pointer;padding:10px 12px;border:2px solid var(--head);color:var(--head);font-size:20px}
+.guild-roster summary:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.guild-roster-content{display:grid;gap:16px;margin-top:16px}
+.guild-rank-group h4{margin:0 0 8px;color:var(--head);overflow-wrap:anywhere}
 .stat{display:flex;flex-direction:column;gap:4px;padding:16px;background:var(--row);min-width:0;overflow-wrap:anywhere}
 .stat b{font-weight:400;font-size:32px;line-height:40px;color:var(--accent)}
 .stat span{color:var(--muted)}
@@ -1089,4 +1093,4 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 
-<script src="assets/site-config.js" defer=""></script><script src="assets/enthusia.js" defer=""></script><script src="assets/guild-banner-renderer.js" defer=""></script><script type="module" src="assets/exact-directory.js?directory-feed-state=full-guild-profiles"></script><script type="module" src="assets/staff-navigation.js"></script></body></html>
+<script src="assets/site-config.js" defer=""></script><script src="assets/enthusia.js" defer=""></script><script src="assets/guild-banner-renderer.js" defer=""></script><script type="module" src="assets/exact-directory.js?directory-feed-state=ranked-guild-rosters"></script><script type="module" src="assets/staff-navigation.js"></script></body></html>
