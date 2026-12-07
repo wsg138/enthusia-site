@@ -15,8 +15,9 @@ test('the roster mirror accepts only the identified main-branch GitHub workflow'
     ref: 'refs/heads/main', event_name: 'workflow_dispatch',
     iat: now, nbf: now, exp: now + 300, jti: 'cbba0cb6-866e-4d27-b79d-111b4aa333b2',
   };
-  const fetchKeys = async url => {
+  const fetchKeys = async (url, options) => {
     assert.equal(url, 'https://token.actions.githubusercontent.com/.well-known/jwks');
+    assert.equal(options.redirect, 'manual');
     return Response.json({ keys: [{ ...jwk, kid: 'unit' }] });
   };
   async function verify(overrides, corrupt = false) {

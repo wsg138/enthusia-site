@@ -35,7 +35,7 @@ export async function verifyGuildMirror(request, fetchKeys = fetchIssuer, now = 
       return null;
     }
     const response = await fetchKeys(issuer + '/.well-known/jwks', {
-      redirect: 'error', signal: globalThis.AbortSignal.timeout(5000), headers: { Accept: 'application/json' },
+      redirect: 'manual', signal: globalThis.AbortSignal.timeout(5000), headers: { Accept: 'application/json' },
     });
     if (!response.ok) {
       onFailure('issuer-http-' + response.status);
