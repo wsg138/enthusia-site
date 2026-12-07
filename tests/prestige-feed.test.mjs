@@ -42,6 +42,18 @@ test('prestige accepts the supplied contract and rejects incomplete, private or 
     assert.throws(()=>projectPrestige(invalid), /invalid_prestige/);
   }
 });
+test('the public Hall restores a missing guild banner from the verified backup by UUID', async () => {
+  const snapshot=structuredClone(sample);
+  for (const guild of snapshot.guilds) for (const milestone of guild.history) milestone.credited=[];
+  snapshot.guilds[0].id='de063b44-fec7-4aeb-b9da-f14ff10ebbff';
+  snapshot.guilds[0].banner=null;
+  const context={request:new Request('https://example.org/api/community/prestige'),params:{path:'prestige'},
+    env:{COMMUNITY_DB:{prepare:sql=>({first:async()=>sql.includes("'prestige'")?{payload:JSON.stringify(snapshot)}:null})}}};
+  const {guilds}=await (await handleCommunity(context)).json();
+  assert.equal(guilds[0].banner?.baseColor,'GRAY');
+  assert.ok(guilds[0].banner.patterns.length>0);
+  assert.deepEqual(guilds[1].banner,snapshot.guilds[1].banner);
+});
 test('reader authenticates, rejects redirects, and distinguishes fresh, stale and unavailable', async () => {
   const upstream=async (url,options)=>{
     assert.equal(String(url),env.GUILDS_PRESTIGE_API_URL);

@@ -10,6 +10,10 @@ const perkNames = {
 };
 const art = file => new URL(file, import.meta.url).href;
 const badge = (tier, size) => el('img', {src:art('badge-' + tier + '.png'), width:size, height:size, alt:''});
+function guildBanner(guild) {
+  const renderer = window.EnthusiaGuildBannerRenderer;
+  return guild.banner ? renderer.create(guild.banner,guild.name+' banner') : renderer.createPlaceholder(guild.name);
+}
 const guildLink = (guild,tier,label=guild.name) => el('a', {
   href:'#g-' + guild.guildId + (tier ? '-tier-'+tier : ''), text:label
 });
@@ -79,7 +83,7 @@ function spotlightCard(guild, event, tiers, fresh) {
     const history = guild.history.find(h => h.tier === tier);
     document.querySelector('#spotlight').append(fresh ? rankUp(tier) : badge(tier,128),
       el('div',{},[el('p',{class:'tag tag-gold',text:fresh?'Latest prestige':'Reigning guild'}),
-        el('h2',{class:'guild-identity'},[window.EnthusiaGuildBannerRenderer.create(guild.banner,guild.name+' banner'),guildLink({guildId:guild.id,name:guild.name})]),
+        el('h2',{class:'guild-identity'},[guildBanner(guild),guildLink({guildId:guild.id,name:guild.name})]),
         el('p',{text:'Prestige ' + tiers.get(tier).roman + ' · ' + date(reached)}),
         history && el('p',{text:history.creditedTotal + ' members stood with them.' + (history.keptReward?' They kept ' + history.keptReward.name + '.':'')}),
         history && el('a',{class:'btn btn-gold',href:'#g-'+guild.id+'-tier-'+tier,text:'View milestone'})]));
@@ -104,7 +108,7 @@ function renderLadder(snapshot, tiers, guilds, players) {
     const ladder = document.querySelector('#ladder');
     ladder.append(el('h3',{text:'Prestige ' + tier.roman}));
     for (const g of group) {
-      const banner=window.EnthusiaGuildBannerRenderer.create(g.banner,g.name + ' banner');
+      const banner=guildBanner(g);
       const summary=el('summary',{},[banner,el('span',{},[
         el('strong',{text:'#' + g.hallRank + ' ' + g.name}),el('small',{text:[g.tag,'Level ' + g.level,g.memberCount+' members'].join(' · ')}),
         el('small',{text:'Prestige ' + tier.roman + ' since ' + date(g.reachedAt)})]),badge(g.tier,32)]);
