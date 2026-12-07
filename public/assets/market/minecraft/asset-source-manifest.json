@@ -8403,14 +8403,13 @@
       }
     },
     {
-      "path": "vanilla/textures/generated/item/poplar_log.png",
-      "sha256": "64cf7e1dff9115c88608d6db6536762b89152058160a6d653b9d32a62a71730d",
-      "size": 556,
+      "path": "vanilla/textures/block/poplar_log.png",
+      "sha256": "39e3f1f461a81f3a43d1029d55e7f7f51e93cd42e719e53ac007fcd6c8f3a914",
+      "size": 219,
       "source": {
         "minecraftVersion": "26.3",
         "textures": [
-          "assets/minecraft/textures/block/poplar_log.png",
-          "assets/minecraft/textures/block/poplar_log_top.png"
+          "assets/minecraft/textures/block/poplar_log.png"
         ]
       }
     }
