@@ -102,6 +102,9 @@ await test("missing stall banners use the exact guild ID to look up directory de
   context.AbortSignal = AbortSignal;
   context.fetch = async (url) => {
     requests.push(url);
+    if (url.endsWith("guild-banner-backup.json")) return {
+      ok: true, json: async () => ({designs: {"savedid": {baseColor: "BLACK", patterns: []}}}),
+    };
     return {ok: true, json: async () => ({items: [
       {id: "someone-else", name: "PenguFamily", banner: lookalike},
       {id: "GUILD-11", name: "Renamed Guild", banner}
@@ -120,7 +123,9 @@ await test("missing stall banners use the exact guild ID to look up directory de
 
   await context.hydrateGuildBanner({...canvas, dataset: {...canvas.dataset, guildOwnerId: "unknown-id"}});
   assert.deepEqual(drawn, ["GRAY", "RED", "GRAY"]);
-  assert.deepEqual(requests, ["/api/community/guilds"]);
+  await context.hydrateGuildBanner({...canvas, dataset: {...canvas.dataset, guildOwnerId: "Saved-ID"}});
+  assert.deepEqual(drawn, ["GRAY", "RED", "GRAY", "GRAY", "BLACK"]);
+  assert.deepEqual(requests, ["/api/community/guilds", "assets/market/../guild-banner-backup.json"]);
 });
 
 console.log(`Market owner visual tests passed: ${passed}`);
