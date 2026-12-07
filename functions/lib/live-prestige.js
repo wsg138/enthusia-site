@@ -40,12 +40,21 @@ async function fetchPrestige(env, fetchImpl) {
     const url = new URL(endpoint);
     if (url.protocol !== 'https:' || url.username || url.password) return null;
     const response = await fetchImpl(url,{headers:directoryHeaders(env),redirect:'error',signal:globalThis.AbortSignal.timeout(5000)});
-    return response.ok ? await response.json() : null;
-  } catch { return null; }
+    if (!response.ok) {
+      console.warn('Prestige producer request failed', {httpStatus:response.status});
+      return null;
+    }
+    return await response.json();
+  } catch (error) {
+    console.warn('Prestige producer could not be read', {timeout:error?.name==='TimeoutError'});
+    return null;
+  }
 }
 
 export async function readPrestige(env, stored, fetchImpl=fetch, now=Date.now()) {
-  const live = validSnapshot(await fetchPrestige(env,fetchImpl), now);
+  const raw = await fetchPrestige(env,fetchImpl);
+  const live = validSnapshot(raw, now);
+  if (raw && !live) console.warn('Prestige producer returned an invalid snapshot');
   const cached = validSnapshot(stored,now);
   const best = live && (!cached || live.generatedAt >= cached.generatedAt) ? live : cached;
   return best ? {...best,stale:now-Date.parse(best.generatedAt)>900000} : null;
