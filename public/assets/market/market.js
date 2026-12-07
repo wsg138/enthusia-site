@@ -24,6 +24,7 @@
   // Assets travel with this script, including when the page lives in a nested preview.
   const assetBase = new URL("./", document.currentScript.src).href;
   const cssAssetBase = assetBase;
+  const loadGuildBannerBackup = () => import("../guild-banner-backup.js");
   const el = {
     viewport: selectOne("#market-map"), scene: selectOne("#map-scene"), svg: selectOne("#map-svg"), buildings: selectOne("#building-layer"),
     stalls: selectOne("#stall-layer"), tooltip: selectOne("#map-tooltip"), hud: selectOne("#coordinate-hud"), hudValue: selectOne("#coordinate-value"), clearCoordinate: selectOne("#clear-coordinate"), marker: selectOne("#pinned-coordinate-marker"), results: selectOne("#search-results"), resultsContent: selectOne(".search-results-content"),
@@ -303,9 +304,8 @@
     return guildDirectoryBanners;
   }
   function getBackupGuildBanners() {
-    backupGuildBanners ??= fetch(`${assetBase}../guild-banner-backup.json`, {signal: AbortSignal.timeout(3500)})
-      .then(response => response.ok ? response.json() : {})
-      .then(({designs}) => new Map(Object.entries(designs ?? {})))
+    backupGuildBanners ??= loadGuildBannerBackup()
+      .then(({default: {designs}}) => new Map(Object.entries(designs)))
       .catch(() => new Map());
     return backupGuildBanners;
   }
