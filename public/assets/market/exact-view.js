@@ -274,6 +274,7 @@
   }
 
   function change(p, cls) {
+    if (!Number.isFinite(p)) return h("span", {class: "mi-flat " + (cls || ""), text: "—", "aria-label": "Insufficient sales history"});
     return h("span", { class: "mi-" + dir(p) + " " + (cls || ""), text: pct(p) });
   }
 
@@ -317,7 +318,7 @@
       var row = h("button", { class: "mi-row mi-grid", type: "button", "aria-pressed": it.name === state.sel ? "true" : "false" }, [
         h("span", { class: "mi-item" }, [itemSlot(it), h("span", { class: "t", text: it.name })]),
         h("span", { text: gold(it.price) }),
-        change(it.d1),
+        change(it.d1, "h24"),
         change(it.d7, "h7"),
         spark(it)
       ]);
@@ -340,6 +341,7 @@
   }
   function readout(it, i) {
     var p = it.days[i];
+    if (!model.preview) return p.day + " · average " + gold(p.avg) + " raw gold";
     return (it.days[i].day ?? dayLabel(i)) + " · average " + gold(p.avg) + " · low " + gold(p.lo) + " · high " + gold(p.hi) + " raw gold";
   }
 
@@ -351,9 +353,12 @@
     el.appendChild(h("h3", { text: it.name }));
     el.appendChild(h("p", { class: "mi-price", text: gold(it.price) + " raw gold each" }));
     el.appendChild(h("div", { class: "mi-wk" }, [
-      h("span", { class: "tag " + (dir(it.d1) === "up" ? "tag-good" : dir(it.d1) === "down" ? "tag-red" : "tag-plain"), text: (model.preview?"24h ":"Daily change ") + pct(it.d1) }),
-      h("span", { class: "tag " + (dir(it.d7) === "up" ? "tag-good" : dir(it.d7) === "down" ? "tag-red" : "tag-plain"), text: (model.preview?"7d ":"30d ") + pct(it.d7) })
+      h("span", { class: "tag " + (dir(it.d1) === "up" ? "tag-good" : dir(it.d1) === "down" ? "tag-red" : "tag-plain"), text: "24h " + (Number.isFinite(it.d1) ? pct(it.d1) : "—") }),
+      h("span", { class: "tag " + (dir(it.d7) === "up" ? "tag-good" : dir(it.d7) === "down" ? "tag-red" : "tag-plain"), text: (model.preview?"7d ":"30d ") + (Number.isFinite(it.d7) ? pct(it.d7) : "—") })
     ]));
+    if (!model.preview && (!Number.isFinite(it.d1) || !Number.isFinite(it.d7))) {
+      el.appendChild(h("p", {class: "mi-note", text: "Price changes need recorded sales in both comparison periods."}));
+    }
     if(!it.days.length){el.appendChild(h("p",{class:"mi-note",text:it.loaded?"No completed sales recorded for this item in the last 30 days.":"Loading recorded daily history…"}));el.appendChild(alertBox(it));window.EnthusiaMarketDesignLoadHistory?.(it);return;}
     state.idx=Math.max(0,Math.min(state.idx<0?it.days.length-1:state.idx,it.days.length-1));
     var c = chart(it), read = h("p", { class: "mi-read", text: readout(it, state.idx) });

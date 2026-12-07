@@ -87,6 +87,21 @@ test('unattributed ledger sales contribute to prices without creating stall or g
     const data=await response.json();assert.equal(data.prices[0].price,14);assert.equal(data.history[0].quantity,3);assert.deepEqual(data.leaders,[]);
   }
 });
+test('price tracker compares weighted unit prices only when both 24-hour windows have sales',async()=>{
+  const {db,sql}=database();
+  try {
+    const now=Date.now();
+    const sale=(id,item,age,quantity,gold)=>({id,item,quantity,gold,occurredAt:new Date(now-age*3600000).toISOString()});
+    const items=[sale('oak-prev','oak_log',30,10,10),sale('oak-new-1','oak_log',5,1,4),
+      sale('oak-new-2','oak_log',2,9,16),sale('birch-new','birch_log',3,4,4),
+      sale('spruce-old','spruce_log',60,1,3)];
+    assert.equal((await signed(db,{kind:'sales',items},'daily-price-windows')).status,200);
+    const {prices}=await (await request(db,'insights')).json();
+    assert.equal(prices.find(row=>row.item==='oak_log').change24h,100);
+    assert.equal(prices.find(row=>row.item==='birch_log').change24h,null);
+    assert.equal(prices.find(row=>row.item==='spruce_log').change24h,null);
+  } finally {sql.close();}
+});
 test('guild route uses a configured authenticated full directory without exposing credentials',async()=>{
   const {db,sql}=database();const savedFetch=globalThis.fetch;
   const guildId='87654321-4321-4321-4321-cba987654321';
