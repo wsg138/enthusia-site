@@ -89,7 +89,8 @@ function populateTimelineCard(node,item,index,timelineSources,releaseNotes){
 function renderAchievementDefinitions(section,items,data){
   section.hidden=false;const prototype=section.querySelector('li.who'),list=prototype?.parentElement;
   if(!prototype||!list){section.replaceChildren(el('div',{class:'panel exact-empty',text:'No exported achievement definitions.'}));return;}
-  const vanilla=data.source==='vanilla_advancements_capture';
+  const recordedProfiles=Number.isInteger(data.profileCount);
+  const customCount=items.filter(item=>!item.id.startsWith('minecraft:')).length;
   const rows=items.map(item=>{
     const row=prototype.cloneNode(true);
     row.removeAttribute('data-b-class');
@@ -110,15 +111,18 @@ function renderAchievementDefinitions(section,items,data){
   const tabs=section.querySelector('[data-on-click]')?.parentElement;
   if(tabs){tabs.replaceChildren(...['All',...new Set(items.map(item=>item.category??'Other'))].map(category=>{const button=el('button',{class:'chip',type:'button','aria-pressed':String(category==='All'),text:category});button.addEventListener('click',()=>{for(const peer of tabs.children)peer.setAttribute('aria-pressed',String(peer===button));for(const row of rows)row.hidden=category!=='All'&&row.dataset.category!==category;});return button;}));}
   const stats=section.querySelector('.stats');
-  if(stats)stats.replaceChildren(...[[vanilla?'Minecraft advancements':'Registered achievements',items.length],
-    vanilla?['Player profiles counted',data.profileCount.toLocaleString('en-US')]:['Categories',new Set(items.map(item=>item.category)).size]]
+  if(stats)stats.replaceChildren(...(recordedProfiles
+    ?[['Enthusia achievements',customCount],['Minecraft advancements',items.length-customCount],['Player profiles counted',data.profileCount.toLocaleString('en-US')]]
+    :[['Registered achievements',items.length],['Categories',new Set(items.map(item=>item.category)).size]])
     .map(([label,value])=>el('div',{class:'stat'},[el('b',{text:value}),el('span',{text:label})])));
   const account=stats?.nextElementSibling;
   if(account)account.replaceChildren(el('p',{text:'Find completed Minecraft advancements on your public player profile.'}),
     el('a',{href:'players.html',class:'btn btn-gold',text:'Find a player'}));
   const note=section.querySelector('.note');
-  if(note)note.textContent=vanilla
-    ?'Minecraft advancement totals from the '+formattedDate(data.capturedAt)+' SMP profile export. The custom Enthusia catalogue is currently unavailable.'
+  if(note)note.textContent=recordedProfiles
+    ?(data.customSource==='live'?'Enthusia definitions from the live SMP feed. ':data.customUpdatedAt
+      ?'Enthusia definitions captured '+formattedDate(data.customUpdatedAt)+'. ':'')+
+      'Minecraft completion totals from the '+formattedDate(data.capturedAt)+' SMP profile export.'
     :data.stale?'The last server export is stale.':'Complete these challenges in game.';
 }
 function renderCreatorCredits(section,items){

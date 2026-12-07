@@ -8,11 +8,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 
 /** Optional public provider API adapters. Never traverse fields or write provider state. */
 final class PublicCommunitySources {
+    private static final Pattern MINECRAFT_COLORS = Pattern.compile(
+            "(?:\u00a7x(?:\u00a7[0-9a-f]){6}|&x(?:&[0-9a-f]){6})|[&\u00a7]#[0-9a-f]{6}|[&\u00a7][0-9a-fk-orx]",
+            Pattern.CASE_INSENSITIVE);
     private final Plugin bridge;
     PublicCommunitySources(Plugin bridge) { this.bridge = bridge; }
 
@@ -84,8 +88,8 @@ final class PublicCommunitySources {
             if (!(value instanceof Map<?, ?> row)) throw new IllegalArgumentException("Invalid achievement");
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("id", publicText(row.get("id"), 80));
-            item.put("name", publicText(row.get("name"), 80));
-            item.put("description", optionalText(row.get("description"), 2000));
+            item.put("name", publicText(plainAchievementText(row.get("name")), 80));
+            item.put("description", optionalText(plainAchievementText(row.get("description")), 2000));
             item.put("category", optionalText(row.get("category"), 80));
             item.put("icon", optionalText(row.get("icon"), 80));
             // Renderer doesn't own provider rewards or completion statistics.
@@ -95,6 +99,9 @@ final class PublicCommunitySources {
         }
         return Map.of("schemaVersion", 1, "generatedAt", timestamp.toString(), "limited", true,
             "source", "server_export", "items", items);
+    }
+    private static Object plainAchievementText(Object value) {
+        return value instanceof String text ? MINECRAFT_COLORS.matcher(text).replaceAll("").strip() : value;
     }
     private static Object invoke(Object target, String name) throws Exception {
         Method method = target.getClass().getMethod(name);

@@ -3,6 +3,8 @@ import { getCompetitionIdentitySession } from '../competitions/identity.js';
 import { requireSameOrigin } from '../security.js';
 import { json } from '../responses.js';
 import { vanillaAchievementCatalogue } from '../vanilla-achievement-catalogue.js';
+import customAchievementCapture from '../custom-achievement-capture.js';
+import { publicGuildDetails } from '../public-guild-details.js';
 import { readGuildDirectory } from '../../api/leaderboards/[[path]].js';
 import { readLiveGuildDirectory, readPublicLeaderboardPlayers, resolvePublicGuildMembers } from '../live-guild-directory.js';
 import { publicMarketBanners, restoreBackupGuildBanners } from '../guild-banner-source.js';
@@ -349,16 +351,40 @@ async function playerDirectoryResponse(env) {
   const directory=upstream??await readPublicPlayerDirectory(env);
   return json(mergePublicPlayerRoster(directory));
 }
+async function achievementResponse(db, env) {
+  let stored = null;
+  try {
+    const row = await db?.prepare("SELECT payload,updated_at FROM community_snapshots WHERE kind='achievements'").first();
+    if (row) {
+      const candidate = await (await storedSnapshot(row, 'achievements', env)).json();
+      if (candidate.items.length) stored = candidate;
+    }
+  } catch { /* The catalogue is available independently of storage. */ }
+  const upstream = await readCommunityUpstream('achievements', env);
+  const snapshot = [stored, upstream].filter(data => data?.items.length && !data.stale)
+    .sort((left, right) => Date.parse(right.generatedAt ?? right.updatedAt) - Date.parse(left.generatedAt ?? left.updatedAt))[0];
+  if (!snapshot && db) {
+    try {
+      const curated = await (await recordList(db, 'achievements', false)).json();
+      if (curated.items?.length) return json({ ...curated, curated: true });
+    } catch { /* The catalogue is available independently of curated records. */ }
+  }
+  const custom = snapshot ?? customAchievementCapture;
+  const vanilla = vanillaAchievementCatalogue();
+  const categories = { lumaguilds_mastery: 'Guild Mastery', holidays: 'Holidays', ekoth: 'KOTH' };
+  const definitions = custom.items.filter(item => !item.id.startsWith('minecraft:')).map(item => ({
+    ...item, category: categories[item.category] ?? item.category,
+  }));
+  return json({ ...vanilla, source: 'combined_achievement_catalogue',
+    customSource: snapshot ? (snapshot === upstream ? 'live' : 'signed_snapshot') : 'registered_capture',
+    customUpdatedAt: custom.generatedAt ?? custom.updatedAt, items: [...definitions, ...vanilla.items] });
+}
 async function snapshotRoute(db, kind, env) {
   const row = await db.prepare('SELECT payload,updated_at FROM community_snapshots WHERE kind=?').bind(kind).first();
-  if (row && (kind!=='achievements'||JSON.parse(row.payload).items?.length)) return storedSnapshot(row,kind,env);
+  if (row) return storedSnapshot(row,kind,env);
   if (kind==='players') return playerDirectoryResponse(env);
   const upstream=await readCommunityUpstream(kind,env);
-  if(upstream&&(kind!=='achievements'||upstream.items.length))return json(upstream);
-  if (kind!=='achievements') return unavailable();
-  const response = await recordList(db,'achievements',false);
-  const curated=await response.json();
-  return json(curated.items?.length?{...curated,curated:true}:vanillaAchievementCatalogue());
+  return upstream ? json(upstream) : unavailable();
 }
 
 async function prestigeResponse(env,db) {
@@ -443,14 +469,18 @@ export async function handleCommunity(context,dependencies={editor,identity}) {
   }
   if (isGuildRead(request,parts)) {
     const fallback = await guildFallback(context,db);
-    if (fallback) return fallback;
+    try {
+      return await publicGuildDetails(fallback ?? await snapshotRoute(db,'guilds',env));
+    } catch (error) {
+      if (!fallback) return publicGuildDetails();
+      return requestError(error);
+    }
   }
   if (!db && request.method==='GET' && parts.length===1 && parts[0]==='players') {
     return playerDirectoryResponse(env);
   }
-  if (!db && request.method==='GET' && parts.length===1 && parts[0]==='achievements') {
-    const upstream=await readCommunityUpstream('achievements',env);
-    return json(upstream?.items.length?upstream:vanillaAchievementCatalogue());
+  if (request.method==='GET' && parts.length===1 && parts[0]==='achievements') {
+    return achievementResponse(db,env);
   }
   if (!db) return unavailable();
   try { return await routeCommunity(context,parts,dependencies); }
