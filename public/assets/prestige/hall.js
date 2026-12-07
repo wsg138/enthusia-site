@@ -137,6 +137,30 @@ function render(snapshot, players) {
   openGuild();
 }
 
+async function renderDirectoryFallback() {
+  const directory = await api('guilds');
+  const tiers = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
+  const guilds = directory.items.filter(guild => Number.isInteger(guild.prestige)
+    && guild.prestige > 0 && guild.prestige < tiers.length)
+    .sort((first, second) => second.prestige - first.prestige || first.name.localeCompare(second.name));
+  if (!guilds.length) return;
+  document.querySelector('#directory-prestige-coverage').textContent =
+    (directory.limited ? 'The directory includes a limited set of guilds. ' : '')
+    + 'Server firsts, dates and credited members are unavailable.';
+  document.querySelector('#directory-prestige-guilds').replaceChildren(...guilds.map(guild =>
+    el('li',{class:'tip'},[
+      badge(guild.prestige,48),
+      el('div',{},[
+        el('a',{href:'guilds.html#'+encodeURIComponent(guild.id),text:guild.name}),
+        el('p',{text:'Prestige '+tiers[guild.prestige]})
+      ])
+    ])));
+  document.querySelector('#directory-prestige').hidden = false;
+  status.textContent = directory.stale
+    ? 'Milestone feed unavailable. Showing last known guild directory tiers.'
+    : 'Milestone feed unavailable. Showing guild directory tiers.';
+}
+
 const status = document.querySelector('#feed-status');
 try {
   const snapshot = await api('prestige');
@@ -148,4 +172,5 @@ try {
 } catch {
   status.textContent = 'Server standings are currently unavailable.';
   for (const section of document.querySelectorAll('#hall > section:not(#prestige-guide)')) section.hidden = true;
+  await renderDirectoryFallback().catch(()=>{});
 }
