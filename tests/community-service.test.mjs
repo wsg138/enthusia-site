@@ -17,14 +17,17 @@ function request(db,path,method='GET',payload,extra={}){
   return handleCommunity({request:new Request('https://site.example/api/community/'+path,{method,headers:{origin:'https://site.example',...extra.headers},...(payload===undefined?{}:{body:JSON.stringify(payload)})}),params:{path},env:{COMMUNITY_DB:db,...extra.env}},extra.dependencies??dependencies);
 }
 const news={kind:'news',slug:'hello',title:'Hello',body:'**Hi**',status:'draft'};
-test('Achievements publishes recorded vanilla completions when the custom catalogue is empty',async()=>{
+test('Achievements publishes registered custom definitions and recorded vanilla completions',async()=>{
   const {db,sql}=database();
   try {
     for(const binding of [db,null]){
       const response=await request(binding,'achievements');
       assert.equal(response.status,200);
       const catalogue=await response.json();
-      assert.equal(catalogue.source,'vanilla_advancements_capture');
+      assert.equal(catalogue.customSource,'registered_capture');
+      assert.equal(catalogue.items.filter(row=>!row.id.startsWith('minecraft:')).length,76);
+      assert.equal(catalogue.items.find(row=>row.id==='lumaguilds_mastery:guilds_root').category,'Guild Mastery');
+      assert.ok(catalogue.items.filter(row=>row.category==='Holidays').every(row=>row.completed===null));
       assert.equal(catalogue.profileCount,2352);
       const stone=catalogue.items.find(row=>row.id==='minecraft:story/mine_stone');
       assert.equal(stone.name,'Stone Age');
@@ -36,6 +39,42 @@ test('Achievements publishes recorded vanilla completions when the custom catalo
     const custom=await (await request(db,'achievements')).json();
     assert.equal(custom.items[0].id,'enthusia:example');
   } finally {sql.close();}
+});
+test('The recovered guild directory includes the Vibe roster and recruitment with no invented ELO',async()=>{
+  const originalFetch=globalThis.fetch;
+  globalThis.fetch=async()=>new Response(null,{status:503});
+  try {
+    const response=await request(null,'guilds');
+    assert.equal(response.status,200);
+    const data=await response.json();
+    assert.equal(data.items.length,170);
+    const vibe=data.items.find(guild=>guild.name==='Vibe');
+    assert.equal(vibe.members,24);
+    assert.equal(vibe.membersList.length,24);
+    assert.equal(vibe.bankBalance,6386);
+    assert.equal(vibe.recruiting,false);
+    assert.equal(vibe.elo,null);
+    assert.equal(vibe.eloKnown,true);
+    assert.ok(vibe.banner);
+  } finally {globalThis.fetch=originalFetch;}
+});
+test('The Achievements page uses a fresh authenticated feed and keeps vanilla completion totals',async()=>{
+  const originalFetch=globalThis.fetch;
+  globalThis.fetch=async (url,options)=>{
+    assert.equal(String(url),'https://feed.example.com/api/community/achievements');
+    assert.equal(options.headers.authorization,'Bearer local-test-token');
+    return Response.json({generatedAt:new Date().toISOString(),items:[{id:'enthusia:live',name:'Live definition'}]});
+  };
+  try {
+    const response=await request(null,'achievements','GET',undefined,{env:{
+      COMMUNITY_ACHIEVEMENTS_API_URL:'https://feed.example.com/api/community/achievements',
+      COMMUNITY_ACHIEVEMENTS_API_TOKEN:'local-test-token',
+    }});
+    const data=await response.json();
+    assert.equal(data.customSource,'live');
+    assert.equal(data.items[0].id,'enthusia:live');
+    assert.ok(data.items.find(row=>row.id==='minecraft:story/mine_stone').completed>0);
+  } finally {globalThis.fetch=originalFetch;}
 });
 test('lifetime Market sales expose recorded and recovered aggregates separately with stable pagination', async()=>{
   const {db,sql}=database();

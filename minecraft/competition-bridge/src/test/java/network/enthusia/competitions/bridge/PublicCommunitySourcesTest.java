@@ -62,4 +62,16 @@ class PublicCommunitySourcesTest {
         assertFalse(result.toString().contains("private"));
         assertThrows(java.time.format.DateTimeParseException.class, () -> PublicCommunitySources.projectAchievements(Map.of("generatedAt", "bad", "items", List.of())));
     }
+
+    @Test void achievementProjectionAcceptsLongMinecraftGradientsAsPlainTitles() {
+        String color = "\u00a7x\u00a7f\u00a7f\u00a71\u00a72\u00a73\u00a74";
+        String title = String.join("", "Home For Christmas".chars()
+                .mapToObj(letter -> color + (char) letter).toList());
+        var result = PublicCommunitySources.projectAchievements(Map.of("generatedAt", Instant.EPOCH.toString(),
+                "items", List.of(Map.of("id", "holidays:present_seeker", "name", title,
+                        "description", "\u00a7aFind presents", "category", "holidays"))));
+        Map<?, ?> item = (Map<?, ?>) ((List<?>) result.get("items")).getFirst();
+        assertEquals("Home For Christmas", item.get("name"));
+        assertEquals("Find presents", item.get("description"));
+    }
 }

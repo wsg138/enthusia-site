@@ -76,6 +76,27 @@ synthetic API contract tests do not prove installed 1.22.37 binary compatibility
   public fields, protects source timestamps and persists transaction cursors in
   the same batch as sales. Old/undated exports cannot replace dated snapshots.
 
+### Achievement catalogue rehearsal
+
+The December 7 isolated Leaf 26.3 rehearsal used the SMP provider binaries
+and progression rules. The console export captured 60 Guild Mastery and 16
+Holidays definitions. The bundled catalogue includes those definitions and
+the public Minecraft completion counts. Custom achievements carry no player
+completion totals.
+
+The updated Competition Bridge strips Minecraft color formatting before
+checking the public title and description lengths. The isolated bridge
+returned HTTP 401 without a token and HTTP 200 with the correct token.
+
+For production activation during an approved maintenance window, install the
+updated bridge and enable its loopback community listener. Route
+`/api/community/achievements` through the authenticated HTTPS proxy. Set
+`COMMUNITY_ACHIEVEMENTS_API_URL` and
+`COMMUNITY_ACHIEVEMENTS_API_TOKEN` on the website. Verify that the bridge
+rejects anonymous requests and that the website response reports
+`customSource: live`. The website uses the captured catalogue if the
+configured feed is unavailable.
+
 ### Market sales rehearsal
 
 Apply community migrations to the rehearsal database before running the worker.
