@@ -2,9 +2,25 @@ import { projectSnapshot } from './community/contracts.js';
 import {readPlayerGuildMemberships} from './community/upstream.js';
 import {guildDirectoryRequest, readLiveGuildDirectory} from './live-guild-directory.js';
 import {projectGuildDirectory} from './guild-directory-source.js';
+import roster from './player-roster-capture.js';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const NAME=/^[A-Za-z0-9_. -]{1,40}$/;
 const metric=value=>Number.isFinite(value)&&value>=0&&value<=1e12?value:null;
+
+export function mergePublicPlayerRoster(directory) {
+  const players=new Map((directory?.items??[]).map(player=>[player.id.toLowerCase(),player]));
+  for(const [id,name] of roster.players) {
+    if(!players.has(id))players.set(id,{id,name});
+  }
+  return {
+    schemaVersion:1,
+    ...directory,
+    items:[...players.values()],
+    rosterCount:roster.players.length,
+    rosterCapturedAt:roster.capturedAt,
+    limited:true
+  };
+}
 
 async function board(bucket,key,now) {
   try {

@@ -361,10 +361,15 @@ test('signed sales ingest is replay resistant, idempotent and aggregates unit pr
   const response=await handleCommunity({request:new Request('https://site.example/api/community/insights?item=stone'),params:{path:'insights'},env:{COMMUNITY_DB:db}},dependencies);
   assert.equal(response.status,200);const data=await response.json();assert.equal(data.prices[0].price,.5);assert.equal(data.leaders[0].gold,2);assert.equal(data.history[0].quantity,4);assert.equal(insight.error,'not_found');
 });
-test('snapshots expose no arbitrary source fields and fail closed without bindings',async()=>{
+test('player snapshots omit private fields and the full public roster works without bindings',async()=>{
   const {db}=database();await signed(db,{kind:'players',items:[{id:'player',name:'Player',ip:'secret',email:'secret'}]});
   const data=await (await request(db,'players')).json();assert.equal(JSON.stringify(data).includes('secret'),false);
-  assert.equal((await request(null,'players')).status,503);
+  const roster=await (await request(null,'players')).json();
+  assert.ok(roster.items.length>1000);
+  assert.equal(new Set(roster.items.map(player=>player.id)).size,roster.items.length);
+  assert.ok(roster.items.some(player=>player.id==='00000000-0000-0000-0009-01f949e003e4'));
+  assert.ok(roster.items.every(player=>Object.keys(player).sort().join(',')==='id,name'));
+  assert.equal(roster.items.length,roster.rosterCount);
 });
 test('alert subscriptions enforce a per-account limit, updates and opt-out',async()=>{
   const {db}=database();for(let i=0;i<20;i++)assert.equal((await request(db,'alerts','POST',{item:'item-'+i,threshold:1})).status,200);

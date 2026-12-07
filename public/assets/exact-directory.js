@@ -60,6 +60,10 @@ function draw(){
   if(!loaded)return;
   let rows=items.filter(item=>item.name.toLowerCase().includes(q.toLowerCase())&&(filter==='all'||item.state===filter||(filter==='recruiting'&&item.recruiting)||(filter==='peaceful'&&item.peaceful===true)||(filter==='hostile'&&item.peaceful===false)));
   rows=rows.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):(b[sort]??-1)-(a[sort]??-1));
+  if(kind==='players'&&q) {
+    const name=q.toLowerCase();
+    rows.sort((a,b)=>Number(b.name.toLowerCase()===name)-Number(a.name.toLowerCase()===name));
+  }
   const type=kind==='players'?'picker':'row';
   if(kind==='players'&&!preview)target(type)?.classList.add('player-picker-grid');
   const visible=kind==='players'&&!preview?rows.slice(0,12):rows;
@@ -80,20 +84,30 @@ function draw(){
 async function start(){
   for(const empty of document.querySelectorAll('[data-b-class*="missShow"],[data-b-class*="emptyShow"]')){empty.hidden=true;if(!preview)empty.textContent="No public records match this search.";}
   if(kind==='bounties')for(const value of document.querySelectorAll('main .stats .stat>b'))value.textContent='...';
-  const input=one('[data-on-change="setQ"]');input?.addEventListener('input',()=>{q=input.value;draw();});
+  const input=one('[data-on-change="setQ"]');input?.addEventListener('input',()=>{q=input.value.trim();draw();});
   const filters=new Map([['pickFAll','all'],['pickFRec','recruiting'],['pickFHos','hostile'],['pickFPea','peaceful'],['pickOpen','open'],['pickClaimed','claimed'],['pickAll','all']]);
   const sorts=new Map([['pickSLvl','level'],['pickSElo','elo'],['pickSMem','members'],['pickSName','name'],['pickHigh','gold'],['pickNew','date']]);
   for(const node of document.querySelectorAll('[data-on-click]')){const action=node.dataset.onClick;if(filters.has(action))node.addEventListener('click',()=>{filter=filters.get(action);pressed(node);draw();});if(sorts.has(action))node.addEventListener('click',()=>{sort=sorts.get(action);pressed(node);draw();});}
   one(kind==='guilds'?'[data-on-click="pickFAll"]':'[data-on-click="pickOpen"]')?.setAttribute('aria-pressed','true');one(kind==='guilds'?'[data-on-click="pickSLvl"]':'[data-on-click="pickHigh"]')?.setAttribute('aria-pressed','true');
-  one('[data-on-click="find"]')?.addEventListener('click',()=>{if(!loaded)return;const item=items.find(v=>v.name.toLowerCase().startsWith(q.toLowerCase()));if(item){choose(item);one('[data-b-class*="missShow"]').hidden=true;}else{const miss=one('[data-b-class*="missShow"]');miss.textContent='No public profile by that name.';miss.hidden=false;}});
+  const find=one('[data-on-click="find"]');
+  find?.addEventListener('click',()=>{
+    if(!loaded||!q)return;
+    const name=q.toLowerCase();
+    const item=items.find(player=>player.name.toLowerCase()===name)??items.find(player=>player.name.toLowerCase().includes(name));
+    const miss=one('[data-b-class*="missShow"]');
+    if(item)choose(item);
+    else miss.textContent='No public profile by that name.';
+    miss.hidden=Boolean(item);
+  });
+  if(find)input?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();find.click();}});
   try{const data=await api(kind);if(!Array.isArray(data.items))throw new Error('Data is unavailable. Try again later.');items=data.items;limited=data.limited===true;loaded=true;
     if(kind==='guilds'&&!preview){for(const [action,key] of [['pickFRec','recruiting'],['pickFHos','peaceful'],['pickFPea','peaceful'],['pickSElo','elo']]){const control=one('[data-on-click="'+action+'"]');if(control&&!items.some(item=>item[key]!==null&&item[key]!==undefined)){control.disabled=true;control.title='Server data for this filter is not available yet.';}}for(const live of document.querySelectorAll('main .live'))if(limited)live.parentElement.textContent='Limited server export';}
-    if(kind==='players'&&!preview){const picker=target('picker');picker?.setAttribute('aria-label','Public profiles');picker?.before(el('p',{text:'Search '+items.filter(item=>!item.previewExample).length+' public profiles. Up to 12 matching names are shown.'}));}
+    if(kind==='players'&&!preview){const picker=target('picker');picker?.setAttribute('aria-label','Public profiles');picker?.before(el('p',{text:'Search '+items.filter(item=>!item.previewExample).length.toLocaleString('en-US')+' public profiles. Up to 12 matching names are shown.'}));}
     const requestedId=decodeURIComponent(location.hash.slice(1));
     draw();if(kind==='players'&&items.length&&!requestedId)choose(items[0]);
     if(kind==='bounties'){const open=items.filter(v=>v.state==='open'),amountsKnown=open.every(item=>item.gold!==null&&item.gold!==undefined);const values=[open.length,amountsKnown?open.reduce((sum,item)=>sum+item.gold,0).toLocaleString('en-US'):'Unavailable',amountsKnown?Math.max(0,...open.map(item=>item.gold)).toLocaleString('en-US'):'Unavailable',preview?items.filter(v=>v.state==='claimed').length:'Unavailable'];document.querySelectorAll('main .stats .stat>b').forEach((node,i)=>node.textContent=values[i]??'Unavailable');}
     if(kind==='bounties'&&!preview){const live=one('main .live');if(live)live.parentElement.textContent=data.capturedSnapshot?'Captured server snapshot':data.stale?'Outdated server export':data.limited?'Partial server export':'Server export';}
-    if(data.limited||data.stale){status.hidden=false;status.textContent=data.limited?(kind==='players'?'Public profiles; leaderboard coverage is partial.':kind==='bounties'?'Public bounty export; coverage may be partial.':'Public guild export. Membership and recruitment details may be incomplete.')+(data.stale?(kind==='players'?' Leaderboard stats are stale.':' The export is stale.'):''):'The last server export is stale.';}
+    if(data.limited||data.stale){status.hidden=false;status.textContent=data.limited?(kind==='players'?(data.rosterCapturedAt?'Profiles include the SMP player roster. Leaderboard stats are available for some players.':'Public profiles from a partial leaderboard export.'):kind==='bounties'?'Public bounty export; coverage may be partial.':'Public guild export. Membership and recruitment details may be incomplete.')+(data.stale?(kind==='players'?' Leaderboard stats are stale.':' The export is stale.'):''):'The last server export is stale.';}
     if(kind==='guilds'||kind==='players'){selectProfileLink(requestedId);window.addEventListener('hashchange',()=>selectProfileLink(decodeURIComponent(location.hash.slice(1))));}
     if(kind==='guilds'&&!preview&&items.some(item=>!item.banner)){
       const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);
