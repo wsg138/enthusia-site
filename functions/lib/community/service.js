@@ -11,7 +11,8 @@ import { readCommunityUpstream } from './upstream.js';
 import { receiveMarketSales } from './sales-push.js';
 import { salesStatements,snapshotStatement } from './persistence.js';
 import { writeLegacySalesBatch, hasMarketAwardStorage } from './sales-generation-fence.js';
-import { topFiveByWeek,consecutiveTopWeeks } from './market-history.js';
+import { topFiveByWeek,consecutiveTopWeeks,easternSaleDaySql } from './market-history.js';
+import { readLifetimeSales } from './market-lifetime-sales.js';
 import { marketWeekKey, marketWeekRange } from '../../../public/assets/market/eastern-week.js';
 import { CONTENT_KINDS, SNAPSHOT_KINDS, identifier, text, validateRecord, decodeRow, publicRecord, projectSnapshot, verifyProducer } from './contracts.js';
 import { uploadNewsMedia, readNewsMedia } from './news-media.js';
@@ -147,9 +148,7 @@ async function ingest(db,request,env){
     ?await writeLegacySalesBatch(db,batch):await db.batch(batch);if(input.kind!=='sales'&&!result[1].meta.changes)return json({error:input.kind==='guildquests'?'stale_quest_snapshot':'stale_snapshot'},409);}catch(error){if(String(error).includes('UNIQUE'))return json({error:'producer_replay'},409);throw error;}
   return json({ok:true,received:input.items.length});
 }
-// SQLite has no timezone database. Apply modern US daylight-saving boundaries
-// to the UTC timestamp before grouping each sale by its New York calendar week.
-const easternWeekSql=`date(occurred_at, CASE WHEN julianday(occurred_at)>=julianday(strftime('%Y',occurred_at)||'-03-01','weekday 0','+7 days','+7 hours') AND julianday(occurred_at)<julianday(strftime('%Y',occurred_at)||'-11-01','weekday 0','+6 hours') THEN '-4 hours' ELSE '-5 hours' END,'weekday 0','-6 days')`;
+const easternWeekSql=`date(${easternSaleDaySql},'weekday 0','-6 days')`;
 // A producer flag alone cannot establish historical coverage or continuity after a restore.
 const salesCoverageComplete = false;
 
@@ -193,6 +192,7 @@ async function insights(db,url){
   const view = url.searchParams.get('view');
   if (view === 'stall-week') return stallOfTheWeek(db, 'player');
   if (view === 'guild-stall-week') return stallOfTheWeek(db, 'guild');
+  if (view === 'lifetime-sales') return json(await readLifetimeSales(db,url.searchParams));
   const [start,end]=marketWeekRange(url.searchParams.get('week'));
   const mode=url.searchParams.get('mode')==='guild'?'guild':'stall';
   const now=Date.now(), before=days=>new Date(now-days*86400000).toISOString();

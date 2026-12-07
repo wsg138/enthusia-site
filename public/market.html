@@ -140,7 +140,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 <link rel="stylesheet" href="assets/exact-design.css">
-<link rel="stylesheet" href="assets/market/exact-insights.css?v=price-history">
+<link rel="stylesheet" href="assets/market/exact-insights.css?v=lifetime-sales">
 <link rel="stylesheet" href="assets/market/site-theme.css?v=winter-market-2"><link rel="stylesheet" href="assets/site-refinements.css?v=header-20261119">
 </head>
 <body data-mockup>
@@ -275,7 +275,37 @@ a{color:#b3201a}a:hover{color:#7d120e}
 </div>
 <div class="panel mi-card" id="mi-traded"></div>
 <p style="color:var(--muted)">[Stand-in numbers. The real page reads the sales ledger from the market API.]</p>
+<a href="#market-sales-history" class="btn btn-dark" id="market-sales-history-link" hidden>Browse lifetime sales</a>
 </div>
+
+<section class="mi-block" id="market-sales-history" aria-labelledby="market-sales-history-title" hidden>
+<div class="mi-title">
+<h2 id="market-sales-history-title">Lifetime sales</h2>
+<p>Browse daily item totals from the Market’s July 9, 2026 launch onward. All dates are Eastern Time.</p>
+</div>
+<div class="panel mi-card">
+<label class="f mi-sales-source">Sales records
+<select class="field" id="market-sales-source">
+<option value="recorded">Website ledger</option>
+<option value="recovered">Recovered backups</option>
+</select>
+</label>
+<p id="market-sales-status" class="mi-note" role="status"></p>
+<p id="market-sales-coverage" class="mi-note"></p>
+<div id="market-sales-results" class="mi-sales-results" hidden>
+<table class="mi-sales-table" aria-label="Sales totals by day and item">
+<thead><tr><th scope="col">Item and date</th><th scope="col">Sales</th><th scope="col">Items</th><th scope="col" id="market-sales-total-label">Raw gold</th></tr></thead>
+<tbody id="market-sales-rows"></tbody>
+</table>
+</div>
+<nav id="market-sales-pagination" class="mi-wk" aria-label="Sales history pages" hidden>
+<button class="btn btn-dark" type="button" id="market-sales-prev">Previous</button>
+<span id="market-sales-page"></span>
+<button class="btn btn-dark" type="button" id="market-sales-next">Next</button>
+</nav>
+<button class="btn btn-dark mi-sales-retry" type="button" id="market-sales-retry" hidden>Retry</button>
+</div>
+</section>
 
 </div>
 </section>
@@ -367,5 +397,5 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 <script src="assets/site-config.js" defer></script><script src="assets/enthusia.js" defer></script><script src="assets/guild-banner-renderer.js"></script><script src="assets/market/map-core.js"></script><script src="assets/market/minecraft/material-icon-manifest.js?v=heavy-core-gui"></script><script src="assets/market/minecraft/font-metrics.js"></script><script src="assets/market/minecraft/item-catalog.js"></script><script src="assets/market/minecraft/item-variant-catalog.js"></script><script src="assets/market/market-data.js?v=winter-market"></script><script src="assets/market/market-adapter.js"></script><script src="assets/market/market-api-client.js"></script><script src="assets/market/potion-preview-fix.js"></script><script src="assets/market/market-owner-url.js?v=guild-stall-banners"></script><script src="assets/market/market.js?v=leaderboard-owners"></script><script src="assets/market/map-layers.js"></script><script type="module" src="assets/market/exact-insights.js?v=price-history"></script>
-<script type="module" src="assets/staff-navigation.js"></script></body>
+<script type="module" src="assets/market/lifetime-sales.js"></script><script type="module" src="assets/staff-navigation.js"></script></body>
 </html>

@@ -21,7 +21,8 @@ function validQuery(query) {
   const params = new URLSearchParams(query);
   const seen = new Set();
   for (const [key, value] of params) {
-    if (!['week', 'mode', 'item'].includes(key) || seen.has(key) || value.length > 128) return false;
+    if (!['week', 'mode', 'item'].includes(key) && !(params.get('view') === 'lifetime-sales' && ['view','page','source'].includes(key))) return false;
+    if (seen.has(key) || value.length > 128) return false;
     seen.add(key);
   }
   return true;

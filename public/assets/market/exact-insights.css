@@ -135,3 +135,12 @@
 @media (max-width: 700px) {
   #price-tracker .mi-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
+
+#market-sales-history [hidden], #market-sales-history[hidden], #market-sales-history-link[hidden] { display: none; }
+.mi-sales-source { width: min(100%, 22rem); }
+.mi-sales-results { overflow-x: auto; }
+.mi-sales-table { width: 100%; border-collapse: collapse; }
+.mi-sales-table th, .mi-sales-table td { padding: 10px 8px; border-bottom: 2px solid var(--edge); text-align: right; }
+.mi-sales-table :is(th, td):first-child { text-align: left; overflow-wrap: anywhere; }
+.mi-sales-table td small { display: block; color: var(--muted); }
+.mi-sales-retry { align-self: flex-start; }
