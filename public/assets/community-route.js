@@ -1,7 +1,7 @@
 const contentKinds = new Set(['news', 'changelog', 'roadmap', 'timeline', 'halloffame',
   'creators', 'museum', 'achievements', 'polls']);
 const publicKinds = new Set([...contentKinds, 'guilds', 'guildquests', 'players', 'bounties', 'warzone',
-  'insights', 'alerts', 'market-design']);
+  'insights', 'alerts', 'market-design', 'prestige']);
 
 function newsReceipt(segments) {
   return segments.slice(0,3).join('/') === 'admin/discord-delivery/news'

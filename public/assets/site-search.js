@@ -11,7 +11,7 @@ function navigationResults(header,root) {
     if (a.origin !== location.origin || a.closest('[data-staff-link]')) continue;
     pages.set(a.href, a.textContent.trim());
   }
-  for (const [path, label] of [['index.html','Home'],['join.html#commands','Player guide · Commands'],['join.html#warzone','Warzone rules and rotations'],['join.html#join-faq-title','Joining FAQ']]) {
+  for (const [path, label] of [['index.html','Home'],['join.html#commands','Player guide · Commands'],['join.html#warzone','Warzone rules and rotations'],['join.html#join-faq-title','Joining FAQ'],['prestige.html','Hall of Prestige']]) {
     pages.set(new URL(path, root).href, label);
   }
   return Array.from(pages, ([href, name]) => ({href, name}));
