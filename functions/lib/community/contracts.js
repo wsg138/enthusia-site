@@ -1,7 +1,7 @@
 export const CONTENT_KINDS = new Set(['news','changelog','roadmap','timeline','halloffame','creators','museum','achievements','polls']);
 import { projectGuildQuests } from '../../../public/assets/guild-quests-model.js';
 import { projectPrestige } from '../live-prestige.js';
-export const SNAPSHOT_KINDS = new Set(['guilds','players','bounties','achievements','warzone','guildquests','prestige']);
+export const SNAPSHOT_KINDS = new Set(['guilds','guild-rosters','players','bounties','achievements','warzone','guildquests','prestige']);
 export function text(value, max=200, required=false) {
   if (value === undefined || value === null) { if(required) throw new Error('missing_text'); return ''; }
   if(typeof value !== 'string' || value.length>max || (required&&!value.trim())) throw new Error('invalid_text');
@@ -100,6 +100,20 @@ function weeklyDuelWins(value){
   return {weekStartsAt,capturedAt,wins};
 }
 function guildProjection(base,row){return {...base,level:number(row.level),members:number(row.members,20000),elo:number(row.elo),prestige:number(row.prestige,1e6),foundedAt:timestamp(row.foundedAt),bankBalance:number(row.bankBalance),totalExperience:number(row.totalExperience),activityScore:number(row.activityScore),tag:text(row.tag,80),recruiting:typeof row.recruiting==='boolean'?row.recruiting:null,peaceful:typeof row.peaceful==='boolean'?row.peaceful:null,membersList:memberNames(row.membersList),banner:banner(row.banner),links:links(row.links)};}
+function guildRosterProjection(base,row){
+  const {members,rankGroups}=row;
+  if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(base.id) ||
+    !Number.isInteger(members)||members<0||members>200||!Array.isArray(rankGroups)||rankGroups.length>50)
+    throw new Error('invalid_guild_roster');
+  const groups=rankGroups.map(group=>{
+    if(!group||!Number.isInteger(group.priority)||group.priority<0||group.priority>1000||
+      !Array.isArray(group.members)||group.members.length>members)throw new Error('invalid_guild_rank');
+    return {name:text(group.name,48,true),priority:group.priority,members:memberNames(group.members)};
+  });
+  const names=groups.flatMap(group=>group.members.map(name=>name.toLowerCase()));
+  if(names.length>members||new Set(names).size!==names.length)throw new Error('invalid_guild_members');
+  return {id:base.id,name:base.name,members,rankGroups:groups.sort((left,right)=>left.priority-right.priority)};
+}
 function bountyProjection(base,row){return {...base,gold:number(row.gold),state:['open','claimed','expired'].includes(row.state)?row.state:'open',hunter:text(row.hunter,80),expiresAt:timestamp(row.expiresAt)};}
 function achievementProjection(base,row){return {...base,category:text(row.category,80),reward:text(row.reward,200),completed:number(row.completed,1e8)};}
 function warzoneProjection(base,row){if(!['kit','leader','activity'].includes(row.type))throw new Error('invalid_warzone_type');const wins=number(row.wins,1e9);if(wins!==null&&!Number.isInteger(wins))throw new Error('invalid_wins');return {...base,type:row.type,kills:number(row.kills,1e9),wins,endsAt:timestamp(row.endsAt),target:publicUrl(row.target),rules:Array.isArray(row.rules)?row.rules.slice(0,12).map(v=>text(v,200,true)):[],manualOverride:row.manualOverride===true};}
@@ -108,7 +122,7 @@ function playerOptionalProjection(row){return {
       ...(row.achievementsKnown===true?{achievementsKnown:true}:{}),...(row.weeklyDuelWins!==undefined?{weeklyDuelWins:weeklyDuelWins(row.weeklyDuelWins)}:{}),
       ...(row.guildsKnown===true?{guildsKnown:true,guildMemberships:playerGuilds(row.guildMemberships),...(row.guildsPartial===true?{guildsPartial:true}:{})}:{})};}
 function playerProjection(base,row){return {...base,guild:text(row.guild,80),rank:text(row.rank,80),playtime:number(row.playtime),balance:number(row.balance),reputation:number(row.reputation),achievements:achievementNames(row.achievements),links:links(row.links),...playerOptionalProjection(row)};}
-const recordProjections=new Map([["guilds",guildProjection],["players",playerProjection],["warzone",warzoneProjection],["bounties",bountyProjection],["achievements",achievementProjection]]);
+const recordProjections=new Map([["guilds",guildProjection],["guild-rosters",guildRosterProjection],["players",playerProjection],["warzone",warzoneProjection],["bounties",bountyProjection],["achievements",achievementProjection]]);
 function snapshotRecord(kind,row,ids){
   const id=kind==="achievements"?achievementIdentifier(row.id):identifier(row.id);
   if(ids.has(id))throw new Error("duplicate_id");ids.add(id);
@@ -138,6 +152,7 @@ export function projectSnapshot(kind,input) {
   const ids=new Set();
   const items=input.items.map(row=>snapshotRecord(kind,row,ids));
   const generatedAt=timestamp(input.generatedAt);
+  if(kind==='guild-rosters'&&(!generatedAt||!items.length))throw new Error('invalid_guild_roster_capture');
   if(generatedAt&&Date.parse(generatedAt)>Date.now()+60000)throw new Error('invalid_date');
   const sourceUpdatedAt=kind==='players'?timestamp(input.sourceUpdatedAt):null;
   if(sourceUpdatedAt&&generatedAt&&Date.parse(sourceUpdatedAt)>Date.parse(generatedAt))throw new Error('invalid_source_date');
@@ -159,9 +174,11 @@ export async function verifyProducer(request,env,body,now=Date.now()) {
   const encoder=new TextEncoder();
   const bytes=Uint8Array.from(signature.match(/../g),v=>parseInt(v,16));
   const message=encoder.encode(`${time}\n${nonce}\n${new URL(request.url).pathname}\n${body}`);
+  let kind;
+  try { kind=JSON.parse(body)?.kind; } catch { /* The caller reports malformed JSON after authentication. */ }
+  if(kind==='guild-rosters')return validHmac(env.GUILD_ROSTER_INGEST_SECRET,bytes,message);
   if(await validHmac(env.COMMUNITY_INGEST_SECRET,bytes,message))return true;
-  if(!await validHmac(env.WARZONE_INGEST_SECRET,bytes,message))return false;
-  try { return JSON.parse(body)?.kind==='warzone'; } catch { return false; }
+  return kind==='warzone'&&await validHmac(env.WARZONE_INGEST_SECRET,bytes,message);
 }
 
 async function validHmac(secret,signature,message) {

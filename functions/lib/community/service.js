@@ -4,7 +4,7 @@ import { requireSameOrigin } from '../security.js';
 import { json } from '../responses.js';
 import { vanillaAchievementCatalogue } from '../vanilla-achievement-catalogue.js';
 import customAchievementCapture from '../custom-achievement-capture.js';
-import { publicGuildDetails } from '../public-guild-details.js';
+import { addPublishedGuildRosters, publicGuildDetails } from '../public-guild-details.js';
 import { readGuildDirectory } from '../../api/leaderboards/[[path]].js';
 import { readLiveGuildDirectory, readPublicLeaderboardPlayers, resolvePublicGuildMembers } from '../live-guild-directory.js';
 import { publicMarketBanners, restoreBackupGuildBanners } from '../guild-banner-source.js';
@@ -419,6 +419,7 @@ async function resolvePrestigeCredits(snapshot,db) {
 async function publicRoute(context, parts) {
   if (context.request.method!=='GET' || parts.length!==1) return notFound();
   const db = context.env.COMMUNITY_DB, kind = parts[0];
+  if(kind==='guild-rosters')return notFound();
   if (SNAPSHOT_KINDS.has(kind)) return snapshotRoute(db,kind,context.env);
   return CONTENT_KINDS.has(kind) ? recordList(db,kind,false) : notFound();
 }
@@ -469,12 +470,14 @@ export async function handleCommunity(context,dependencies={editor,identity}) {
   }
   if (isGuildRead(request,parts)) {
     const fallback = await guildFallback(context,db);
+    let directory;
     try {
-      return await publicGuildDetails(fallback ?? await snapshotRoute(db,'guilds',env));
+      directory=await publicGuildDetails(fallback ?? await snapshotRoute(db,'guilds',env));
     } catch (error) {
-      if (!fallback) return publicGuildDetails();
-      return requestError(error);
+      if(fallback)return requestError(error);
+      directory=await publicGuildDetails();
     }
+    return addPublishedGuildRosters(directory,db);
   }
   if (!db && request.method==='GET' && parts.length===1 && parts[0]==='players') {
     return playerDirectoryResponse(env);
