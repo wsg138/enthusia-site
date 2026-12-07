@@ -118,6 +118,16 @@ body[data-competition-page=detail] .competition-reward-dialog :where(p,small){co
     border-color: var(--edge);
     box-shadow: var(--site-rails);
   }
+
+  .en .market-stage .map-card {
+    /* Keep the toolbar and map inside the five-pixel inset frame. */
+    padding: 5px;
+  }
+
+  .en .market-stage .map-card > .layer-bar {
+    padding-inline: 14px;
+    background-color: transparent;
+  }
 }
 
 @media (forced-colors: none) {
