@@ -136,8 +136,11 @@ async function castVote(db,slug,request,actor,row,now){
 }
 async function ingest(db,request,env){
   const raw=await body(request);
-  const mirrorNonce=request.headers.has('authorization') ? await verifyGuildMirror(request) : null;
-  if(!mirrorNonce&&!await verifyProducer(request,env,raw))return json({error:'invalid_producer_signature'},401);
+  let mirrorError;
+  const mirrorNonce=request.headers.has('authorization')
+    ? await verifyGuildMirror(request,undefined,undefined,error=>{mirrorError=error;}) : null;
+  if(!mirrorNonce&&!await verifyProducer(request,env,raw))
+    return json({error:'invalid_producer_signature',...(mirrorError?{identityError:mirrorError}:{})},401);
   const input=JSON.parse(raw),now=new Date().toISOString(),nonce=mirrorNonce??request.headers.get('x-enthusia-nonce');
   if(mirrorNonce&&input.kind!=='guild-rosters')return json({error:'invalid_producer_signature'},401);
   // Do not let the legacy signed writer bypass the v2 generation hold.

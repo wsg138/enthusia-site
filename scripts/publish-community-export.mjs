@@ -34,5 +34,9 @@ async function authHeaders(){
   return {'x-enthusia-timestamp':timestamp,'x-enthusia-nonce':nonce,'x-enthusia-signature':signature};
 }
 const response=await fetch(url,{method:'POST',redirect:'error',headers:{'content-type':'application/json',...await authHeaders()},body});
-if(!response.ok)throw new Error('Export was rejected (HTTP '+response.status+').');
+if(!response.ok){
+  const message=await response.json().catch(()=>null);
+  const reason=[message?.error,message?.identityError].filter(value=>typeof value==='string'&&/^[a-z0-9_-]{1,60}$/i.test(value)).join(', ');
+  throw new Error('Export was rejected (HTTP '+response.status+(reason?', '+reason:'')+').');
+}
 console.log('Export accepted: '+input.kind+', '+(input.kind==='prestige'?input.guilds.length:input.items.length)+' public records.');

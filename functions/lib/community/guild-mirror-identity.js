@@ -6,7 +6,8 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 function bytes(part) {
-  return Uint8Array.from(atob(part.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
+  const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
+  return Uint8Array.from(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')), char => char.charCodeAt(0));
 }
 
 function trustedClaims(claims, now) {
@@ -20,7 +21,7 @@ function trustedClaims(claims, now) {
     typeof claims.jti === 'string' && /^[a-z0-9-]{16,80}$/i.test(claims.jti);
 }
 
-export async function verifyGuildMirror(request, fetchKeys = fetch, now = Math.floor(Date.now() / 1000)) {
+export async function verifyGuildMirror(request, fetchKeys = globalThis.fetch, now = Math.floor(Date.now() / 1000), onFailure = () => {}) {
   const token = /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.exec(
     request.headers.get('authorization') ?? '')?.[1];
   if (!token || token.length > 8192) return null;
@@ -28,15 +29,28 @@ export async function verifyGuildMirror(request, fetchKeys = fetch, now = Math.f
     const parts = token.split('.');
     const header = JSON.parse(decoder.decode(bytes(parts[0])));
     const claims = JSON.parse(decoder.decode(bytes(parts[1])));
-    if (header.alg !== 'RS256' || typeof header.kid !== 'string' || !trustedClaims(claims, now)) return null;
+    if (header.alg !== 'RS256' || typeof header.kid !== 'string' || !trustedClaims(claims, now)) {
+      onFailure('claims');
+      return null;
+    }
     const response = await fetchKeys(issuer + '/.well-known/jwks', {
-      redirect: 'error', signal: globalThis.AbortSignal.timeout(5000),
+      redirect: 'error', signal: globalThis.AbortSignal.timeout(5000), headers: { Accept: 'application/json' },
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      onFailure('issuer-http-' + response.status);
+      return null;
+    }
     const jwk = (await response.json()).keys?.find(key => key.kid === header.kid && key.kty === 'RSA');
-    if (!jwk) return null;
-    const key = await crypto.subtle.importKey('jwk', jwk, algorithm, false, ['verify']);
+    if (!jwk) {
+      onFailure('issuer-key');
+      return null;
+    }
+    const key = await crypto.subtle.importKey('jwk', { kty: 'RSA', n: jwk.n, e: jwk.e }, algorithm, false, ['verify']);
     const valid = await crypto.subtle.verify(algorithm, key, bytes(parts[2]), encoder.encode(parts[0] + '.' + parts[1]));
+    if (!valid) onFailure('signature');
     return valid ? 'guild-mirror-' + claims.jti : null;
-  } catch { return null; }
+  } catch (error) {
+    onFailure(error?.name ?? 'verification-error');
+    return null;
+  }
 }
