@@ -1,5 +1,5 @@
 import { api,el } from './community-dom.js';
-import { notice } from './exact-markup.js';
+import { formattedDate,notice } from './exact-markup.js';
 import { createHistoryOrder } from './history-order.js';
 import { restoreTimelineScreenshots } from './timeline-screenshots.js';
 import { timelineDisplayBody, timelineReleaseTitle } from './timeline-content.js?v=release-details';
@@ -89,14 +89,37 @@ function populateTimelineCard(node,item,index,timelineSources,releaseNotes){
 function renderAchievementDefinitions(section,items,data){
   section.hidden=false;const prototype=section.querySelector('li.who'),list=prototype?.parentElement;
   if(!prototype||!list){section.replaceChildren(el('div',{class:'panel exact-empty',text:'No exported achievement definitions.'}));return;}
-  const rows=items.map(item=>{const row=prototype.cloneNode(true);row.removeAttribute('data-b-class');const fields=row.querySelectorAll(':scope>span');fields[0].replaceChildren(document.createTextNode(item.name),el('small',{text:item.description}));fields[1].textContent=item.reward?.trim()||'Not exported';row.dataset.category=item.category??'Other';return row;});list.replaceChildren(...rows);
+  const vanilla=data.source==='vanilla_advancements_capture';
+  const rows=items.map(item=>{
+    const row=prototype.cloneNode(true);
+    row.removeAttribute('data-b-class');
+    const [label,reward]=row.querySelectorAll(':scope>span');
+    label.style.minWidth='0';
+    label.style.overflowWrap='anywhere';
+    label.replaceChildren(document.createTextNode(item.name));
+    if(item.description)label.append(el('small',{text:item.description}));
+    if(Number.isInteger(item.completed))label.append(el('small',{text:
+      item.completed.toLocaleString('en-US')+' '+(item.completed===1?'player':'players')+' completed'}));
+    const rewardText=item.reward?.trim();
+    if(rewardText)reward.textContent=rewardText;
+    else reward.remove();
+    row.dataset.category=item.category??'Other';
+    return row;
+  });
+  list.replaceChildren(...rows);
   const tabs=section.querySelector('[data-on-click]')?.parentElement;
   if(tabs){tabs.replaceChildren(...['All',...new Set(items.map(item=>item.category??'Other'))].map(category=>{const button=el('button',{class:'chip',type:'button','aria-pressed':String(category==='All'),text:category});button.addEventListener('click',()=>{for(const peer of tabs.children)peer.setAttribute('aria-pressed',String(peer===button));for(const row of rows)row.hidden=category!=='All'&&row.dataset.category!==category;});return button;}));}
   const stats=section.querySelector('.stats');
-  if(stats)stats.replaceChildren(...[['Registered achievements',items.length],['Categories',new Set(items.map(item=>item.category)).size]]
+  if(stats)stats.replaceChildren(...[[vanilla?'Minecraft advancements':'Registered achievements',items.length],
+    vanilla?['Player profiles counted',data.profileCount.toLocaleString('en-US')]:['Categories',new Set(items.map(item=>item.category)).size]]
     .map(([label,value])=>el('div',{class:'stat'},[el('b',{text:value}),el('span',{text:label})])));
-  const account=stats?.nextElementSibling;if(account)account.replaceChildren(el('p',{text:'Complete challenges in game. Personal progress is not exported.'}));
-  const note=section.querySelector('.note');if(note)note.textContent=data.stale?'The last server export is stale.':'Public server catalogue; reward details and completion totals may be unavailable.';
+  const account=stats?.nextElementSibling;
+  if(account)account.replaceChildren(el('p',{text:'Find completed Minecraft advancements on your public player profile.'}),
+    el('a',{href:'players.html',class:'btn btn-gold',text:'Find a player'}));
+  const note=section.querySelector('.note');
+  if(note)note.textContent=vanilla
+    ?'Minecraft advancement totals from the '+formattedDate(data.capturedAt)+' SMP profile export. The custom Enthusia catalogue is currently unavailable.'
+    :data.stale?'The last server export is stale.':'Complete these challenges in game.';
 }
 function renderCreatorCredits(section,items){
   if(!section)return;

@@ -2,6 +2,7 @@ import { authenticateRequest } from '../auth.js';
 import { getCompetitionIdentitySession } from '../competitions/identity.js';
 import { requireSameOrigin } from '../security.js';
 import { json } from '../responses.js';
+import { vanillaAchievementCatalogue } from '../vanilla-achievement-catalogue.js';
 import { readGuildDirectory } from '../../api/leaderboards/[[path]].js';
 import { readLiveGuildDirectory, readPublicLeaderboardPlayers, resolvePublicGuildMembers } from '../live-guild-directory.js';
 import { publicMarketBanners, restoreBackupGuildBanners } from '../guild-banner-source.js';
@@ -350,13 +351,14 @@ async function playerDirectoryResponse(env) {
 }
 async function snapshotRoute(db, kind, env) {
   const row = await db.prepare('SELECT payload,updated_at FROM community_snapshots WHERE kind=?').bind(kind).first();
-  if (row) return storedSnapshot(row,kind,env);
+  if (row && (kind!=='achievements'||JSON.parse(row.payload).items?.length)) return storedSnapshot(row,kind,env);
   if (kind==='players') return playerDirectoryResponse(env);
   const upstream=await readCommunityUpstream(kind,env);
-  if(upstream)return json(upstream);
+  if(upstream&&(kind!=='achievements'||upstream.items.length))return json(upstream);
   if (kind!=='achievements') return unavailable();
   const response = await recordList(db,'achievements',false);
-  return json({...await response.json(),curated:true});
+  const curated=await response.json();
+  return json(curated.items?.length?{...curated,curated:true}:vanillaAchievementCatalogue());
 }
 
 async function prestigeResponse(env,db) {
@@ -445,6 +447,10 @@ export async function handleCommunity(context,dependencies={editor,identity}) {
   }
   if (!db && request.method==='GET' && parts.length===1 && parts[0]==='players') {
     return playerDirectoryResponse(env);
+  }
+  if (!db && request.method==='GET' && parts.length===1 && parts[0]==='achievements') {
+    const upstream=await readCommunityUpstream('achievements',env);
+    return json(upstream?.items.length?upstream:vanillaAchievementCatalogue());
   }
   if (!db) return unavailable();
   try { return await routeCommunity(context,parts,dependencies); }
