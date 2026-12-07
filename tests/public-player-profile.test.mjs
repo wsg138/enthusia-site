@@ -31,6 +31,17 @@ test('the reported profile shows its captured rank and exact combat totals',asyn
   assert.ok(player.advancements.some(row=>row.title));
 });
 
+test('guild roles omit Minecraft formatting and keep the full title',async()=>{
+  for(const [id,name,role] of [
+    ['a368d767-e196-4a3b-9726-8edf7948b61f','Enthusiast','Founder'],
+    ['7415b372-023c-4676-83bc-032a7ef492a0','EnthOpen','Founder'],
+    [bedrockId,'Everlights','Trial Member'],
+  ]){
+    const player=await (await request(id)).json();
+    assert.equal(player.guilds.find(guild=>guild.name===name)?.role,role);
+  }
+});
+
 test('Bedrock profile details include combat and exclude private fields',async()=>{
   const player=await (await request(bedrockId)).json();
   assert.ok(Number.isInteger(player.stats.deaths));
