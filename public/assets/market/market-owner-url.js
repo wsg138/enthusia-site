@@ -5,6 +5,7 @@
   const capturedHeadUrlPattern = /^https:\/\/market-api\.enthusia\.info\/v1\/player-heads\/[0-9a-f]{64}\.png$/;
 
   function ownerHeadUrl(owner) {
+    if (owner?.type !== "PLAYER") return null;
     const url = owner?.avatarUrl;
     if (typeof url !== "string" || url.length > 2048) return null;
     return minotarHeadUrlPattern.test(url) || capturedHeadUrlPattern.test(url) ? url : null;

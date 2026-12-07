@@ -24,11 +24,12 @@ const context = vm.createContext({
   esc: value => String(value ?? "").replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[character]),
   window: {}, Image: TestImage, Promise, JSON, queueMicrotask,
 });
-vm.runInContext(`${source.slice(start, end)}; globalThis.ownerVisual = ownerVisual; globalThis.hydrateOwnerVisuals = hydrateOwnerVisuals;`, context, {filename: "market.js"});
+vm.runInContext(`${source.slice(start, end)}; globalThis.ownerVisual = ownerVisual; globalThis.hydrateOwnerVisuals = hydrateOwnerVisuals; globalThis.hydrateGuildBanner = hydrateGuildBanner;`, context, {filename: "market.js"});
 
 const player = (avatarUrl, source = "JAVA") => ({type: "PLAYER", name: "Test Player", avatarUrl, avatar: {kind: "MINECRAFT_HEAD", source, includesOuterLayer: true}});
 const capturedUrl = "https://market-api.enthusia.info/v1/player-heads/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.png";
 const minotarUrl = "https://minotar.net/helm/TestPlayer/96.png";
+const guild = {type: "GUILD", id: "guild-11", name: "PenguFamily", avatarUrl: minotarUrl, avatar: {kind: "MINECRAFT_HEAD"}};
 const makeNode = url => ({
   dataset: {ownerHeadUrl: url, ownerHeadName: "Test Player", skinSource: "JAVA", outerLayer: "true"},
   classList: {remove() {}, add() {}},
@@ -77,6 +78,49 @@ await test("invalid URLs are not requested and retain the generic player head", 
   const markup = context.ownerVisual(player("player-head-java.svg"));
   assert.match(markup, /player-head fallback/); assert.doesNotMatch(markup, /data-owner-head-url/);
   assert.equal(context.ownerHeadUrl(player("https://example.test/head.png")), null);
+});
+
+await test("guild stalls always use banner markup and preserve embedded designs", () => {
+  const missing = context.ownerVisual(guild);
+  assert.match(missing, /banner unavailable/);
+  assert.match(missing, /data-guild-owner-id="guild-11"/);
+  assert.doesNotMatch(missing, /player-head|data-owner-head-url/);
+  assert.equal(context.ownerHeadUrl(guild), null);
+
+  const banner = {baseColor: "BLUE", patterns: [{type: "CROSS", color: "WHITE"}]};
+  const embedded = context.ownerVisual({...guild, avatar: {kind: "GUILD_BANNER", banner}}, true);
+  assert.match(embedded, /guild-banner large/);
+  assert.match(embedded, /Guild banner for PenguFamily/);
+  assert.match(embedded, /data-guild-banner=.*BLUE.*CROSS.*WHITE/);
+  assert.doesNotMatch(embedded, /data-guild-owner-id|player-head/);
+});
+
+await test("missing stall banners use the exact guild ID to look up directory designs", async () => {
+  const banner = {baseColor: "RED", patterns: []};
+  const lookalike = {baseColor: "BLUE", patterns: []};
+  const requests = [];
+  context.AbortSignal = AbortSignal;
+  context.fetch = async (url) => {
+    requests.push(url);
+    return {ok: true, json: async () => ({items: [
+      {id: "someone-else", name: "PenguFamily", banner: lookalike},
+      {id: "GUILD-11", name: "Renamed Guild", banner}
+    ]})};
+  };
+  const drawn = [];
+  context.window.EnthusiaGuildBannerRenderer = {draw: async (_canvas, design) => drawn.push(design.baseColor)};
+  const canvas = {
+    dataset: {guildBanner: "null", guildOwnerId: guild.id, guildOwnerName: guild.name},
+    isConnected: true,
+    setAttribute(name, value) { this[name] = value; },
+  };
+  await context.hydrateGuildBanner(canvas);
+  assert.deepEqual(drawn, ["GRAY", "RED"]);
+  assert.equal(canvas["aria-label"], "Guild banner for PenguFamily");
+
+  await context.hydrateGuildBanner({...canvas, dataset: {...canvas.dataset, guildOwnerId: "unknown-id"}});
+  assert.deepEqual(drawn, ["GRAY", "RED", "GRAY"]);
+  assert.deepEqual(requests, ["/api/community/guilds"]);
 });
 
 console.log(`Market owner visual tests passed: ${passed}`);
