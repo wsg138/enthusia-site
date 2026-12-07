@@ -365,6 +365,7 @@ async function prestigeResponse(env,db) {
   } catch { /* The live source can serve the Hall independently. */ }
   const snapshot=await readPrestige(env,stored);
   if (!snapshot) return unavailable();
+  snapshot.guilds=restoreBackupGuildBanners({entries:snapshot.guilds}).entries;
   await resolvePrestigeCredits(snapshot,db);
   return json(snapshot);
 }
