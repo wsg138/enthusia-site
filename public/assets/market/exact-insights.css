@@ -136,7 +136,8 @@
   #price-tracker .mi-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
 
-#market-sales-history [hidden], #market-sales-history[hidden], #market-sales-history-link[hidden] { display: none; }
+#market-sales-history { scroll-margin-top: 20px; }
+#market-sales-history [hidden], [data-preview-root] #market-sales-history, [data-preview-root] #market-sales-history-link { display: none; }
 .mi-sales-source { width: min(100%, 22rem); }
 .mi-sales-results { overflow-x: auto; }
 .mi-sales-table { width: 100%; border-collapse: collapse; }

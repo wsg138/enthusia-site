@@ -48,8 +48,6 @@ function initSalesHistory() {
     }
   }
 
-  document.getElementById('market-sales-history-link').hidden = false;
-  section.hidden = false;
   source.addEventListener('change', () => load(1));
   prev.addEventListener('click', () => load(page - 1));
   next.addEventListener('click', () => load(page + 1));
