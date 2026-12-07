@@ -46,7 +46,7 @@ test('reader authenticates, rejects redirects, and distinguishes fresh, stale an
   const upstream=async (url,options)=>{
     assert.equal(String(url),env.GUILDS_PRESTIGE_API_URL);
     assert.equal(options.headers.Authorization,'Bearer test-token');
-    assert.equal(options.redirect,'error');
+    assert.equal(options.redirect,'manual');
     return Response.json(sample);
   };
   assert.equal((await readPrestige(env,null,upstream,clock)).stale,false);
@@ -54,4 +54,5 @@ test('reader authenticates, rejects redirects, and distinguishes fresh, stale an
   assert.equal((await readPrestige(env,cached,upstream,clock+1000000)).generatedAt,cached.generatedAt);
   assert.equal((await readPrestige({},sample,upstream,clock+1000000)).stale,true);
   assert.equal(await readPrestige(env,null,()=>new Response(null,{status:401}),clock),null);
+  assert.equal(await readPrestige(env,null,()=>Response.redirect('https://example.org/login'),clock),null);
 });

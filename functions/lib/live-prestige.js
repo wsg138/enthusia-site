@@ -39,14 +39,19 @@ async function fetchPrestige(env, fetchImpl) {
   try {
     const url = new URL(endpoint);
     if (url.protocol !== 'https:' || url.username || url.password) return null;
-    const response = await fetchImpl(url,{headers:directoryHeaders(env),redirect:'error',signal:globalThis.AbortSignal.timeout(5000)});
+    const response = await fetchImpl(url,{headers:directoryHeaders(env),redirect:'manual',signal:globalThis.AbortSignal.timeout(5000)});
     if (!response.ok) {
       console.warn('Prestige producer request failed', {httpStatus:response.status});
       return null;
     }
-    return await response.json();
+    try {
+      return await response.json();
+    } catch {
+      console.warn('Prestige producer returned unreadable JSON');
+      return null;
+    }
   } catch (error) {
-    console.warn('Prestige producer could not be read', {timeout:error?.name==='TimeoutError'});
+    console.warn('Prestige producer request did not complete', {errorType:error?.name==='TimeoutError'?'timeout':'network'});
     return null;
   }
 }
