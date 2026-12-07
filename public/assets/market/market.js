@@ -785,20 +785,21 @@
     const key = canonicalRasterKey(item, includeGlint);
     if (canonicalRasterCache.has(key)) return canonicalRasterCache.get(key);
     const promise = (async () => {
-    const icon = document.createElement("canvas"); icon.width = 16; icon.height = 16;
-    const iconContext = icon.getContext("2d"); iconContext.imageSmoothingEnabled = false;
-    for (const layer of iconDefinition(item)) {
-      const image = await loadCanvasImage(layer.src), layerCanvas = document.createElement("canvas"); layerCanvas.width = 16; layerCanvas.height = 16;
-      const layerContext = layerCanvas.getContext("2d"); layerContext.imageSmoothingEnabled = false; layerContext.drawImage(image, 0, 0, 16, 16);
-      if (layer.tint || layer.tintSource) tintCanvas(layerCanvas, layer.tint || item.metadata?.potion?.color || layer.defaultTint);
-      iconContext.drawImage(layerCanvas, 0, 0);
-    }
-    if (includeGlint && hasGlint(item) && iconManifest.glint?.item) {
-      const glintImage = await loadCanvasImage(iconManifest.glint.item), glint = document.createElement("canvas"); glint.width = 16; glint.height = 16;
-      const glintContext = glint.getContext("2d"); glintContext.imageSmoothingEnabled = false; glintContext.globalAlpha = .58; glintContext.drawImage(glintImage, 0, 0, 16, 16);
-      glintContext.globalCompositeOperation = "destination-in"; glintContext.drawImage(icon, 0, 0);
-      iconContext.globalCompositeOperation = "lighter"; iconContext.drawImage(glint, 0, 0); iconContext.globalCompositeOperation = "source-over";
-    }
+      const layers = iconDefinition(item), size = layers[0]?.rasterSize ?? 16;
+      const icon = document.createElement("canvas"); icon.width = size; icon.height = size;
+      const iconContext = icon.getContext("2d"); iconContext.imageSmoothingEnabled = false;
+      for (const layer of layers) {
+        const image = await loadCanvasImage(layer.src), layerCanvas = document.createElement("canvas"); layerCanvas.width = size; layerCanvas.height = size;
+        const layerContext = layerCanvas.getContext("2d"); layerContext.imageSmoothingEnabled = false; layerContext.drawImage(image, 0, 0, size, size);
+        if (layer.tint || layer.tintSource) tintCanvas(layerCanvas, layer.tint || item.metadata?.potion?.color || layer.defaultTint);
+        iconContext.drawImage(layerCanvas, 0, 0);
+      }
+      if (includeGlint && hasGlint(item) && iconManifest.glint?.item) {
+        const glintImage = await loadCanvasImage(iconManifest.glint.item), glint = document.createElement("canvas"); glint.width = size; glint.height = size;
+        const glintContext = glint.getContext("2d"); glintContext.imageSmoothingEnabled = false; glintContext.globalAlpha = .58; glintContext.drawImage(glintImage, 0, 0, size, size);
+        glintContext.globalCompositeOperation = "destination-in"; glintContext.drawImage(icon, 0, 0);
+        iconContext.globalCompositeOperation = "lighter"; iconContext.drawImage(glint, 0, 0); iconContext.globalCompositeOperation = "source-over";
+      }
       return icon;
     })();
     canonicalRasterCache.set(key, promise);
@@ -808,8 +809,11 @@
     if (node.dataset.rasterRendered === "true") return;
     const item = iconItemRegistry.get(node.dataset.iconKey), canvas = node.querySelector(".item-raster");
     if (!item || !canvas) return;
-    const raster = await canonicalItemRaster(item, false), context = canvas.getContext("2d");
-    context.imageSmoothingEnabled = false; context.clearRect(0, 0, 16, 16); context.drawImage(raster, 0, 0); node.dataset.rasterRendered = "true";
+    const raster = await canonicalItemRaster(item, false);
+    canvas.width = raster.width;
+    canvas.height = raster.height;
+    const context = canvas.getContext("2d");
+    context.drawImage(raster, 0, 0); node.dataset.rasterRendered = "true";
   }
   function hydrateItemRasters(root = document) {
     root.querySelectorAll?.(".minecraft-item-icon[data-icon-key]").forEach(node => renderItemIconNode(node).catch(error => { node.dataset.rasterError = error.message; }));

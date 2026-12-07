@@ -8392,14 +8392,15 @@
       }
     },
     {
-      "path": "vanilla/textures/generated/item/heavy_core.png",
-      "sha256": "b2c89886c978ae7e1c56ccdd139753315190faa566efae71f994c3f72a0ea995",
-      "size": 264,
+      "path": "vanilla/textures/generated/item/heavy_core_gui.png",
+      "sha256": "8f51ac22e084578ec4922298b361e8166342eeafd229528a26cb4ffd4130f9ea",
+      "size": 1392,
       "source": {
         "minecraftVersion": "26.3",
         "textures": [
           "assets/minecraft/textures/block/heavy_core.png"
-        ]
+        ],
+        "model": "assets/minecraft/models/block/heavy_core.json"
       }
     },
     {
