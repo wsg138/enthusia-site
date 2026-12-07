@@ -100,11 +100,12 @@ await test("missing stall banners use the exact guild ID to look up directory de
   const lookalike = {baseColor: "BLUE", patterns: []};
   const requests = [];
   context.AbortSignal = AbortSignal;
+  context.loadGuildBannerBackup = async () => {
+    requests.push("backup designs");
+    return {default: {designs: {"savedid": {baseColor: "BLACK", patterns: []}}}};
+  };
   context.fetch = async (url) => {
     requests.push(url);
-    if (url.endsWith("guild-banner-backup.json")) return {
-      ok: true, json: async () => ({designs: {"savedid": {baseColor: "BLACK", patterns: []}}}),
-    };
     return {ok: true, json: async () => ({items: [
       {id: "someone-else", name: "PenguFamily", banner: lookalike},
       {id: "GUILD-11", name: "Renamed Guild", banner}
@@ -125,7 +126,7 @@ await test("missing stall banners use the exact guild ID to look up directory de
   assert.deepEqual(drawn, ["GRAY", "RED", "GRAY"]);
   await context.hydrateGuildBanner({...canvas, dataset: {...canvas.dataset, guildOwnerId: "Saved-ID"}});
   assert.deepEqual(drawn, ["GRAY", "RED", "GRAY", "GRAY", "BLACK"]);
-  assert.deepEqual(requests, ["/api/community/guilds", "assets/market/../guild-banner-backup.json"]);
+  assert.deepEqual(requests, ["/api/community/guilds", "backup designs"]);
 });
 
 console.log(`Market owner visual tests passed: ${passed}`);

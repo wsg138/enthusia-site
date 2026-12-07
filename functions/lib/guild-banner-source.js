@@ -1,5 +1,5 @@
 import {projectSnapshot} from './community/contracts.js';
-import backup from '../../public/assets/guild-banner-backup.json' with {type:'json'};
+import backup from '../../public/assets/guild-banner-backup.js';
 const guildId=value=>typeof value==='string'&&/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.test(value)?value.toLowerCase().replaceAll('-',''):null;
 function banner(value){try{return projectSnapshot('guilds',{items:[{id:'banner',name:'Guild',banner:value}]}).items[0].banner;}catch{return null;}}
 export function restoreBackupGuildBanners(payload) {
