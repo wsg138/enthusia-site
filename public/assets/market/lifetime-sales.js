@@ -31,10 +31,15 @@ function initSalesHistory() {
       status.textContent = data.transactions
         ? `${numbers.format(data.transactions)} sales recorded from ${date(data.firstDay)} to ${date(data.lastDay)}.`
         : 'No sales are available in these records yet.';
-      byId('total-label').textContent = recovered ? 'Recorded total' : 'Raw gold';
-      rows.replaceChildren(...data.rows.map(row => el('tr', {}, [
-        el('td', {}, [el('span', {text: saleItemName(row.item)}), el('small', {text: date(row.day)})]),
-        ...[row.transactions, row.quantity, row.total].map(value => el('td', {text: numbers.format(value)})),
+      const totalLabel = recovered ? 'Recorded total' : 'Raw gold';
+      byId('total-label').textContent = totalLabel;
+      rows.replaceChildren(...data.rows.map(row => el('tr', {role: 'row'}, [
+        el('td', {role: 'cell'}, [el('span', {text: saleItemName(row.item)}), el('small', {text: date(row.day)})]),
+        ...[['Sales', row.transactions], ['Items', row.quantity], [totalLabel, row.total]].map(([label, value]) =>
+          el('td', {role: 'cell'}, [
+            el('span', {class: 'mi-sales-metric', 'aria-hidden': 'true', text: label}),
+            el('span', {text: numbers.format(value)}),
+          ])),
       ])));
       results.hidden = data.rows.length === 0;
       pagination.hidden = page === 1 && !data.hasMore;
