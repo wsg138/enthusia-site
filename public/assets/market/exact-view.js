@@ -46,6 +46,14 @@
     return img;
   }
 
+  function stallVisual(stallId, offset) {
+    var fallback = head(stallId, 40, "sm");
+    if (model.preview || offset !== 0) return fallback;
+    var host = h("span", {class: "mi-stall-avatar", "data-leader-stall": stallId}, [fallback]);
+    window.EnthusiaMarketMap?.renderStallOwnerVisual?.(host, stallId);
+    return host;
+  }
+
   /* ---------- stand-in data ---------- */
 
   var model=window.EnthusiaMarketDesignModel;
@@ -167,7 +175,7 @@
 
   function drawWeekRows(list,rows,guild,off,top) {
       rows.forEach(function (r, i) {
-        var who = guild ? guildSlot(r) : head(r.name, 40, "sm");
+        var who = guild ? guildSlot(r) : stallVisual(r.name, off);
         var row = h("div", { class: "mi-rank" + (i === 0 ? " first" : "") }, [
           h("span", { class: "bar", style: "width:0" }),
           h("span", { class: "n", text: "#" + (i + 1) }), who,
@@ -480,7 +488,13 @@
   var ready = false;
   function onSnapshot() {
     var snap = window.EnthusiaMarketMap.getSnapshot();
-    if (!snap || ready) return;
+    if (!snap) return;
+    if (ready) {
+      $("mi-week").querySelectorAll("[data-leader-stall]").forEach(function (host) {
+        window.EnthusiaMarketMap.renderStallOwnerVisual?.(host, host.dataset.leaderStall);
+      });
+      return;
+    }
     ready = true;
     snap.stalls.forEach(function (st) {
       knownStalls.add(st.id);
