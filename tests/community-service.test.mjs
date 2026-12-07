@@ -166,6 +166,24 @@ test('malformed optional directory falls back to the limited leaderboard',async(
     const data=await response.json();assert.equal(response.status,200);assert.equal(data.limited,true);assert.equal(data.items[0].name,'Fallback');
   } finally {globalThis.fetch=savedFetch;sql.close();}
 });
+test('limited guild directory recovers saved banners by guild ID and prefers live designs',async()=>{
+  const {db,sql}=database();const savedFetch=globalThis.fetch;
+  const pengu='fafcc14f-4f80-41cb-b338-acbbd5c08444';
+  const bed='73fa09f9-1327-4f40-85c7-be53113d062f';
+  try {
+    globalThis.fetch=async url=>{
+      if(String(url).includes('market-api'))return Response.json({stalls:[{owner:{type:'GUILD',id:bed,avatar:{kind:'GUILD_BANNER',banner:{baseColor:'GREEN',patterns:[]}}}}]});
+      return Response.json({generatedAt:new Date().toISOString(),entries:[{id:pengu,name:'Renamed guild'},{id:bed,name:'Bed'},{id:'unrelated',name:'PenguFamily'}]});
+    };
+    const response=await request(db,'guilds');
+    const data=await response.json();
+    assert.equal(data.limited,true);
+    assert.equal(data.items[0].banner.baseColor,'BLACK');
+    assert.equal(data.items[0].banner.patterns.length,5);
+    assert.deepEqual(data.items[1].banner,{baseColor:'GREEN',patterns:[]});
+    assert.equal(data.items[2].banner,null);
+  } finally {globalThis.fetch=savedFetch;sql.close();}
+});
 test('stale guild snapshots yield only to a newer live leaderboard and survive upstream failures',async()=>{
   const {db,sql}=database();
   const snapshot={items:[{id:'guild-1',name:'Old guild',level:1}]};

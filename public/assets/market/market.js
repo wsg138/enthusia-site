@@ -294,6 +294,7 @@
   }
   const drawGuildBanner = (canvas, design) => window.EnthusiaGuildBannerRenderer?.draw(canvas, design) || Promise.reject(new Error("banner-renderer-unavailable"));
   let guildDirectoryBanners;
+  let backupGuildBanners;
   function getGuildDirectoryBanners() {
     guildDirectoryBanners ??= fetch("/api/community/guilds", {signal: AbortSignal.timeout(3500)})
       .then(response => response.ok ? response.json() : {items: []})
@@ -301,13 +302,22 @@
       .catch(() => new Map());
     return guildDirectoryBanners;
   }
+  function getBackupGuildBanners() {
+    backupGuildBanners ??= fetch(`${assetBase}../guild-banner-backup.json`, {signal: AbortSignal.timeout(3500)})
+      .then(response => response.ok ? response.json() : {})
+      .then(({designs}) => new Map(Object.entries(designs ?? {})))
+      .catch(() => new Map());
+    return backupGuildBanners;
+  }
   async function hydrateGuildBanner(canvas) {
     const embedded = JSON.parse(canvas.dataset.guildBanner);
     await drawGuildBanner(canvas, embedded ?? {baseColor: "GRAY", patterns: []});
     canvas.dataset.bannerRendered = "true";
     const ownerId = canvas.dataset.guildOwnerId;
     if (!embedded && ownerId) {
-      const design = (await getGuildDirectoryBanners()).get(ownerId.toLowerCase());
+      const id = ownerId.toLowerCase();
+      const design = (await getGuildDirectoryBanners()).get(id) ??
+        (await getBackupGuildBanners()).get(id.replaceAll("-", ""));
       if (design && canvas.isConnected) {
         await drawGuildBanner(canvas, design);
         canvas.setAttribute("aria-label", `Guild banner for ${canvas.dataset.guildOwnerName}`);

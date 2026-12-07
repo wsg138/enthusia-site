@@ -4,7 +4,7 @@ import { requireSameOrigin } from '../security.js';
 import { json } from '../responses.js';
 import { readGuildDirectory } from '../../api/leaderboards/[[path]].js';
 import { readLiveGuildDirectory, readPublicLeaderboardPlayers, resolvePublicGuildMembers } from '../live-guild-directory.js';
-import { publicMarketBanners } from '../guild-banner-source.js';
+import { publicMarketBanners, restoreBackupGuildBanners } from '../guild-banner-source.js';
 import { projectGuildDirectory } from '../guild-directory-source.js';
 import { readPublicPlayerDirectory, enrichStoredPlayerGuilds } from '../player-directory-source.js';
 import { readCommunityUpstream } from './upstream.js';
@@ -251,7 +251,8 @@ async function guildFallback(context, db) {
     const liveTime = Date.parse(data.generatedAt);
     // A limited leaderboard cannot replace a full snapshot unless it is demonstrably newer.
     if (snapshot && (!Number.isFinite(liveTime) || (Number.isFinite(snapshotTime) && liveTime <= snapshotTime))) return null;
-    return json({...projectGuildDirectory(data),updatedAt:data.generatedAt??null,limited:true,
+    const decorated=restoreBackupGuildBanners(await publicMarketBanners(data));
+    return json({...projectGuildDirectory(decorated),updatedAt:data.generatedAt??null,limited:true,
       stale:data.generatedAt ? Date.now()-Date.parse(data.generatedAt)>900000 : true});
   } catch { return snapshot ? null : unavailable(); }
 }

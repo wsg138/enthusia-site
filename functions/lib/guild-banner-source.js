@@ -1,6 +1,14 @@
 import {projectSnapshot} from './community/contracts.js';
+import backup from '../../public/assets/guild-banner-backup.json' with {type:'json'};
 const guildId=value=>typeof value==='string'&&/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.test(value)?value.toLowerCase().replaceAll('-',''):null;
 function banner(value){try{return projectSnapshot('guilds',{items:[{id:'banner',name:'Guild',banner:value}]}).items[0].banner;}catch{return null;}}
+export function restoreBackupGuildBanners(payload) {
+  return {...payload,entries:payload.entries.map(row=>{
+    const id=guildId(row.id);
+    const design=id && backup.designs[id];
+    return design && !banner(row.banner) ? {...row,banner:design} : row;
+  })};
+}
 export function enrichGuildBanners(payload,snapshot){
   if(!Array.isArray(payload?.entries)||!Array.isArray(snapshot?.stalls)||snapshot.stalls.length>1000)return payload;
   const designs=new Map(),conflicts=new Set();
