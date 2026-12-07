@@ -282,21 +282,50 @@
     return `<span class="owner-image player-head fallback${size}" aria-label="Generic player icon for ${esc(owner.name)}"${data}><img src="${assetBase}player-head-base.svg" alt="Generic player icon for ${esc(owner.name)}" width="82" height="82" decoding="async"><img class="skin-overlay" src="${assetBase}player-head-overlay.svg" alt="" width="82" height="82" decoding="async"></span>`;
   }
   function ownerVisual(owner, large = false) {
-    const size = large ? " large" : "", headUrl = ownerHeadUrl(owner);
-    if (owner.avatar?.kind === "GUILD_BANNER" && owner.avatar.banner) return `<span class="owner-image guild-banner${size}" aria-label="Guild banner for ${esc(owner.name)}"><canvas width="20" height="40" role="img" aria-label="Guild banner for ${esc(owner.name)}" data-guild-banner="${esc(JSON.stringify(owner.avatar.banner))}"></canvas></span>`;
-    if ((owner.type === "PLAYER" || owner.avatar?.kind === "MINECRAFT_HEAD") && headUrl) return genericPlayer(owner, size, headUrl);
-    if (owner.type === "PLAYER") return genericPlayer(owner, size);
-    if (owner.type === "GUILD") return "";
+    const size = large ? " large" : "";
+    if (owner.type === "GUILD") {
+      const banner = owner.avatar?.kind === "GUILD_BANNER" ? owner.avatar.banner : null;
+      const label = banner ? `Guild banner for ${owner.name}` : `${owner.name}: banner unavailable`;
+      const lookup = !banner && owner.id ? ` data-guild-owner-id="${esc(owner.id)}" data-guild-owner-name="${esc(owner.name)}"` : "";
+      return `<span class="owner-image guild-banner${size}"><canvas width="20" height="40" role="img" aria-label="${esc(label)}" data-guild-banner="${esc(JSON.stringify(banner))}"${lookup}></canvas></span>`;
+    }
+    if (owner.type === "PLAYER") return genericPlayer(owner, size, ownerHeadUrl(owner));
     return `<span class="owner-image${size}"><img src="${assetBase}unowned-stall.svg" alt="Unowned stall" width="82" height="82" decoding="async"></span>`;
   }
   const drawGuildBanner = (canvas, design) => window.EnthusiaGuildBannerRenderer?.draw(canvas, design) || Promise.reject(new Error("banner-renderer-unavailable"));
+  let guildDirectoryBanners;
+  function getGuildDirectoryBanners() {
+    guildDirectoryBanners ??= fetch("/api/community/guilds", {signal: AbortSignal.timeout(3500)})
+      .then(response => response.ok ? response.json() : {items: []})
+      .then(({items}) => new Map(items.filter(guild => guild.id && guild.banner).map(guild => [guild.id.toLowerCase(), guild.banner])))
+      .catch(() => new Map());
+    return guildDirectoryBanners;
+  }
+  async function hydrateGuildBanner(canvas) {
+    const embedded = JSON.parse(canvas.dataset.guildBanner);
+    await drawGuildBanner(canvas, embedded ?? {baseColor: "GRAY", patterns: []});
+    canvas.dataset.bannerRendered = "true";
+    const ownerId = canvas.dataset.guildOwnerId;
+    if (!embedded && ownerId) {
+      const design = (await getGuildDirectoryBanners()).get(ownerId.toLowerCase());
+      if (design && canvas.isConnected) {
+        await drawGuildBanner(canvas, design);
+        canvas.setAttribute("aria-label", `Guild banner for ${canvas.dataset.guildOwnerName}`);
+      }
+    }
+  }
   function hydrateOwnerVisuals(root=document) {
     root.querySelectorAll("[data-owner-head-url]:not([data-head-loading])").forEach(node=>{
       node.dataset.headLoading="true"; const image=new Image(); image.className="resolved-head"; image.alt=`Minecraft head for ${node.dataset.ownerHeadName}`; image.width=82; image.height=82; image.decoding="async"; image.dataset.skinSource=node.dataset.skinSource; image.dataset.outerLayer=node.dataset.outerLayer;
       image.onload=()=>{node.replaceChildren(image);node.classList.remove("fallback");node.classList.add("resolved");node.setAttribute("aria-label",image.alt)};
       image.onerror=()=>{image.onload=image.onerror=null;node.removeAttribute("data-owner-head-url");node.dataset.headFailed="true"}; image.src=node.dataset.ownerHeadUrl;
     });
-    root.querySelectorAll("canvas[data-guild-banner]:not([data-banner-loading])").forEach(canvas=>{canvas.dataset.bannerLoading="true";drawGuildBanner(canvas,JSON.parse(canvas.dataset.guildBanner)).then(()=>canvas.dataset.bannerRendered="true").catch(()=>canvas.closest(".owner-image")?.remove())});
+    root.querySelectorAll("canvas[data-guild-banner]:not([data-banner-loading])").forEach(canvas => {
+      canvas.dataset.bannerLoading = "true";
+      hydrateGuildBanner(canvas).catch(() => {
+        if (canvas.dataset.bannerRendered !== "true") canvas.closest(".owner-image")?.remove();
+      });
+    });
   }
   const ownerType = owner => owner.type === "PLAYER" ? "Player" : owner.type === "GUILD" ? "Guild" : "Unowned";
   const coordinateLabel = location => `X ${location.x}, Y ${location.y}, Z ${location.z}`;
