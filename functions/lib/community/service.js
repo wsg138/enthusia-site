@@ -7,7 +7,7 @@ import { readLiveGuildDirectory, readPublicLeaderboardPlayers, resolvePublicGuil
 import { publicMarketBanners, restoreBackupGuildBanners } from '../guild-banner-source.js';
 import { readPrestige } from '../live-prestige.js';
 import { projectGuildDirectory } from '../guild-directory-source.js';
-import { readPublicPlayerDirectory, enrichStoredPlayerGuilds } from '../player-directory-source.js';
+import { readPublicPlayerDirectory, enrichStoredPlayerGuilds, mergePublicPlayerRoster } from '../player-directory-source.js';
 import { readCommunityUpstream } from './upstream.js';
 import { receiveMarketSales } from './sales-push.js';
 import { salesStatements,snapshotStatement } from './persistence.js';
@@ -338,20 +338,22 @@ async function alertsRoute(context, parts, dependencies) {
 
 async function storedSnapshot(row,kind,env){
   let snapshot=projectSnapshot(kind,JSON.parse(row.payload));
-  if(kind==='players') snapshot=await enrichStoredPlayerGuilds({...snapshot,updatedAt:row.updated_at},env);
+  if(kind==='players') snapshot=await enrichStoredPlayerGuilds(mergePublicPlayerRoster({...snapshot,updatedAt:row.updated_at}),env);
   const sourceTime=Date.parse(snapshot.sourceUpdatedAt??snapshot.generatedAt??row.updated_at);
   return json({...snapshot,updatedAt:row.updated_at,
     stale:!Number.isFinite(sourceTime)||sourceTime>Date.now()+300000||Date.now()-sourceTime>900000});
 }
+async function playerDirectoryResponse(env) {
+  const upstream=await readCommunityUpstream('players',env);
+  const directory=upstream??await readPublicPlayerDirectory(env);
+  return json(mergePublicPlayerRoster(directory));
+}
 async function snapshotRoute(db, kind, env) {
   const row = await db.prepare('SELECT payload,updated_at FROM community_snapshots WHERE kind=?').bind(kind).first();
   if (row) return storedSnapshot(row,kind,env);
+  if (kind==='players') return playerDirectoryResponse(env);
   const upstream=await readCommunityUpstream(kind,env);
   if(upstream)return json(upstream);
-  if (kind==='players') {
-    const data=await readPublicPlayerDirectory(env);
-    return data?json(data):unavailable();
-  }
   if (kind!=='achievements') return unavailable();
   const response = await recordList(db,'achievements',false);
   return json({...await response.json(),curated:true});
@@ -442,10 +444,7 @@ export async function handleCommunity(context,dependencies={editor,identity}) {
     if (fallback) return fallback;
   }
   if (!db && request.method==='GET' && parts.length===1 && parts[0]==='players') {
-    const upstream=await readCommunityUpstream('players',env);
-    if(upstream)return json(upstream);
-    const data=await readPublicPlayerDirectory(env);
-    return data?json(data):unavailable();
+    return playerDirectoryResponse(env);
   }
   if (!db) return unavailable();
   try { return await routeCommunity(context,parts,dependencies); }

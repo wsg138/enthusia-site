@@ -108,7 +108,7 @@ export function playerProfile(node,item) {
   const stats=el('div',{class:'stats',style:'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:16px'},
     available.map(([label,value])=>el('div',{class:'stat',style:'padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0'},[
       el('b',{text:typeof value==='number'?value.toLocaleString('en-US'):value,style:'font-size:24px;line-height:32px;overflow-wrap:anywhere'}),el('span',{text:label})])));
-  node.append(el('section',{class:'panel player-profile-stats'},[el('h3',{text:'Stats'}),stats]));
+  node.append(el('section',{class:'panel player-profile-stats'},[el('h3',{text:'Stats'}),available.length?stats:el('p',{text:'No public leaderboard stats are available for this player.'})]));
   const market=section('At the market'),sections=el('div',{class:'player-profile-sections'},[guildSection(item),market]);
   node.append(sections);appendMarket(market,item,node);
   for(const [title,kind,url]of [['Guild quests','guildquests','guildquests.html'],['Bounties','bounties','bounties.html'],['Weekly duel wins','warzone','guide.html#warzone']]){
