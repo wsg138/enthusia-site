@@ -117,3 +117,21 @@
 .mi-strip-tile .mi-up{color:#1c7a32}.mi-strip-tile .mi-down{color:#b3201a}
 .mi-stall-avatar { display: block; width: 40px; height: 40px; }
 .mi-stall-avatar .owner-image { width: 40px; height: 40px; border-radius: 0; }
+
+.mi-price-table { container: price-table / inline-size; }
+.mi-price-table .mi-item-slot { flex: 0 0 40px; }
+.mi-price-table .mi-grid > :not(.mi-item) { min-width: 0; }
+@container price-table (max-width: 480px) {
+  .mi-price-table .mi-grid { grid-template-columns: minmax(0, 1fr) auto 58px; gap: 8px; }
+  .mi-price-table .h7, .mi-price-table .hs { display: none; }
+  .mi-price-table .mi-item { gap: 8px; }
+}
+@container price-table (max-width: 240px) {
+  .mi-price-table .mi-grid { grid-template-columns: minmax(0, 1fr) auto; }
+  .mi-price-table .h24 { display: none; }
+  .mi-price-table .mi-item-slot { flex-basis: 28px; width: 28px; height: 28px; }
+  .mi-price-table .mi-item-slot img { width: 24px; height: 24px; }
+}
+@media (max-width: 700px) {
+  #price-tracker .mi-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
