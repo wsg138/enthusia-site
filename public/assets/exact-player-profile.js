@@ -1,9 +1,10 @@
+import {renderPlayerStatistics,playerAdvancements,playerActivityBreakdown} from './player-profile-stats.js';
 import { playerSkinUrl } from './player-skin-url.js';
 import {el,link,api} from './community-dom.js';
 import {refreshPublicFeed} from './live-feed-refresh.js';
 import {ownedPlayerStalls} from './player-market-model.js';
 import {profileGuildQuests,profileBounties,profileDuelWins} from './player-activity-model.js';
-let marketSnapshot,activeDuelRefresh;
+let marketSnapshot,activeDuelRefresh,activeProfileRequest;
 const profileFeeds=new Map();
 function feed(kind){if(!profileFeeds.has(kind))profileFeeds.set(kind,api(kind,{signal:AbortSignal.timeout(5000)}).catch(()=>{profileFeeds.delete(kind);return null;}));return profileFeeds.get(kind);}
 function renderDuelActivity(host,item,snapshot){
@@ -44,14 +45,27 @@ async function appendActivity(host,item,node,kind){
   if(kind==='bounties'&&snapshot?.limited)host.append(el('small',{text:'Partial public bounty export.'}));
 }
 function section(title){return el('section',{class:'panel player-profile-section'},[el('h4',{text:title})]);}
+function guildName(guild,className){
+  return el('span',{class:className,text:guild.name,'data-profile-guild':guild.id});
+}
+async function linkPublishedGuilds(node){
+  if(!node.querySelector('[data-profile-guild]'))return;
+  const directory=await feed('guilds');
+  if(!directory||!node.isConnected)return;
+  const published=new Set(directory.items?.map(guild=>guild.id.toLowerCase()));
+  for(const label of node.querySelectorAll('[data-profile-guild]')){
+    const id=label.dataset.profileGuild;
+    if(published.has(id.toLowerCase()))label.replaceWith(link('guilds.html#'+encodeURIComponent(id),label.textContent,label.className));
+  }
+}
 function guildSection(item){
   const host=section('Guilds');
   const guilds=item.guildMemberships??[];
   for(const guild of guilds){
     const row=el('div',{class:'player-guild-row'}),renderer=window.EnthusiaGuildBannerRenderer;
     if(renderer)row.append(guild.banner?renderer.create(guild.banner,guild.name+' banner'):renderer.createPlaceholder(guild.name));
-    row.append(el('div',{},[link('guilds.html#'+encodeURIComponent(guild.id),guild.name,'player-guild-name'),
-      guild.level!==null&&guild.level!==undefined?el('p',{text:'Level '+guild.level}):null]));host.append(row);
+    row.append(el('div',{},[guildName(guild,'player-guild-name'),
+      guild.role||guild.level!=null?el('p',{text:[guild.role,guild.level!=null?'Level '+guild.level:null].filter(Boolean).join(' · ')}):null]));host.append(row);
   }
   if(item.guildsPartial)host.append(el('small',{text:'Confirmed by the public guild leaderboard. Other memberships may not be included.'}));
   if(guilds.some(guild=>!guild.banner))host.append(el('small',{text:'Some guild banner designs are not published in the available feeds.'}));
@@ -92,34 +106,58 @@ function playerSkin(item){
 }
 function playerHero(item){
   const name=el('div',{class:'player-profile-title'},[el('p',{text:'PLAYER PROFILE'}),el('h2',{class:'t-h2',text:item.name})]);
-  const guildLinks=(item.guildMemberships??[]).map(guild=>link('guilds.html#'+encodeURIComponent(guild.id),guild.name,'tag tag-guild'));
+  const badges=[item.rank,...(item.supporterRanks??[]).filter(rank=>rank!==item.rank)].filter(Boolean);
+  if(badges.length)name.append(el('div',{class:'player-profile-links'},badges.map(rank=>el('span',{class:'tag tag-gold',text:rank}))));
+  const guildLinks=(item.guildMemberships??[]).map(guild=>guildName(guild,'tag tag-guild'));
   if(guildLinks.length)name.append(el('div',{class:'player-profile-links'},guildLinks));
   return el('article',{class:'tip fret-lg player-profile-hero','aria-label':item.name+' profile'},[
     playerSkin(item),name,el('div',{class:'player-profile-links'},[link('guilds.html','Guilds','btn btn-gold'),
       link('market.html#owner='+encodeURIComponent(item.name),'Market stalls','btn btn-dark')])]);
 }
-export function playerProfile(node,item) {
-  activeDuelRefresh?.stop();
+function renderProfile(node,item,detail) {
+  const capturedGuilds=detail?.guilds??[];
+  const currentGuilds=item.guildsKnown&&!item.guildsPartial?item.guildMemberships:null;
+  const guildMemberships=Array.isArray(currentGuilds)?currentGuilds.map(guild=>{
+    const captured=capturedGuilds.find(entry=>entry.id===guild.id);
+    return {...captured,...guild,banner:guild.banner??captured?.banner};
+  }):detail?capturedGuilds:item.guildMemberships;
+  if(detail)item={...item,rank:item.rank??detail.rank,supporterRanks:detail.supporterRanks,
+    guildMemberships,guildsKnown:true,guildsPartial:false};
   node.replaceChildren(playerHero(item));
   if(item.previewExample)node.append(el('p',{text:'Simulated profile layout. Guilds, quests, achievements, bounties and duel wins here are examples.'}));
-  const values=[['Balance',item.balance],['Active playtime',item.playtime===null||item.playtime===undefined?null:
-    item.playtime.toLocaleString('en-US',{maximumFractionDigits:1})+' hours'],
-    ['Balance leaderboard',item.balanceRank?'#'+item.balanceRank:null],['Playtime leaderboard',item.playtimeRank?'#'+item.playtimeRank:null]];
-  const available=values.filter(([,value])=>value!==null&&value!==undefined);
-  const stats=el('div',{class:'stats',style:'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:16px'},
-    available.map(([label,value])=>el('div',{class:'stat',style:'padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0'},[
-      el('b',{text:typeof value==='number'?value.toLocaleString('en-US'):value,style:'font-size:24px;line-height:32px;overflow-wrap:anywhere'}),el('span',{text:label})])));
-  node.append(el('section',{class:'panel player-profile-stats'},[el('h3',{text:'Stats'}),available.length?stats:el('p',{text:'No public leaderboard stats are available for this player.'})]));
+  node.append(...renderPlayerStatistics(item,detail));
   const market=section('At the market'),sections=el('div',{class:'player-profile-sections'},[guildSection(item),market]);
-  node.append(sections);appendMarket(market,item,node);
+  node.append(sections);appendMarket(market,item,node);linkPublishedGuilds(node);
+  const breakdown=playerActivityBreakdown(detail);if(breakdown)sections.append(breakdown);
   for(const [title,kind,url]of [['Guild quests','guildquests','guildquests.html'],['Bounties','bounties','bounties.html'],['Weekly duel wins','warzone','guide.html#warzone']]){
     const host=section(title);sections.append(host);appendActivity(host,item,node,kind).catch(()=>{if(node.isConnected)host.querySelector('[role="status"]').textContent='This data is unavailable.';});host.append(link(url,'View '+title.toLowerCase(),'btn btn-dark'));
   }
   const achievements=section('Achievements');sections.append(achievements);
-  achievements.append(item.achievements?.length?el('ul',{class:'plain'},item.achievements.map(name=>el('li',{text:name}))):el('p',{text:item.achievementsKnown?'No completed achievements in this export.':'Personal achievement progress is unavailable.'}));
+  if(Array.isArray(detail?.advancements))achievements.append(...playerAdvancements(detail.advancements));
+  if(item.achievements?.length||!Array.isArray(detail?.advancements))achievements.append(item.achievements?.length?el('ul',{class:'plain'},item.achievements.map(name=>el('li',{text:name}))):el('p',{text:item.achievementsKnown?'No completed achievements in this export.':'Personal achievement progress is unavailable.'}));
   achievements.append(link('achievements.html','Browse achievements','btn btn-dark'));
-  if(item.rank)node.append(el('p',{text:'Rank: '+item.rank}));
   market.append(link('market.html#owner='+encodeURIComponent(item.name),'Open market','btn btn-gold'));
   node.append(el('div',{class:'player-profile-links'},[link('leaderboards.html','Leaderboards','btn btn-dark'),link('guildquests.html','Guild quests','btn btn-dark')]));
   for(const entry of item.links??[])node.append(link(entry.url,entry.label,'btn btn-dark'));
+}
+
+export function playerProfile(node,item) {
+  activeDuelRefresh?.stop();
+  activeProfileRequest?.abort();
+  if(item.previewExample||playerVisualIdentity(item)===item.name){
+    renderProfile(node,item,null);
+    return;
+  }
+  const controller=new AbortController();
+  activeProfileRequest=controller;
+  node.setAttribute('aria-busy','true');
+  node.replaceChildren(playerHero(item),el('p',{role:'status',class:'exact-status',text:'Loading lifetime statistics...'}));
+  fetch('/api/player-profile?'+new URLSearchParams({id:item.id}),{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(5000)])})
+    .then(response=>response.ok?response.json():null)
+    .catch(()=>null)
+    .then(detail=>{
+      if(controller.signal.aborted||!node.isConnected)return;
+      node.removeAttribute('aria-busy');
+      renderProfile(node,item,detail?.id===item.id.toLowerCase()?detail:null);
+    });
 }
