@@ -1,7 +1,7 @@
 import { playerSkinUrl } from './player-skin-url.js';
 import { api,el,link } from './community-dom.js';
 import { notice,formattedDate } from './exact-markup.js';
-import { playerProfile,playerHead } from './exact-player-profile.js';
+import { playerProfile,playerHead } from './exact-player-profile.js?v=lifetime-profile';
 import { mergeMarketGuildBanners } from './guild-market-banners.js';
 const kind=document.body.dataset.exactDirectory,preview=document.documentElement.hasAttribute('data-preview-root');
 const status=document.querySelector('[data-directory-status]');
