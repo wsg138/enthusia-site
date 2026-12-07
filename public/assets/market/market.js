@@ -59,9 +59,19 @@
   const buildingElements = new Map();
   const stallElements = new Map();
   const mapSubscribers = new Set();
+  const renderedStallOwners = new WeakMap();
   window.EnthusiaMarketMap = {
     layout, svg: el.svg, buildingElements, stallElements, tooltipLine: null,
     shopBadge: null, getSnapshot: () => snapshot,
+    renderStallOwnerVisual(target, stallId) {
+      const owner = adapter.getStall(stallId)?.owner;
+      if (!owner) return;
+      const markup = ownerVisual(owner);
+      if (renderedStallOwners.get(target) === markup) return;
+      renderedStallOwners.set(target, markup);
+      target.innerHTML = markup;
+      hydrateOwnerVisuals(target);
+    },
     showStall: stallId => { const stall = adapter.getStall(stallId); if (!stall) return false; el.viewport.scrollIntoView({ behavior: "smooth", block: "center" }); focusBuilding(stall.buildingId); openStall(stall, null); return true; },
     subscribe: callback => { mapSubscribers.add(callback); return () => mapSubscribers.delete(callback); }
   };
