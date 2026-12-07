@@ -6428,7 +6428,8 @@
     "HEAVY_CORE": {
       "layers": [
         {
-          "src": "minecraft/vanilla/textures/generated/item/heavy_core.png"
+          "src": "minecraft/vanilla/textures/generated/item/heavy_core_gui.png",
+          "rasterSize": 64
         }
       ],
       "resolution": "STABLE_DERIVED_BLOCK_ICON",
