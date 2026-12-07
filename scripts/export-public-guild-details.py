@@ -1,6 +1,7 @@
 """Extract public guild profiles from a local LumaGuilds backup. Requires javaobj-py3."""
 import argparse
 import base64
+from collections import defaultdict
 import datetime as dt
 import importlib
 import json
@@ -38,6 +39,12 @@ def banner_design(value):
 
 
 def guild_data(db, captured):
+    ranks = defaultdict(list)
+    for guild_id, name, priority in db.execute("""
+        SELECT guild_id, name, priority FROM ranks
+        ORDER BY priority, name COLLATE NOCASE, id
+    """):
+        ranks[guild_id].append([plain(name, 48), priority])
     week = (captured - dt.timedelta(days=captured.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
     rows = db.execute("""
         SELECT g.id, g.name, g.description, g.tag, g.created_at, g.level, v.balance, g.banner,
@@ -72,6 +79,7 @@ def guild_data(db, captured):
             "memberCount": row["member_count"], "prestige": row["prestige_count"],
             "seasonalElo": row["elo"], "activityScore": row["activity"] or 0,
             "banner": banner_design(row["banner"]),
+            "ranks": ranks[row["id"]],
         }
 
 

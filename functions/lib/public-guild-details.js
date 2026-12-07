@@ -5,38 +5,61 @@ import capturedGuilds, { guildCapturedAt } from './public-guild-details-capture.
 import profiles from './public-player-profile-capture.js';
 import roster from './player-roster-capture.js';
 
-const normalizeId = id => id.toLowerCase().replaceAll('-', '');
+const normalizeId = id => id.toLowerCase().replace(/-/g, '');
+const compareNames = (left, right) => left.localeCompare(right, 'en-US', { sensitivity: 'base' });
 let directory;
 
-function capturedDirectory() {
-  if (directory) return directory;
+function capturedMemberships() {
   const members = new Map();
   for (const [playerId, name] of roster.players) {
     for (const guild of profiles[playerId]?.guilds ?? []) {
       const id = normalizeId(guild.id);
-      if (!members.has(id)) members.set(id, new Set());
-      members.get(id).add(name);
+      if (!members.has(id)) members.set(id, new Map());
+      members.get(id).set(name, guild.role);
     }
   }
-  const entries = capturedGuilds.map(guild => ({
-    ...guild, membersList: [...(members.get(normalizeId(guild.id)) ?? [])]
-      .sort((left, right) => left.localeCompare(right, 'en-US', { sensitivity: 'base' })),
+  return members;
+}
+
+function rankedRoster(rosterNames, ranks, memberships) {
+  const groups = new Map(ranks.map(([name, priority]) => [name, { name, priority, members: [] }]));
+  const unranked = [];
+  for (const name of [...rosterNames].sort(compareNames)) {
+    const group = groups.get(memberships.get(name.toLowerCase()));
+    if (group) group.members.push(name);
+    else unranked.push(name);
+  }
+  const rankGroups = [...groups.values()];
+  if (unranked.length) rankGroups.push({ name: 'Rank unavailable', priority: null, members: unranked });
+  return { rankGroups, membersList: rankGroups.flatMap(group => group.members) };
+}
+
+function capturedDirectory() {
+  if (directory) return directory;
+  const members = capturedMemberships();
+  const projected = projectGuildDirectory(restoreBackupGuildBanners({ entries: capturedGuilds }));
+  directory = new Map(projected.items.map((guild, index) => {
+    const id = normalizeId(guild.id);
+    const names = members.get(id) ?? new Map();
+    return [id, {
+      guild: { ...guild, eloKnown: true, capturedAt: guildCapturedAt },
+      ranks: capturedGuilds[index].ranks,
+      names: [...names.keys()],
+      memberships: new Map([...names].map(([name, rank]) => [name.toLowerCase(), rank])),
+    }];
   }));
-  directory = new Map(projectGuildDirectory(restoreBackupGuildBanners({ entries })).items.map(guild =>
-    [normalizeId(guild.id), { ...guild, eloKnown: true, capturedAt: guildCapturedAt }]));
   return directory;
 }
 
 function fillGuildDetails(live, capture) {
-  if (!capture) return live;
-  const detail = { ...capture };
-  for (const [key, value] of Object.entries(live)) {
+  const detail = { ...capture.guild };
+  for (const [key, value] of Object.entries(live ?? {})) {
     if (value !== null && value !== undefined && value !== '') detail[key] = value;
   }
-  if ((!live.membersList?.length || live.membersList.length < live.members) && detail.members === capture.members) {
-    if (capture.membersList.length > (live.membersList?.length ?? 0)) detail.membersList = capture.membersList;
-  }
-  return detail;
+  const listed = live?.membersList ?? [];
+  const useCaptured = listed.length === 0 && detail.members === capture.guild.members;
+  const names = useCaptured ? capture.names : listed;
+  return { ...detail, ...rankedRoster(names, capture.ranks, capture.memberships) };
 }
 
 export async function publicGuildDetails(response) {
@@ -44,10 +67,10 @@ export async function publicGuildDetails(response) {
   const captured = new Map(capturedDirectory());
   const items = (data?.items ?? []).map(guild => {
     const id = normalizeId(guild.id);
-    const detail = fillGuildDetails(guild, captured.get(id));
+    const capture = captured.get(id);
     captured.delete(id);
-    return detail;
+    return capture ? fillGuildDetails(guild, capture) : guild;
   });
-  if (!data || data.limited === true) items.push(...captured.values());
+  if (!data || data.limited === true) items.push(...[...captured.values()].map(capture => fillGuildDetails(null, capture)));
   return json({ schemaVersion: 1, stale: true, ...data, items, guildCapturedAt });
 }

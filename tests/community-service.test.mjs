@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { handleCommunity } from '../functions/lib/community/service.js';
+import { publicGuildDetails } from '../functions/lib/public-guild-details.js';
 import { dispatchAlerts } from '../cloudflare/market-alerts/worker.js';
 import { guildQuestPreview } from '../scripts/guild-quests-preview-data.mjs';
 
@@ -51,6 +52,9 @@ test('The recovered guild directory includes the Vibe roster and recruitment wit
     const vibe=data.items.find(guild=>guild.name==='Vibe');
     assert.equal(vibe.members,24);
     assert.equal(vibe.membersList.length,24);
+    assert.deepEqual(vibe.rankGroups.map(({name,priority,members})=>[name,priority,members.length]),
+      [['V',0,1],['I',1,3],['B',2,9],['E',4,11]]);
+    assert.deepEqual(vibe.membersList,vibe.rankGroups.flatMap(group=>group.members));
     assert.equal(vibe.bankBalance,6386);
     assert.equal(vibe.recruiting,false);
     assert.equal(vibe.elo,null);
@@ -75,6 +79,18 @@ test('The Achievements page uses a fresh authenticated feed and keeps vanilla co
     assert.equal(data.items[0].id,'enthusia:live');
     assert.ok(data.items.find(row=>row.id==='minecraft:story/mine_stone').completed>0);
   } finally {globalThis.fetch=originalFetch;}
+});
+test('A newer guild member list keeps current names and uses only matching captured ranks',async()=>{
+  const original=await (await publicGuildDetails()).json();
+  const vibe=original.items.find(guild=>guild.name==='Vibe');
+  const leader=vibe.rankGroups[0].members[0];
+  const current=await (await publicGuildDetails(Response.json({
+    items:[{id:vibe.id,name:vibe.name,members:2,membersList:['NewArrival',leader]}],
+  }))).json();
+  const [updated]=current.items;
+  assert.deepEqual(updated.membersList,[leader,'NewArrival']);
+  assert.deepEqual(updated.rankGroups[0],{name:'V',priority:0,members:[leader]});
+  assert.deepEqual(updated.rankGroups.at(-1),{name:'Rank unavailable',priority:null,members:['NewArrival']});
 });
 test('lifetime Market sales expose recorded and recovered aggregates separately with stable pagination', async()=>{
   const {db,sql}=database();
