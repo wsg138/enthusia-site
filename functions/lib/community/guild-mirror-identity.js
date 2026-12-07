@@ -4,6 +4,7 @@ const workflow = 'wsg138/Enthusia-Server/.github/workflows/guild-roster-sync.yml
 const algorithm = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
+const fetchIssuer = (url, options) => fetch(url, options);
 
 function bytes(part) {
   const base64 = part.replace(/-/g, '+').replace(/_/g, '/');
@@ -21,7 +22,7 @@ function trustedClaims(claims, now) {
     typeof claims.jti === 'string' && /^[a-z0-9-]{16,80}$/i.test(claims.jti);
 }
 
-export async function verifyGuildMirror(request, fetchKeys = globalThis.fetch, now = Math.floor(Date.now() / 1000), onFailure = () => {}) {
+export async function verifyGuildMirror(request, fetchKeys = fetchIssuer, now = Math.floor(Date.now() / 1000), onFailure = () => {}) {
   const token = /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.exec(
     request.headers.get('authorization') ?? '')?.[1];
   if (!token || token.length > 8192) return null;
