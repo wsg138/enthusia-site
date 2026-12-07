@@ -5,6 +5,7 @@ import { json } from '../responses.js';
 import { vanillaAchievementCatalogue } from '../vanilla-achievement-catalogue.js';
 import customAchievementCapture from '../custom-achievement-capture.js';
 import { addPublishedGuildRosters, publicGuildDetails } from '../public-guild-details.js';
+import { verifyGuildMirror } from './guild-mirror-identity.js';
 import { readGuildDirectory } from '../../api/leaderboards/[[path]].js';
 import { readLiveGuildDirectory, readPublicLeaderboardPlayers, resolvePublicGuildMembers } from '../live-guild-directory.js';
 import { publicMarketBanners, restoreBackupGuildBanners } from '../guild-banner-source.js';
@@ -135,8 +136,10 @@ async function castVote(db,slug,request,actor,row,now){
 }
 async function ingest(db,request,env){
   const raw=await body(request);
-  if(!await verifyProducer(request,env,raw))return json({error:'invalid_producer_signature'},401);
-  const input=JSON.parse(raw),now=new Date().toISOString(),nonce=request.headers.get('x-enthusia-nonce');
+  const mirrorNonce=request.headers.has('authorization') ? await verifyGuildMirror(request) : null;
+  if(!mirrorNonce&&!await verifyProducer(request,env,raw))return json({error:'invalid_producer_signature'},401);
+  const input=JSON.parse(raw),now=new Date().toISOString(),nonce=mirrorNonce??request.headers.get('x-enthusia-nonce');
+  if(mirrorNonce&&input.kind!=='guild-rosters')return json({error:'invalid_producer_signature'},401);
   // Do not let the legacy signed writer bypass the v2 generation hold.
   if(input.kind==='sales'&&env.COMMUNITY_SALES_PROTOCOL==='2')return json({error:'sales_generation_unavailable'},503,{'cache-control':'no-store'});
   const first=db.prepare('INSERT INTO community_nonces(nonce,occurred_at) VALUES (?,?)').bind(nonce,now);

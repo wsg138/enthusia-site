@@ -78,6 +78,18 @@ synthetic API contract tests do not prove installed 1.22.37 binary compatibility
 
 ### Guild rank and roster sync
 
+The Bloom SFTP mirror's dedicated roster job runs every ten minutes when
+GitHub Actions supplies a runner. It reads only the SQLite pages needed by
+the roster queries, checks WAL checksums and the committed frame boundary,
+and discards the result if SQLite checkpoints past that boundary or resets
+the WAL during the read. The job keeps the current roster if a capture fails.
+The website authenticates the private mirror's scheduled or manually
+dispatched main-branch workflow via GitHub OpenID Connect. The job uses the
+existing SMP SFTP credentials and pins the SFTP host key.
+
+For a host with local read-only database access, the publisher also supports
+the scheduled-process setup below.
+
 The installed LumaGuilds HTTP API supplies member IDs and guild information.
 Rank labels and priorities require a SQLite read of `guilds`, `ranks` and
 `members`. Run the publisher as a separate scheduled process on a trusted
