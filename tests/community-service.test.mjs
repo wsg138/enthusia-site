@@ -18,6 +18,52 @@ function request(db,path,method='GET',payload,extra={}){
   return handleCommunity({request:new Request('https://site.example/api/community/'+path,{method,headers:{origin:'https://site.example',...extra.headers},...(payload===undefined?{}:{body:JSON.stringify(payload)})}),params:{path},env:{COMMUNITY_DB:db,...extra.env}},extra.dependencies??dependencies);
 }
 const news={kind:'news',slug:'hello',title:'Hello',body:'**Hi**',status:'draft'};
+test('Market leaderboards group attributed sales by Eastern day, month, and lifetime',async()=>{
+  const {db,sql}=database();
+  const add=sql.prepare('INSERT INTO market_sales VALUES (?,?,?,?,?,?,?)');
+  const get=(period,date='',mode='stall')=>handleCommunity({
+    request:new Request('https://site.example/api/community/insights?view=leaderboard&period='+period+'&mode='+mode+(date?'&date='+date:'')),
+    params:{path:'insights'},env:{COMMUNITY_DB:db},
+  },dependencies);
+  try {
+    add.run('previous','stall2','Old Guild','oak_log',1,80,'2026-09-01T03:59:59.000Z');
+    add.run('midnight','stall1','Guild','oak_log',1,50,'2026-09-01T04:00:00.000Z');
+    add.run('next','stall1','Guild','oak_log',1,75,'2026-09-02T04:00:00.000Z');
+    add.run('unknown','','','oak_log',1,1000,'2026-09-01T08:00:00.000Z');
+    const day=await (await get('day','2026-09-01')).json();
+    assert.deepEqual(day.leaders.map(row=>[row.name,row.gold]),[['stall1',50]]);
+    assert.equal(day.attributedSales,1);
+    assert.equal(day.recordedSales,2);
+    const month=await (await get('month','2026-09','guild')).json();
+    assert.deepEqual(month.leaders.map(row=>[row.name,row.gold]),[['Guild',125]]);
+    const lifetime=await (await get('all')).json();
+    assert.deepEqual(lifetime.leaders.map(row=>[row.name,row.gold]),[['stall1',125],['stall2',80]]);
+    assert.equal(lifetime.firstAttributedAt,'2026-09-01T03:59:59.000Z');
+    assert.equal(lifetime.coverageComplete,false);
+    assert.equal((await get('day','2026-09-31')).status,400);
+  } finally { sql.close(); }
+});
+test('Only a closed Market period with fenced, attributed coverage is verified',async()=>{
+  const {db,sql}=database();
+  const get=async(mode='stall')=>(await handleCommunity({
+    request:new Request('https://site.example/api/community/insights?view=leaderboard&period=day&date=2026-11-01&mode='+mode),
+    params:{path:'insights'},env:{COMMUNITY_DB:db},
+  },dependencies)).json();
+  try {
+    sql.exec(readFileSync(new URL('../migrations/community/0004_market_automatic_awards.sql',import.meta.url),'utf8'));
+    sql.exec(`INSERT INTO market_generation_state VALUES (1,'generation',0,'active');
+      INSERT INTO market_award_coverage VALUES (1,'generation','2026-11-01T04:00:00.000Z','2026-11-02T05:00:00.000Z','2026-11-02T05:10:00.000Z');
+      INSERT INTO community_snapshots VALUES ('sales_coverage','{"generation":"generation","awardReady":true}','2026-11-02T05:10:00.000Z');
+      INSERT INTO market_sales VALUES ('sale','stall1','','oak_log',1,5,'2026-11-01T04:05:00.000Z');
+      INSERT INTO market_sale_award_owners VALUES ('sale','player','player','Player','player');`);
+    assert.equal((await get()).coverageComplete,true);
+    assert.equal((await get('guild')).coverageComplete,true);
+    sql.exec("UPDATE market_sale_award_owners SET category='guild'");
+    assert.equal((await get('guild')).coverageComplete,false);
+    sql.exec("UPDATE market_generation_state SET mode='reconcile'");
+    assert.equal((await get()).coverageComplete,false);
+  } finally { sql.close(); }
+});
 test('Achievements publishes registered custom definitions and recorded vanilla completions',async()=>{
   const {db,sql}=database();
   try {

@@ -162,7 +162,7 @@
     });
   }
 
-  var wk = { off: 0, mode: "stalls" };
+  var wk = { off: 0, mode: "stalls", period: "week", date: "" };
   function weekBoard(off) { return off===0?live:(model.boards?.[String(off)]??(winners[-off-1]?[winners[-off-1]]:[])); }
   function guildBoard(off) { return model.guildBoards?.[String(off)]??[]; }
   function streak(name,off) { return (weekBoard(off).find(row=>row.name===name)?.streak)??0; }
@@ -173,13 +173,13 @@
     return n >= 2 ? h("span", { class: "tag tag-gold mi-streak", title: "In the top five " + n + " weeks in a row", text: n + " week streak" }) : null;
   }
 
-  function drawWeekRows(list,rows,guild,off,top) {
+  function drawWeekRows(list,rows,guild,off,top,showStreak=true) {
       rows.forEach(function (r, i) {
         var who = guild ? guildSlot(r) : stallVisual(r.name, off);
         var row = h("div", { class: "mi-rank" + (i === 0 ? " first" : "") }, [
           h("span", { class: "bar", style: "width:0" }),
           h("span", { class: "n", text: "#" + (i + 1) }), who,
-          h("span", { style: "min-width:0;overflow-wrap:anywhere" }, [h("b", { style: "font-weight:400", text: guild ? r.name : displayName(r.name) }), h("span", { class: "mi-sub", text: guild ? " · " + (r.stalls??"?") + (r.stalls === 1 ? " stall" : " stalls") : model.preview ? " · " + sl(r.name) : "" }), guild ? null : streakTag(r.name, off)]),
+          h("span", { style: "min-width:0;overflow-wrap:anywhere" }, [h("b", { style: "font-weight:400", text: guild ? r.name : displayName(r.name) }), h("span", { class: "mi-sub", text: guild ? " · " + (r.stalls??"?") + (r.stalls === 1 ? " stall" : " stalls") : model.preview ? " · " + sl(r.name) : "" }), guild||!showStreak ? null : streakTag(r.name, off)]),
           h("span", { class: "g", text: gold(r.gold) + " raw gold" })
         ]);
         list.appendChild(row);
@@ -204,9 +204,95 @@
     btn.onclick=function(){showOnMap(sid(rows[0].name));};
   }
 
+  function showLeaderboardCoverage(note,data) {
+    if(data.coverageComplete){
+      note.textContent="Verified sales coverage for this period.";
+      return;
+    }
+    if(!data.recordedSales){
+      note.textContent="No sales ledger entries are available for this period.";
+      return;
+    }
+    const count=data.attributedSales.toLocaleString("en-US");
+    const summary=data.mode==="guild"
+      ?count+(data.attributedSales===1?" sale has":" sales have")+" a recorded guild. Personal sales and sales without guild attribution are excluded."
+      :count+" of "+data.recordedSales.toLocaleString("en-US")+" recorded sales have a stall.";
+    if(data.period==="all"&&data.firstAttributedAt){
+      const first=new Date(data.firstAttributedAt).toLocaleDateString("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric"});
+      note.textContent=summary+" Ranked sale records start "+first+".";
+    }else note.textContent=summary+" Rankings use the available ledger for this period.";
+  }
+
+  function renderRecordedLeaderboard(el) {
+    const {marketDayKey,marketWeekKey}=window.EnthusiaMarketHistory;
+    const now=marketDayKey(),currentWeek=marketWeekKey(now),currentMonth=now.slice(0,7);
+    const period=h("select",{class:"field",id:"mi-period"},[
+      ["day","Daily"],["week","Weekly"],["month","Monthly"],["all","All time"]
+    ].map(([value,text])=>h("option",{value,text})));
+    period.value=wk.period;
+    const dateLink=h("label",{class:"f"}),title=h("h3"),note=h("p",{class:"mi-sub"}),
+      list=h("div",{class:"mi-top","aria-live":"polite"}),
+      btn=h("button",{class:"btn btn-dark",type:"button",text:"Show leader on the map"});
+    const choices=["stalls","guilds"].map(value=>h("button",{class:"chip",type:"button",
+      "aria-pressed":String(value===wk.mode),text:value==="stalls"?"Stalls":"Guilds"}));
+    el.append(h("p",{class:"mi-kick",text:"LEADERBOARD"}),title,
+      h("div",{class:"mi-wsel"},[h("label",{class:"f"},[h("span",{text:"Period"}),period]),dateLink,
+        h("div",{class:"mi-chips",role:"group","aria-label":"Rank by"},choices)]),note,list,btn);
+    let generation=0;
+    function dateControl() {
+      clear(dateLink);
+      dateLink.hidden=wk.period==="all";
+      if(dateLink.hidden){dateLink.remove();return;}
+      period.parentElement.after(dateLink);
+      const weekly=wk.period==="week",monthly=wk.period==="month";
+      let control;
+      if(weekly){
+        const previous=marketWeekKey(now,-1);
+        const available=[...new Set([currentWeek,previous,...model.weeks])].sort().reverse();
+        control=h("select",{class:"field",id:"mi-wsel"},available.map(value=>h("option",{value,
+          text:value===currentWeek?"This week":value===previous?"Last week":range(Math.round((Date.parse(value)-Date.parse(currentWeek))/604800000))})));
+      }else control=h("input",{class:"field",type:monthly?"month":"date",min:monthly?"2026-07":"2026-07-09",max:monthly?currentMonth:now});
+      const latest=weekly?currentWeek:monthly?currentMonth:now;
+      control.value=wk.date||latest;
+      wk.date=control.value||latest;
+      control.addEventListener("change",()=>{
+        if(!control.value||!control.checkValidity())return;
+        wk.date=control.value;draw();
+      });
+      dateLink.append(h("span",{text:weekly?"Week":monthly?"Month":"Day"}),control);
+    }
+    async function draw(){
+      const id=++generation,guild=wk.mode==="guilds",selected=wk.period,date=wk.date;
+      title.textContent=guild?"Guild sales":"Stall sales";
+      btn.hidden=true;
+      note.textContent="Loading recorded sales…";
+      clear(list);
+      try{
+        const data=await window.EnthusiaMarketDesignLoadLeaderboard(selected,date,guild?"guild":"stall");
+        if(id!==generation)return;
+        showLeaderboardCoverage(note,data);
+        const first=data.leaders[0];
+        if(!first){list.appendChild(h("p",{class:"mi-empty",text:"No ranked "+(guild?"guilds":"stalls")+" for this period."}));return;}
+        const current=selected==="week"&&date===currentWeek||selected==="day"&&date===now;
+        drawWeekRows(list,data.leaders,guild,current?0:-1,first.gold,false);
+        const stall=guild?"":sid(first.name);
+        btn.hidden=!stall;
+        btn.onclick=()=>showOnMap(stall);
+      }catch(error){if(id===generation)note.textContent=error.message;}
+    }
+    period.addEventListener("change",()=>{wk.period=period.value;wk.date="";dateControl();draw();});
+    choices.forEach((button,index)=>button.addEventListener("click",()=>{
+      wk.mode=index===0?"stalls":"guilds";
+      choices.forEach(peer=>peer.setAttribute("aria-pressed",String(peer===button)));
+      draw();
+    }));
+    dateControl();draw();
+  }
+
   function renderWeek() {
     var el = $("mi-week");
     clear(el);
+    if(window.EnthusiaMarketDesignLoadLeaderboard){renderRecordedLeaderboard(el);return;}
     el.appendChild(h("p", { class: "mi-kick", text: "LEADERBOARD" }));
     var title = h("h3", { text: "" }), sub = h("p", { class: "mi-sub", text: "" }), list = h("div", { class: "mi-top", "aria-live": "polite" }), btn = h("button", { class: "btn btn-dark", type: "button", text: "Show leader on the map" });
     var sel = h("select", { class: "field", id: "mi-wsel" });
@@ -219,15 +305,9 @@
     el.appendChild(h("div", { class: "mi-wsel" }, [h("label", { class: "f" }, [h("span", { text: "Week" }), sel]), chips]));
     el.appendChild(sub); el.appendChild(list); el.appendChild(btn);
 
-    let generation=0;
-    async function drawWeek() {
-      const current=++generation,requested=wk.off,guild=wk.mode==='guilds';
+    function drawWeek() {
+      const requested=wk.off,guild=wk.mode==='guilds';
       btn.hidden=true;
-      if(window.EnthusiaMarketDesignLoadWeek){
-        try{await window.EnthusiaMarketDesignLoadWeek(requested,guild?'guild':'stall');}
-        catch(error){if(current===generation)list.replaceChildren(h('p',{class:'mi-empty',text:error.message}));return;}
-      }
-      if(current!==generation)return;
       const rows=guild?guildBoard(requested):weekBoard(requested);
       drawWeeklyContent(list,title,sub,btn,requested,guild,rows);
     }
