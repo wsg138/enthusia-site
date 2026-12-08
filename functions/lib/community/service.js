@@ -18,6 +18,7 @@ import { salesStatements,snapshotStatement } from './persistence.js';
 import { writeLegacySalesBatch, hasMarketAwardStorage } from './sales-generation-fence.js';
 import { topFiveByWeek,consecutiveTopWeeks,easternSaleDaySql } from './market-history.js';
 import { readLifetimeSales } from './market-lifetime-sales.js';
+import { readMarketLeaderboard } from './market-leaderboard.js';
 import { marketWeekKey, marketWeekRange } from '../../../public/assets/market/eastern-week.js';
 import { CONTENT_KINDS, SNAPSHOT_KINDS, identifier, text, validateRecord, decodeRow, publicRecord, projectSnapshot, verifyProducer } from './contracts.js';
 import { uploadNewsMedia, readNewsMedia } from './news-media.js';
@@ -203,6 +204,7 @@ async function insights(db,url){
   if (view === 'stall-week') return stallOfTheWeek(db, 'player');
   if (view === 'guild-stall-week') return stallOfTheWeek(db, 'guild');
   if (view === 'lifetime-sales') return json(await readLifetimeSales(db,url.searchParams));
+  if (view === 'leaderboard') return json(await readMarketLeaderboard(db,url.searchParams));
   const [start,end]=marketWeekRange(url.searchParams.get('week'));
   const mode=url.searchParams.get('mode')==='guild'?'guild':'stall';
   const now=Date.now(), before=days=>new Date(now-days*86400000).toISOString();

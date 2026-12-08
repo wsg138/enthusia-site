@@ -1,16 +1,16 @@
 import { priceVerdict,describeMapPrices } from './exact-prices.js?v=map-prices';
 import { findMarketItem } from './exact-items.js';
-import { api,el } from '../community-dom.js';
+import { api,el } from '../community-dom.js?v=market-periods';
 import { marketHistoryModel,applyMarketHistory,marketMovers,historyPosition,nearestHistoryIndex,previousMarketWinner,marketStallId,marketStallLabel } from './history-model.js?v=recorded-days';
 import { drawMarketShareCard } from './share-card.js';
 import { drawHistoryChart } from './history-chart.js';
-import { marketWeekKey,marketWeekStart } from './eastern-week.js';
+import { marketDayKey,marketWeekKey,marketWeekStart } from './eastern-week.js?v=market-periods';
 const preview=document.documentElement.hasAttribute('data-preview-root');
 window.EnthusiaMarketDesignApi=api;
 window.EnthusiaMarketPriceVerdict=priceVerdict;
 window.EnthusiaMarketDescribePrices=describeMapPrices;
 window.EnthusiaMarketFindItem=findMarketItem;
-window.EnthusiaMarketHistory={marketMovers,historyPosition,nearestHistoryIndex,previousMarketWinner,marketStallId,marketStallLabel,marketWeekKey,marketWeekStart};
+window.EnthusiaMarketHistory={marketMovers,historyPosition,nearestHistoryIndex,previousMarketWinner,marketStallId,marketStallLabel,marketDayKey,marketWeekKey,marketWeekStart};
 window.EnthusiaMarketDrawShareCard=drawMarketShareCard;
 window.EnthusiaMarketDrawHistoryChart=drawHistoryChart;
 function week(offset=0){return marketWeekKey(new Date(),offset);}
@@ -22,12 +22,11 @@ async function loadHistory(item){
   }catch(error){window.EnthusiaMarketDesignHistoryError?.(item,error.message);}
   finally{item.loading=false;}
 }
-function installLiveLoaders(model){
-  window.EnthusiaMarketDesignLoadWeek=async(offset,mode)=>{
-    const data=await api('insights?week='+week(offset)+'&mode='+mode);
-    const rows=data.leaders.map(value=>({...value,stall:value.name,sales:value.quantity,best:[]}));
-    const boards=mode==='guild'?(model.guildBoards??={}):model.boards;
-    boards[String(offset)]=rows;return rows;
+function installLiveLoaders(){
+  window.EnthusiaMarketDesignLoadLeaderboard=(period,date,mode)=>{
+    const params=new URLSearchParams({view:'leaderboard',period,mode});
+    if(date)params.set('date',date);
+    return api('insights?'+params);
   };
   window.EnthusiaMarketDesignLoadHistory=loadHistory;
 }
@@ -49,7 +48,7 @@ async function start(){
     }
     else {
       const [current,previous]=await Promise.all([api('insights'),api('insights?week='+week(-1))]);
-      model=marketHistoryModel(current,previous);installLiveLoaders(model);
+      model=marketHistoryModel(current,previous);installLiveLoaders();
       document.querySelector('#mi-title')?.parentElement.querySelector('p:last-child')?.replaceChildren('Recorded sales, Monday to Sunday Eastern Time. The completed winner is shown when that week ends.');
       for(const label of document.querySelectorAll('.mi-head .h7'))label.textContent='30d change';
       for(const label of document.querySelectorAll('.mi-head .hs'))label.textContent='Recorded days';
@@ -62,7 +61,7 @@ async function start(){
     // Standings may omit banners; join only public guild profiles, without blocking sales data.
     const guilds=await api('guilds').catch(()=>({items:[]}));
     model.guildBanners=new Map(guilds.items.filter(guild=>guild.banner).map(guild=>[guild.name.toLowerCase(),guild.banner]));
-    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','map-prices');script.src=view.href;document.body.append(script);
+    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','market-periods');script.src=view.href;document.body.append(script);
   }catch(error){for(const id of ['mi-strip','mi-winner','mi-week','mi-rows','mi-detail'])document.getElementById(id)?.replaceChildren(el('p',{class:'mi-empty',role:'status',text:error.message}));}
 }
 start();
