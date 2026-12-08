@@ -8413,6 +8413,1273 @@
           "assets/minecraft/textures/block/poplar_log.png"
         ]
       }
+    },
+    {
+      "path": "vanilla/textures/generated/java26/abandoned_camp_map.png",
+      "sha256": "743e2b1fa130f0483a90dbb3228419217516ef2989c7aabdc900d8330d46146e",
+      "size": 650,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/black_concrete_slab.png",
+      "sha256": "324291b56ab72a3f126d392f31544a44f3d883c9eeecc2cea006cf56dc1e9c75",
+      "size": 1446,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/black_concrete_stairs.png",
+      "sha256": "4770f9fb84339b559897494afda6c00defedd8bfd929d08a5497ac8557280465",
+      "size": 1875,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/black_cushion.png",
+      "sha256": "5fb70eec1641396047ff31553c8ff03de12744dd36283fa038af80e054b72821",
+      "size": 330,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/black_wool_slab.png",
+      "sha256": "4e878f4d1d0be46e6162abcdfac1033563812d39319bd06c015dde27a18ec690",
+      "size": 2703,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/black_wool_stairs.png",
+      "sha256": "1f5e220f0e8239bc85f75c10c94fef110d195f5ddb5c37ac0466465994f47c29",
+      "size": 3475,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/blue_concrete_slab.png",
+      "sha256": "37c8249d253d11c9a58192703129f8387e74afb91bf733c095d94632afb42992",
+      "size": 1270,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/blue_concrete_stairs.png",
+      "sha256": "527038041a848162e722a06e0742b35328a05028a9a035c3c6496c8cf6cb62ea",
+      "size": 1569,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/blue_cushion.png",
+      "sha256": "113487f450b34bc55262b18fefa3b6f2ef1f0121375f03bec5011110c3596b1a",
+      "size": 355,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/blue_wool_slab.png",
+      "sha256": "ce68e768d23d0c27bfce49e5ffb04c8f2329d97d1df89bae9193df39f26cd210",
+      "size": 3064,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/blue_wool_stairs.png",
+      "sha256": "980712c369586ed67fc1673b864e238d1dbc3a8e7e852c5b97b7ae35a1e43894",
+      "size": 3916,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/brittle_ice.png",
+      "sha256": "6ee2bcadcf4940df5040aca6f834974b236d9b37357c426903f1a3695ace1393",
+      "size": 2499,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/brown_concrete_slab.png",
+      "sha256": "155a7df77d858e1506d81c032a23260e54492f9c112dfe9db994b31f66460422",
+      "size": 1240,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/brown_concrete_stairs.png",
+      "sha256": "0acf3ff3aaeb20df481edf5c83f50105b5deab8fd766e39c9e6c272923b47f9f",
+      "size": 1515,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/brown_cushion.png",
+      "sha256": "e41e41828b04986af3c943d13cae5accf37169ed370f3c86e04cfd392640572d",
+      "size": 340,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/brown_wool_slab.png",
+      "sha256": "1855d6ad665b556ac95d397848142012093224fe43b81aae1c80332174d90f0a",
+      "size": 2974,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/brown_wool_stairs.png",
+      "sha256": "4acc4f2d74a2010a827be5f0d60a2156cfc4d86e896764cb80241a8437a78b1d",
+      "size": 3855,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/buried_ancient_city_map.png",
+      "sha256": "65f10beecb3b12313850d7713ef3b6d11aa390cc2aea31d209ac437899c2fd6a",
+      "size": 638,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/buried_mineshaft_map.png",
+      "sha256": "12f1db44b4a7f05e32c743e2750617e36fcb4c163e39b15accd3c1f57fbaf358",
+      "size": 654,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/buried_treasure_map.png",
+      "sha256": "b41eaf267411980db1ca696923413a2c57c27eec609e5e2cdeebadd58d8bd6be",
+      "size": 700,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/buried_trial_chambers_map.png",
+      "sha256": "20c47aa9e46ced432eafa7ddf3dd41105897759c8fc2b43b9be3fd10278cb61b",
+      "size": 670,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/calcite_pillar.png",
+      "sha256": "16a6710faeeff3b509a2aeb7217a8c92df385aa353c163ab8a7607f13d70a0fc",
+      "size": 1741,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/calcite_slab.png",
+      "sha256": "357a647f84e35901e35964f05d59a7f89e1e73178a0cf7122fdab45cb574de2e",
+      "size": 1937,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/calcite_stairs.png",
+      "sha256": "d6b150bd68de9f11fa1738e931e740149aac5458fdfb3a90f62901f370fc9f9a",
+      "size": 2421,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/calcite_wall.png",
+      "sha256": "375640629bf9e011ee3db9c96d46d53156a19bd45c7d2579d7d803c84c07fda5",
+      "size": 1740,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/chiseled_cinnabar.png",
+      "sha256": "8c0bfa0f3b598d4e0ba37dfb13bcb18c8b95f753b816a9701f77db2aa63babc9",
+      "size": 2957,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/chiseled_packed_ice.png",
+      "sha256": "6bb5d388a7f69d17fa7ffbfa99826192b4d63ac511309513d9013a23002106b1",
+      "size": 2651,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/chiseled_soulshale.png",
+      "sha256": "147b3394790b1ea40dc315ba487993ad0c3be0cbb9d001734c6ddfb6bd854a72",
+      "size": 2158,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/chiseled_sulfur.png",
+      "sha256": "75aa24c540127ece7115d659ea54604c0decca280d233700dc46440c986b2547",
+      "size": 3053,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/cinnabar.png",
+      "sha256": "da27bd3982dc841a342a16bb86909e68fe5286e71c2badd88b88472606bbd0e3",
+      "size": 3106,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/cinnabar_brick_slab.png",
+      "sha256": "bb37a5bb7f18af1d9a752d62df7789dc42a5d00aef04793351abde9f32897091",
+      "size": 2406,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/cinnabar_brick_stairs.png",
+      "sha256": "be77dd02a2bba68e6ccfcc084dd0f7788cf9f5dc3c8a366b76db7ae5dfdc5f69",
+      "size": 3091,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/cinnabar_brick_wall.png",
+      "sha256": "bbb802ef79c22bac4600689b583a704de433ceb77aa3d9ec255e045e7b850081",
+      "size": 2258,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/cinnabar_bricks.png",
+      "sha256": "eb815821a904b98a9fe776e2f7af84fe61837fd026f869fa7a1e8d6e52db0dae",
+      "size": 3174,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/cinnabar_slab.png",
+      "sha256": "1b0a7fb40f03aae40f95ad85e887cf384d6ba794e118b897f56a1560607f1164",
+      "size": 2487,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/cinnabar_stairs.png",
+      "sha256": "ffbc70c258b426f207e6a199df0e71915b28bfe87c298e2cbee7931332081089",
+      "size": 3147,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/cinnabar_wall.png",
+      "sha256": "cff70bef8672c97ca3845179a6d9331fa909b00c56503f8b8ca2cc7e8e72fba6",
+      "size": 2088,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/cyan_concrete_slab.png",
+      "sha256": "3f3f3d421093c1fc36e69787f00a0e8ea628e034b62aadbcd55a54ffa21040f3",
+      "size": 1443,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/cyan_concrete_stairs.png",
+      "sha256": "903bccaf67b5cf2401b75e46c2ea9e19d91bdce9fc51374ffaf5c901ce87a015",
+      "size": 1861,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/cyan_cushion.png",
+      "sha256": "e66ce0b4fe66bad3b6b397908c58f6817d6b1dec02592a01a0902bab34b98915",
+      "size": 349,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/cyan_wool_slab.png",
+      "sha256": "7eccd0e567d095bf0ed9cc1b52d399f2cb25bdc6b42c5eb2fde4993000d09453",
+      "size": 2729,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/cyan_wool_stairs.png",
+      "sha256": "c0055e9a115de4f361414d6f433126edff96944889f67f6d60b3802eb700236a",
+      "size": 3483,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/desert_pyramid_map.png",
+      "sha256": "46f46f453baabb5435cde3457b6852f8352b7633a6ce1e4dedf437d0a85a93b3",
+      "size": 656,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/desert_village_map.png",
+      "sha256": "660b072f9d6efa757114dcc8406560eb93ea093e3020b19033c7568a5866582a",
+      "size": 639,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/frostbite_spawn_egg.png",
+      "sha256": "1146c638e74e96bc924b91c5f8e0a7cca012c1f7c6759de382c854b2d96cf54f",
+      "size": 604,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/golden_dandelion.png",
+      "sha256": "d48ec76b96a1859f88e65dd4159ef4cbb6328d952a5d252161710de72149f87c",
+      "size": 362,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/gray_concrete_slab.png",
+      "sha256": "888389099f27c3e044240523a836d680be302c519ef2fdd37c9bac4dcab3a8eb",
+      "size": 1061,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/gray_concrete_stairs.png",
+      "sha256": "866ee998a6d6ae869ff9dff19d7c6b1d85e8ffe69a140d99fd44afd3ef925172",
+      "size": 1347,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/gray_cushion.png",
+      "sha256": "746fc57d095ad628f3050e78a3a2e932bf3766232a3a3346375cbfc6a7b10cda",
+      "size": 332,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/gray_wool_slab.png",
+      "sha256": "17a26d4afd2d4208ff00a60f5cfb6fc166492a02b73c4e188e1a0093e4f0071c",
+      "size": 2768,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/gray_wool_stairs.png",
+      "sha256": "949ec7671644853a2be482fb21ac4e88b65b96c835a893429bbeea86dea1ae4d",
+      "size": 3556,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/green_concrete_slab.png",
+      "sha256": "d43ffa925de3ca5845534901faa05cdee3324e08b3b534070b9f0e8e0c9a9014",
+      "size": 1342,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/green_concrete_stairs.png",
+      "sha256": "f8b60b2fc6ebcb1309082ad37c06ba647a116b6b6233b50c178d1ee9666c5250",
+      "size": 1744,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/green_cushion.png",
+      "sha256": "db20088add69a334d9650e92a0e190012162f4e9487c60499b53385d2c88db10",
+      "size": 341,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/green_wool_slab.png",
+      "sha256": "852d8d4dc64e22a421c94ad106c449723e6775cb7079a4fc741877366577f472",
+      "size": 3025,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/green_wool_stairs.png",
+      "sha256": "e77c4e1cd257aef49dd6062e4f6b1460b27899d0e0a8011d7bef869ebf79c8e3",
+      "size": 3906,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/ice_ball.png",
+      "sha256": "482ab58735eb401c46d6fd96b6948039262337000254d513a536359807df1d42",
+      "size": 495,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/ice_crystal.png",
+      "sha256": "7f14adf542f35bcb614c53a73700e8fffcc1a5ce6c647dc5bf3220ebe5a57ee8",
+      "size": 456,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/icicle.png",
+      "sha256": "f2d0d465f5660f8633145021d1ceb194c0f777d307b5ee5a36f4cf4020afac27",
+      "size": 375,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/jungle_pyramid_map.png",
+      "sha256": "093399ec74643a9304a302cdac6b65603fb3c9181664119bdd92391f4e2508a1",
+      "size": 675,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/light_blue_concrete_slab.png",
+      "sha256": "a4f4295576fed4c8db38deec878f8a45fc9f13533d1cc66043ccc519e9f420f5",
+      "size": 1752,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/light_blue_concrete_stairs.png",
+      "sha256": "27db209f3fd473614878c759a7ce3e5bd50b19b3c9cd02bddf0aa301d0ad26d4",
+      "size": 2240,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/light_blue_cushion.png",
+      "sha256": "4cfa122ebd1f8cde333d207e61fdf636f87862e5a12e9ad1a9913e8bee62bb2d",
+      "size": 354,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/light_blue_wool_slab.png",
+      "sha256": "020422a56eec4856ecdc42a239be225aca26eb3f75ff4db222b72f545ad59d72",
+      "size": 3466,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/light_blue_wool_stairs.png",
+      "sha256": "c4c4676ac03985129b350b340d38ce9a2caf0b99af4b63d863caee920d4a6d01",
+      "size": 4461,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/light_gray_concrete_slab.png",
+      "sha256": "2f90d04bd7a14cb769f455612eb7a08d0bb4c6e5c497f371d2441e12d5cdf4d0",
+      "size": 1286,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/light_gray_concrete_stairs.png",
+      "sha256": "b1b6470a70d85ff4b59a314358d2e1b92c63d0174d8885c4cbddd3f50f9fbd5b",
+      "size": 1654,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/light_gray_cushion.png",
+      "sha256": "6407ec47010fb56fae666ea9994bbbcd61a73beb25ea2bb344dfe4babd374fa7",
+      "size": 337,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/light_gray_wool_slab.png",
+      "sha256": "aaa8a2979d7a9fc723a8d591fe9444565360a068012d456760e0d87dd41a405a",
+      "size": 3016,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/light_gray_wool_stairs.png",
+      "sha256": "c14fd76f48a1b09d8160880f0076eb1d2f132af3d9d21ac18238414b40c4892b",
+      "size": 3866,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/lime_concrete_slab.png",
+      "sha256": "cdfeaa8e4ed1593ee9d063652d74682cad3e8411b593817914de046e860b9071",
+      "size": 1736,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/lime_concrete_stairs.png",
+      "sha256": "555407a5695532506e861a66ac4ee13325254f3f85e93c9f09b6badb0f29ebaa",
+      "size": 2172,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/lime_cushion.png",
+      "sha256": "c89e9cb3fb33afa070fb4028eefe79f2153ed1032ace0e8fe2e8b8ed62e44778",
+      "size": 343,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/lime_wool_slab.png",
+      "sha256": "31bfdf6e30e1d55c5a1c30028c7371fe7abaff08e717c52a4c04c31034107769",
+      "size": 2961,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/lime_wool_stairs.png",
+      "sha256": "6e44a1ed0b0057d8d715c3eff7fd2c1f20dd0abd223be2a5bfcf7321d9a56566",
+      "size": 3825,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/magenta_concrete_slab.png",
+      "sha256": "723855958c0a2827192e24c929a40a5bf10ee14bc5da97948c99fb260921214d",
+      "size": 1641,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/magenta_concrete_stairs.png",
+      "sha256": "7665179c18c849f5d7e4cbaf13e6ecd8620e42c3750a5275c7eafa60e299d00d",
+      "size": 2071,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/magenta_cushion.png",
+      "sha256": "7d2d427060cfa0cf5d42870d1da3877e38db3fdb20922d53b28f2c429a004c11",
+      "size": 353,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/magenta_wool_slab.png",
+      "sha256": "17178cbf8d7c7b466c2d8f35df4fb7c25b84d5d24035b01ad0de36640691966b",
+      "size": 3326,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/magenta_wool_stairs.png",
+      "sha256": "0821aede876752d7b5b10be0e3295140c8032d915cc4d436339f9b9d26f1298b",
+      "size": 4242,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/music_disc_bounce.png",
+      "sha256": "0d05adc9ed2c72cde975ab7b971c7fefa489e57d946e2980823e97d882750089",
+      "size": 497,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/music_disc_flurry.png",
+      "sha256": "bae726e69e4169e52c48b77903a8800634afc86959dc6fbae67554f3c35f06f0",
+      "size": 471,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/ocean_monument_map.png",
+      "sha256": "56ab9c4f5f2566e2eaee4c6348b6a7f16bd6a878241f4240fc86459b9a8222ad",
+      "size": 677,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/orange_concrete_slab.png",
+      "sha256": "ff4cfa4b8f257a601ea8ae2f3a6001df62e22719417f3fcf9abbc13408678473",
+      "size": 1721,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/orange_concrete_stairs.png",
+      "sha256": "1f77eb854d00dddd256ea5073910584d2d941e32f4c0b6760ceebf0f25015ac6",
+      "size": 2246,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/orange_cushion.png",
+      "sha256": "6d98fdc6f4312ed24dff1eda0c8a0a527624ba2583827633748bccf32e285934",
+      "size": 352,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/orange_poplar_leaves.png",
+      "sha256": "1e8138d01bec79f095a755b73cede3c06d3be7e367424ea0e1634077f79c38b5",
+      "size": 2460,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/orange_wool_slab.png",
+      "sha256": "1a31cd830e7ce5839a2bbfe2e748a4a535af7d621d5634da4325a40d34fc1358",
+      "size": 3269,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/orange_wool_stairs.png",
+      "sha256": "5ff42d926d93ea1b662a5269bca3877b13fd5b4aa27a544e311df5bf4e3fae00",
+      "size": 4198,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/packed_ice_brick_slab.png",
+      "sha256": "89b3a12ab9a45904334cee3f2b34b276221b36bcbac56a4601a972b1a5e8d6cb",
+      "size": 2213,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/packed_ice_brick_stairs.png",
+      "sha256": "3210f865d18b91b7683bb88811cdf1672f6e9d4df5834751d713490f7ec7424f",
+      "size": 2800,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/packed_ice_brick_wall.png",
+      "sha256": "b02ab49c7a54889626f122c2267d01fcedfb8b009146ee31e9683daf81f9ea89",
+      "size": 2079,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/packed_ice_bricks.png",
+      "sha256": "e63b226c86905789831a1f22f6da3f1a7093028ee3328af4c78b0dcb4bd4ac85",
+      "size": 2861,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/pink_concrete_slab.png",
+      "sha256": "a55edf2074e1b8fed6823d907bd7a06663144cc80eb87c9b361438c5fee5709a",
+      "size": 1747,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/pink_concrete_stairs.png",
+      "sha256": "02ed3e87cd33a9c8f73d7a33b3d38e766fb443e57fea4a873ca00a3dd2b8264a",
+      "size": 2179,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/pink_cushion.png",
+      "sha256": "93c1d5d7e82acb32ceb1b74587525bf3010cec84a38270d65435e4461ce5eb40",
+      "size": 345,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/pink_wool_slab.png",
+      "sha256": "c66ae97d5b382c817758d10bd8353551042d6e77a4481adc478a263a53f07b1d",
+      "size": 3464,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/pink_wool_stairs.png",
+      "sha256": "ce31516028a9d6eb34ac1f8fcca50df6f99bd7169418ec0353a6752101744b24",
+      "size": 4506,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/plains_village_map.png",
+      "sha256": "21ce503c924e2a950c2d649099726118121b3c9a0e9d8763dfa5f60eaeb61e64",
+      "size": 665,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_calcite.png",
+      "sha256": "3cfd8806cb29e84f4a2690577013eaf44edffb7b723dc0486cb0469179fc05f0",
+      "size": 2208,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_calcite_brick_slab.png",
+      "sha256": "fbbe2e67941d5be27e175152baa88668fac49c070fbaa60ff5a77963853e4e58",
+      "size": 1845,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_calcite_brick_stairs.png",
+      "sha256": "5d7a895dd5349fce0b47f774186275e72ff02d289bbd969e635ddfd62c15da17",
+      "size": 2450,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_calcite_brick_wall.png",
+      "sha256": "1ea18a87610274578d4a5a83d2955ce3a66c83ab5e0a379bcd5257d9a212bad5",
+      "size": 1890,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_calcite_bricks.png",
+      "sha256": "fb198cace0b9a488abf1b9237976b760f4295a675cca5ddb2312f0018ce20fe8",
+      "size": 2434,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_calcite_slab.png",
+      "sha256": "f130450fd1d707820a037434caa54406d2fd1b1cee433940e99b92c626146fd8",
+      "size": 1779,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_calcite_stairs.png",
+      "sha256": "116a7128397531a464ea4d91c5a027f332d66df1fdb3df120200f0486dc7280d",
+      "size": 2319,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_calcite_wall.png",
+      "sha256": "c1cc8b82707207802900ff9d8b496ecafe55334e48486c2e3ba26f89c15b5893",
+      "size": 1674,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_cinnabar.png",
+      "sha256": "65673e9b92f237eacd05c2ddeaaec48672fb1e2a5f7aa1fddeb5cb51c6b707b8",
+      "size": 2850,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_cinnabar_slab.png",
+      "sha256": "1794c11fb5d31ac0d0c8aca33684ac95272d2376d9fea1ea1247a00bc93aebe2",
+      "size": 2108,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_cinnabar_stairs.png",
+      "sha256": "2b91b0dfd55a939de2bae6839ef529f26fc073e1f4975a0b24fdb3fe0ab0d25d",
+      "size": 3022,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_cinnabar_wall.png",
+      "sha256": "a475d127dba469a20950d2b050bcec736d315d1de118f676f3a5c3e02efdafe1",
+      "size": 2125,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_sulfur.png",
+      "sha256": "6826911b18c2fc71caa607a2abe890e3ad2273b5b5a373139e142dbfd4a0a537",
+      "size": 2600,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_sulfur_slab.png",
+      "sha256": "7828f7db457718fc0e342eea7624748b498ca34dcbb6f42b2402d7ff3b02cc51",
+      "size": 2006,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_sulfur_stairs.png",
+      "sha256": "b48071c24ced1f770407b3a9ed2b94715a620a5aa7d04f6eee3d60bf6a77c231",
+      "size": 2750,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/polished_sulfur_wall.png",
+      "sha256": "4ca03995a101538452a18097081b658f19333b0dd1997fb6b6c1c04a2ab4b9ca",
+      "size": 1969,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_boat.png",
+      "sha256": "bd9d1c6daf6581b96e6c17c5530ea968d3aab0730570026676016e98ad35ac5c",
+      "size": 598,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_button.png",
+      "sha256": "42a1ef6d55b36720de3e20ee51986948ef6bb96fe9dc2ff1f91dcc4378edc9f0",
+      "size": 550,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_chest_boat.png",
+      "sha256": "71c3a588b1877df1e82c3716f4029492ce36b699d1e898635d349dbc49259ab0",
+      "size": 710,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_door.png",
+      "sha256": "d272744774c5b52f8189c98a443d0e5885814acb5172925eb9cc52c6a9fceb24",
+      "size": 407,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_fence.png",
+      "sha256": "e7dafc4422b2879b1f94ef3593635eec5ed237a4d1f04c879ae575408d5b70e9",
+      "size": 1981,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_fence_gate.png",
+      "sha256": "9f4deb1395a50fbbf92d9774732edfb8272c1b21c6b99764a314edad9e861619",
+      "size": 1448,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_hanging_sign.png",
+      "sha256": "9e4a88b2f44ab48338503f6de13fa2346bf172bd7c752f564eb487fc55880c46",
+      "size": 508,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_planks.png",
+      "sha256": "7ea2ab56f4f9146ace15ff919e72128e43c92c687fa5ea2bd88c1c176d670daf",
+      "size": 2777,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_pressure_plate.png",
+      "sha256": "a5ea60acb8b4d01e80707c11e40ad68017e8b091101084b5407f3662d28711c1",
+      "size": 1081,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_sapling.png",
+      "sha256": "ec84f3264224bad1cea402098807e1925ab06dbc6ea866f9650e3e9d6540a70d",
+      "size": 507,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_shelf.png",
+      "sha256": "010432f9bc36df787d750c7709419dfb36b27cda3ffba7abf740a9117adde4a9",
+      "size": 1617,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_sign.png",
+      "sha256": "b8158c5ec034e35a726c236489ef78dea2fdca4ddc23d2964875eab0583c670f",
+      "size": 417,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_slab.png",
+      "sha256": "c23473da7963987b9ba9a8562c8c0aeae630a1653269a0f18b41f49fe3612f89",
+      "size": 2178,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_stairs.png",
+      "sha256": "10d89c8d54201ce12f0660c5210894381f501b4b0564d3c289bfe06459a36f33",
+      "size": 2888,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_trapdoor.png",
+      "sha256": "dd0341799dfb241394e1d8f1f057e5ee651da62760fb96ee1b1663244a5d9888",
+      "size": 1614,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/poplar_wood.png",
+      "sha256": "ff16a999a81a30a61e610bcf47e6c68f994f236b3f41565d870e20e87fb1376a",
+      "size": 2989,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/potent_sulfur.png",
+      "sha256": "0d76792431a837253114ca64f10c3f983d5f599b62aae3fe5dcc0ea8032bf4a5",
+      "size": 2639,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/purple_concrete_slab.png",
+      "sha256": "576653d577470d4d2bb78be531299c962c25eb2bbc8ebfbfe0760a577ff5c96b",
+      "size": 1336,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/purple_concrete_stairs.png",
+      "sha256": "0f1c385a4bdd73a1a85476d6013c6949a288d638fb3e1e7742ede868225e3706",
+      "size": 1674,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/purple_cushion.png",
+      "sha256": "4c28cb9c6da4f4eec7b1ad8c7960440dd7a7ead9746f86f789ccc21455d08b37",
+      "size": 350,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/purple_wool_slab.png",
+      "sha256": "7870ea98a64c96b45afce93119ffc5edf72b9453a9c2d070f58082f5b3da172d",
+      "size": 3273,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/purple_wool_stairs.png",
+      "sha256": "b7022bb88999bd130f85f61efa13abdbc04f31ee4d5f96a824a464bbd4bd1d12",
+      "size": 4184,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/red_concrete_slab.png",
+      "sha256": "ae4922e5916190a83b14cf5ec49f353dd45aafd498fffb32e5effa095b210427",
+      "size": 1476,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/red_concrete_stairs.png",
+      "sha256": "65382802f33691f34134400598d8b6ba42107753be026b216f2e6ff6d051b299",
+      "size": 1857,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/red_cushion.png",
+      "sha256": "151bd8b0ad3e762b055e93c3dc8b0a58cbd07a8489fff602a0fa845093aa8743",
+      "size": 342,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/red_poplar_leaves.png",
+      "sha256": "697f71023acab18281c2dbd397ac4a1f20d0cad92c18f7b3ea7e257752d1c158",
+      "size": 2465,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/red_shrub.png",
+      "sha256": "9e8f0f383ab4ad43d3f1790aca46bb39f28964cd1d80a7bec27ffb3d90de7f71",
+      "size": 525,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/red_wool_slab.png",
+      "sha256": "5e29d0e54fc11e914db3dbcb3c884de26c4a175bc75bdb8979a7e9568cc8e3c7",
+      "size": 2906,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/red_wool_stairs.png",
+      "sha256": "5de52d03606de59ffa8fa3c6e73f0c1501aa52bb00b8b860003589b344ec5f32",
+      "size": 3739,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/savanna_village_map.png",
+      "sha256": "19bf6de235b08361f3bee19e6723aaa0aae42caa8d7f6a80c02d0b7a3334426a",
+      "size": 683,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/shelf_mushroom.png",
+      "sha256": "3d9859d1a0d3c9473e12fae6bdce9958a72e77ee3b87e1a3ca521492056b2d38",
+      "size": 987,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/snow_brick_slab.png",
+      "sha256": "63e37b60885a4f25367a00af9bc6619df1071e1780ddea94f4775a914ab4f6be",
+      "size": 1746,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/snow_brick_stairs.png",
+      "sha256": "2415b95bb0e6e8d780eed898c43cce230f4872ec072e821dbd22d1644249b283",
+      "size": 2259,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/snow_brick_wall.png",
+      "sha256": "e2c803153d6aa19596da4d37a57f60276ad506fd97c37818fb4e905479265981",
+      "size": 1599,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/snow_bricks.png",
+      "sha256": "a5532edf7266e75e4815fad340013897b749d147880fdae0aec472fffff84b06",
+      "size": 2301,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/snowy_village_map.png",
+      "sha256": "516bd4ee80f0aa076c0498ac8dddd22a32cfa8c4d83c19f7d37aed2509d7e54f",
+      "size": 638,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/straw_bed.png",
+      "sha256": "03023286999759e37c52c644f9b7715a713b65acf7b80886ae058f8ab5ba2867",
+      "size": 2685,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/stripped_poplar_log.png",
+      "sha256": "52b60ec607c740714db791ba17e14ae57bd12586ebdd65c8985ffda4f21de4c1",
+      "size": 2045,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/stripped_poplar_wood.png",
+      "sha256": "44470316ff3432ce2437dda9acb98fcdf22233d4ee2098b93667e89a9dad5d91",
+      "size": 1981,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/sulfur.png",
+      "sha256": "1526c05d3e82ce657e7419e0677cf97897d3539ba9e3db2d25679a52a810997c",
+      "size": 2634,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/sulfur_brick_slab.png",
+      "sha256": "0821938e3e203b2e2d7abd879f2e6e46a652638864bc0b64db82150616d73a0d",
+      "size": 2067,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/sulfur_brick_stairs.png",
+      "sha256": "7f026faf2714c681f78f64be7c6ea1b5dd9563435b6af491b8a81ce32b9a58ab",
+      "size": 2755,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/sulfur_brick_wall.png",
+      "sha256": "98b2614f1acd5e86a99634c47156e1357542cd4df0d77efe7acd3de66f5dba68",
+      "size": 2021,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/sulfur_bricks.png",
+      "sha256": "7e8668bdc92ab06d3e8e2153086d7784aadb8ed2afff676abc3a288f57b9e358",
+      "size": 2692,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/sulfur_cube_bucket.png",
+      "sha256": "b98ff038ee0eb1775cf1efb33287922d73c3c3dc77e9883da62ee61267cf8785",
+      "size": 551,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/sulfur_cube_spawn_egg.png",
+      "sha256": "2772b86dd3b2a3992cae557d83f586d35ccd22ea437829f32741478fef311cdf",
+      "size": 518,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/sulfur_slab.png",
+      "sha256": "2ceea6d02e729900cffab5a910e78314b1161683f349e26730f9b96fe4b41483",
+      "size": 2109,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/sulfur_spike.png",
+      "sha256": "1119187448698cf5196ff369fbe268f7f7ce36b59e806331af6010ee981b9570",
+      "size": 387,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/sulfur_stairs.png",
+      "sha256": "58c6cb3e0441b53117d5c77a56b1f61f4e64e48e22afad3a728a28c13803ddb0",
+      "size": 2715,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/sulfur_wall.png",
+      "sha256": "639b49f320871710583b5b1b4bcf2d1839543c80e729a0ef11f1bde234cf4963",
+      "size": 1938,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/swamp_hut_map.png",
+      "sha256": "d681b0fd9af91f6ce8a79d07de52f96e10df578c0fac16ada8dbec62ae618cac",
+      "size": 664,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/taiga_village_map.png",
+      "sha256": "d3ab2d1977a78e529b9c08dfd62e210e2e194bbb3c2fbc58518f2b2a3042057d",
+      "size": 671,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/warm_ocean_ruins_map.png",
+      "sha256": "cbe39fdc295219b1541f7066348ebf092aa8abb5656a0efef7c1c2933a0adfc6",
+      "size": 649,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/white_concrete_slab.png",
+      "sha256": "faf9fa97e0ee9afbc847967ca34a277c4e20915446c8a6f2fe3837a9680edd35",
+      "size": 1377,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/white_concrete_stairs.png",
+      "sha256": "eb3cdef484519bf4dcbeed149fabe71410538fe8e2a9f0e01e4f7d3f85722548",
+      "size": 1784,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/white_cushion.png",
+      "sha256": "abea3e40f58f71a24a850b267183f29e72efaa4f1cbddab4db6be45e96afb978",
+      "size": 318,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/white_wool_slab.png",
+      "sha256": "678d8a768a071dba4e2aef45296fc42ac843c81f28b933753e83a9179438f0e3",
+      "size": 3152,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/white_wool_stairs.png",
+      "sha256": "407f834e4d26fbb2575bbcda16b994699d37c5669b3b56253d5fa00cfaf571c6",
+      "size": 4076,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/woodland_mansion_map.png",
+      "sha256": "1675d80be7541a129e0a6538952d814f0dc9a038bd3ee54c08171a83d5f073ee",
+      "size": 694,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/yellow_concrete_slab.png",
+      "sha256": "8b8805d6f4d8e061033d71c3b8b0d39bac9cb37d95b4b8907d6e34e9da2154de",
+      "size": 1902,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/yellow_concrete_stairs.png",
+      "sha256": "821f8a19e0addab8ade92c56be9c4f762ab1063cf8a0a07e2e326a53fb37019b",
+      "size": 2426,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/yellow_cushion.png",
+      "sha256": "23da4562cd6b9182fc549c981f52df1dca549197ae686cf0762bf896cda90899",
+      "size": 353,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/yellow_poplar_leaves.png",
+      "sha256": "44265583e8138b118c3bcce8b9fdcfbc7aae751bf9cfd541d813ebd0737c99b6",
+      "size": 2488,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/yellow_wool_slab.png",
+      "sha256": "0a1e10aa205840c344567c861c1b263b19ff2d3301b512e8a8cb27faf4085fdb",
+      "size": 3201,
+      "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/java26/yellow_wool_stairs.png",
+      "sha256": "fa91ee8dfa3cfc243c2e3a0367cf1acec7abeee1f9f2e78b0c7e8a641512fc23",
+      "size": 4137,
+      "sourceVersion": "26.4"
     }
-  ]
+  ],
+  "java26Inventory": {
+    "clientVersion": "26.4",
+    "clientSha1": "4c2bf9e253762186ec9d85a4583ace96caa2a82e",
+    "addedItemIds": [
+      "abandoned_camp_map",
+      "black_concrete_slab",
+      "black_concrete_stairs",
+      "black_cushion",
+      "black_wool_slab",
+      "black_wool_stairs",
+      "blue_concrete_slab",
+      "blue_concrete_stairs",
+      "blue_cushion",
+      "blue_wool_slab",
+      "blue_wool_stairs",
+      "brittle_ice",
+      "brown_concrete_slab",
+      "brown_concrete_stairs",
+      "brown_cushion",
+      "brown_wool_slab",
+      "brown_wool_stairs",
+      "buried_ancient_city_map",
+      "buried_mineshaft_map",
+      "buried_treasure_map",
+      "buried_trial_chambers_map",
+      "calcite_pillar",
+      "calcite_slab",
+      "calcite_stairs",
+      "calcite_wall",
+      "chiseled_cinnabar",
+      "chiseled_packed_ice",
+      "chiseled_soulshale",
+      "chiseled_sulfur",
+      "cinnabar",
+      "cinnabar_brick_slab",
+      "cinnabar_brick_stairs",
+      "cinnabar_brick_wall",
+      "cinnabar_bricks",
+      "cinnabar_slab",
+      "cinnabar_stairs",
+      "cinnabar_wall",
+      "cyan_concrete_slab",
+      "cyan_concrete_stairs",
+      "cyan_cushion",
+      "cyan_wool_slab",
+      "cyan_wool_stairs",
+      "desert_pyramid_map",
+      "desert_village_map",
+      "frostbite_spawn_egg",
+      "golden_dandelion",
+      "gray_concrete_slab",
+      "gray_concrete_stairs",
+      "gray_cushion",
+      "gray_wool_slab",
+      "gray_wool_stairs",
+      "green_concrete_slab",
+      "green_concrete_stairs",
+      "green_cushion",
+      "green_wool_slab",
+      "green_wool_stairs",
+      "ice_ball",
+      "ice_crystal",
+      "icicle",
+      "jungle_pyramid_map",
+      "light_blue_concrete_slab",
+      "light_blue_concrete_stairs",
+      "light_blue_cushion",
+      "light_blue_wool_slab",
+      "light_blue_wool_stairs",
+      "light_gray_concrete_slab",
+      "light_gray_concrete_stairs",
+      "light_gray_cushion",
+      "light_gray_wool_slab",
+      "light_gray_wool_stairs",
+      "lime_concrete_slab",
+      "lime_concrete_stairs",
+      "lime_cushion",
+      "lime_wool_slab",
+      "lime_wool_stairs",
+      "magenta_concrete_slab",
+      "magenta_concrete_stairs",
+      "magenta_cushion",
+      "magenta_wool_slab",
+      "magenta_wool_stairs",
+      "music_disc_bounce",
+      "music_disc_flurry",
+      "ocean_monument_map",
+      "orange_concrete_slab",
+      "orange_concrete_stairs",
+      "orange_cushion",
+      "orange_poplar_leaves",
+      "orange_wool_slab",
+      "orange_wool_stairs",
+      "packed_ice_brick_slab",
+      "packed_ice_brick_stairs",
+      "packed_ice_brick_wall",
+      "packed_ice_bricks",
+      "pink_concrete_slab",
+      "pink_concrete_stairs",
+      "pink_cushion",
+      "pink_wool_slab",
+      "pink_wool_stairs",
+      "plains_village_map",
+      "polished_calcite",
+      "polished_calcite_brick_slab",
+      "polished_calcite_brick_stairs",
+      "polished_calcite_brick_wall",
+      "polished_calcite_bricks",
+      "polished_calcite_slab",
+      "polished_calcite_stairs",
+      "polished_calcite_wall",
+      "polished_cinnabar",
+      "polished_cinnabar_slab",
+      "polished_cinnabar_stairs",
+      "polished_cinnabar_wall",
+      "polished_sulfur",
+      "polished_sulfur_slab",
+      "polished_sulfur_stairs",
+      "polished_sulfur_wall",
+      "poplar_boat",
+      "poplar_button",
+      "poplar_chest_boat",
+      "poplar_door",
+      "poplar_fence",
+      "poplar_fence_gate",
+      "poplar_hanging_sign",
+      "poplar_log",
+      "poplar_planks",
+      "poplar_pressure_plate",
+      "poplar_sapling",
+      "poplar_shelf",
+      "poplar_sign",
+      "poplar_slab",
+      "poplar_stairs",
+      "poplar_trapdoor",
+      "poplar_wood",
+      "potent_sulfur",
+      "purple_concrete_slab",
+      "purple_concrete_stairs",
+      "purple_cushion",
+      "purple_wool_slab",
+      "purple_wool_stairs",
+      "red_concrete_slab",
+      "red_concrete_stairs",
+      "red_cushion",
+      "red_poplar_leaves",
+      "red_shrub",
+      "red_wool_slab",
+      "red_wool_stairs",
+      "savanna_village_map",
+      "shelf_mushroom",
+      "snow_brick_slab",
+      "snow_brick_stairs",
+      "snow_brick_wall",
+      "snow_bricks",
+      "snowy_village_map",
+      "straw_bed",
+      "stripped_poplar_log",
+      "stripped_poplar_wood",
+      "sulfur",
+      "sulfur_brick_slab",
+      "sulfur_brick_stairs",
+      "sulfur_brick_wall",
+      "sulfur_bricks",
+      "sulfur_cube_bucket",
+      "sulfur_cube_spawn_egg",
+      "sulfur_slab",
+      "sulfur_spike",
+      "sulfur_stairs",
+      "sulfur_wall",
+      "swamp_hut_map",
+      "taiga_village_map",
+      "warm_ocean_ruins_map",
+      "white_concrete_slab",
+      "white_concrete_stairs",
+      "white_cushion",
+      "white_wool_slab",
+      "white_wool_stairs",
+      "woodland_mansion_map",
+      "yellow_concrete_slab",
+      "yellow_concrete_stairs",
+      "yellow_cushion",
+      "yellow_poplar_leaves",
+      "yellow_wool_slab",
+      "yellow_wool_stairs"
+    ]
+  }
 }

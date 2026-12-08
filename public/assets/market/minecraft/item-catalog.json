@@ -1,11 +1,16 @@
 {
   "schemaVersion": 1,
-  "minecraftVersion": "1.21.11",
+  "minecraftVersion": "26.4",
   "source": "Official client item definitions and en_us translations filtered by public-item-policy.json",
-  "registryCount": 1504,
+  "registryCount": 1685,
   "excludedCount": 17,
-  "count": 1487,
+  "count": 1668,
   "items": [
+    {
+      "id": "minecraft:abandoned_camp_map",
+      "material": "ABANDONED_CAMP_MAP",
+      "displayName": "Abandoned Camp Map"
+    },
     {
       "id": "minecraft:acacia_boat",
       "material": "ACACIA_BOAT",
@@ -532,6 +537,21 @@
       "displayName": "Black Concrete Powder"
     },
     {
+      "id": "minecraft:black_concrete_slab",
+      "material": "BLACK_CONCRETE_SLAB",
+      "displayName": "Black Concrete Slab"
+    },
+    {
+      "id": "minecraft:black_concrete_stairs",
+      "material": "BLACK_CONCRETE_STAIRS",
+      "displayName": "Black Concrete Stairs"
+    },
+    {
+      "id": "minecraft:black_cushion",
+      "material": "BLACK_CUSHION",
+      "displayName": "Black Cushion"
+    },
+    {
       "id": "minecraft:black_dye",
       "material": "BLACK_DYE",
       "displayName": "Black Dye"
@@ -570,6 +590,16 @@
       "id": "minecraft:black_wool",
       "material": "BLACK_WOOL",
       "displayName": "Black Wool"
+    },
+    {
+      "id": "minecraft:black_wool_slab",
+      "material": "BLACK_WOOL_SLAB",
+      "displayName": "Black Wool Slab"
+    },
+    {
+      "id": "minecraft:black_wool_stairs",
+      "material": "BLACK_WOOL_STAIRS",
+      "displayName": "Black Wool Stairs"
     },
     {
       "id": "minecraft:blackstone",
@@ -737,6 +767,21 @@
       "displayName": "Blue Concrete Powder"
     },
     {
+      "id": "minecraft:blue_concrete_slab",
+      "material": "BLUE_CONCRETE_SLAB",
+      "displayName": "Blue Concrete Slab"
+    },
+    {
+      "id": "minecraft:blue_concrete_stairs",
+      "material": "BLUE_CONCRETE_STAIRS",
+      "displayName": "Blue Concrete Stairs"
+    },
+    {
+      "id": "minecraft:blue_cushion",
+      "material": "BLUE_CUSHION",
+      "displayName": "Blue Cushion"
+    },
+    {
       "id": "minecraft:blue_dye",
       "material": "BLUE_DYE",
       "displayName": "Blue Dye"
@@ -790,6 +835,16 @@
       "id": "minecraft:blue_wool",
       "material": "BLUE_WOOL",
       "displayName": "Blue Wool"
+    },
+    {
+      "id": "minecraft:blue_wool_slab",
+      "material": "BLUE_WOOL_SLAB",
+      "displayName": "Blue Wool Slab"
+    },
+    {
+      "id": "minecraft:blue_wool_stairs",
+      "material": "BLUE_WOOL_STAIRS",
+      "displayName": "Blue Wool Stairs"
     },
     {
       "id": "minecraft:bogged_spawn_egg",
@@ -912,6 +967,11 @@
       "displayName": "Bricks"
     },
     {
+      "id": "minecraft:brittle_ice",
+      "material": "BRITTLE_ICE",
+      "displayName": "Brittle Ice"
+    },
+    {
       "id": "minecraft:brown_banner",
       "material": "BROWN_BANNER",
       "displayName": "Brown Banner"
@@ -945,6 +1005,21 @@
       "id": "minecraft:brown_concrete_powder",
       "material": "BROWN_CONCRETE_POWDER",
       "displayName": "Brown Concrete Powder"
+    },
+    {
+      "id": "minecraft:brown_concrete_slab",
+      "material": "BROWN_CONCRETE_SLAB",
+      "displayName": "Brown Concrete Slab"
+    },
+    {
+      "id": "minecraft:brown_concrete_stairs",
+      "material": "BROWN_CONCRETE_STAIRS",
+      "displayName": "Brown Concrete Stairs"
+    },
+    {
+      "id": "minecraft:brown_cushion",
+      "material": "BROWN_CUSHION",
+      "displayName": "Brown Cushion"
     },
     {
       "id": "minecraft:brown_dye",
@@ -1002,6 +1077,16 @@
       "displayName": "Brown Wool"
     },
     {
+      "id": "minecraft:brown_wool_slab",
+      "material": "BROWN_WOOL_SLAB",
+      "displayName": "Brown Wool Slab"
+    },
+    {
+      "id": "minecraft:brown_wool_stairs",
+      "material": "BROWN_WOOL_STAIRS",
+      "displayName": "Brown Wool Stairs"
+    },
+    {
       "id": "minecraft:brush",
       "material": "BRUSH",
       "displayName": "Brush"
@@ -1047,6 +1132,11 @@
       "displayName": "Bucket of Salmon"
     },
     {
+      "id": "minecraft:sulfur_cube_bucket",
+      "material": "SULFUR_CUBE_BUCKET",
+      "displayName": "Bucket of Sulfur Cube"
+    },
+    {
       "id": "minecraft:tadpole_bucket",
       "material": "TADPOLE_BUCKET",
       "displayName": "Bucket of Tadpole"
@@ -1065,6 +1155,26 @@
       "id": "minecraft:bundle",
       "material": "BUNDLE",
       "displayName": "Bundle"
+    },
+    {
+      "id": "minecraft:buried_ancient_city_map",
+      "material": "BURIED_ANCIENT_CITY_MAP",
+      "displayName": "Buried Ancient City Map"
+    },
+    {
+      "id": "minecraft:buried_mineshaft_map",
+      "material": "BURIED_MINESHAFT_MAP",
+      "displayName": "Buried Mineshaft Map"
+    },
+    {
+      "id": "minecraft:buried_treasure_map",
+      "material": "BURIED_TREASURE_MAP",
+      "displayName": "Buried Treasure Map"
+    },
+    {
+      "id": "minecraft:buried_trial_chambers_map",
+      "material": "BURIED_TRIAL_CHAMBERS_MAP",
+      "displayName": "Buried Trial Chambers Map"
     },
     {
       "id": "minecraft:burn_pottery_sherd",
@@ -1095,6 +1205,26 @@
       "id": "minecraft:calcite",
       "material": "CALCITE",
       "displayName": "Calcite"
+    },
+    {
+      "id": "minecraft:calcite_pillar",
+      "material": "CALCITE_PILLAR",
+      "displayName": "Calcite Pillar"
+    },
+    {
+      "id": "minecraft:calcite_slab",
+      "material": "CALCITE_SLAB",
+      "displayName": "Calcite Slab"
+    },
+    {
+      "id": "minecraft:calcite_stairs",
+      "material": "CALCITE_STAIRS",
+      "displayName": "Calcite Stairs"
+    },
+    {
+      "id": "minecraft:calcite_wall",
+      "material": "CALCITE_WALL",
+      "displayName": "Calcite Wall"
     },
     {
       "id": "minecraft:calibrated_sculk_sensor",
@@ -1292,6 +1422,11 @@
       "displayName": "Chiseled Bookshelf"
     },
     {
+      "id": "minecraft:chiseled_cinnabar",
+      "material": "CHISELED_CINNABAR",
+      "displayName": "Chiseled Cinnabar"
+    },
+    {
       "id": "minecraft:chiseled_copper",
       "material": "CHISELED_COPPER",
       "displayName": "Chiseled Copper"
@@ -1305,6 +1440,11 @@
       "id": "minecraft:chiseled_nether_bricks",
       "material": "CHISELED_NETHER_BRICKS",
       "displayName": "Chiseled Nether Bricks"
+    },
+    {
+      "id": "minecraft:chiseled_packed_ice",
+      "material": "CHISELED_PACKED_ICE",
+      "displayName": "Chiseled Packed Ice"
     },
     {
       "id": "minecraft:chiseled_polished_blackstone",
@@ -1332,9 +1472,19 @@
       "displayName": "Chiseled Sandstone"
     },
     {
+      "id": "minecraft:chiseled_soulshale",
+      "material": "CHISELED_SOULSHALE",
+      "displayName": "Chiseled Soulshale"
+    },
+    {
       "id": "minecraft:chiseled_stone_bricks",
       "material": "CHISELED_STONE_BRICKS",
       "displayName": "Chiseled Stone Bricks"
+    },
+    {
+      "id": "minecraft:chiseled_sulfur",
+      "material": "CHISELED_SULFUR",
+      "displayName": "Chiseled Sulfur"
     },
     {
       "id": "minecraft:chiseled_tuff",
@@ -1360,6 +1510,46 @@
       "id": "minecraft:chorus_plant",
       "material": "CHORUS_PLANT",
       "displayName": "Chorus Plant"
+    },
+    {
+      "id": "minecraft:cinnabar",
+      "material": "CINNABAR",
+      "displayName": "Cinnabar"
+    },
+    {
+      "id": "minecraft:cinnabar_brick_slab",
+      "material": "CINNABAR_BRICK_SLAB",
+      "displayName": "Cinnabar Brick Slab"
+    },
+    {
+      "id": "minecraft:cinnabar_brick_stairs",
+      "material": "CINNABAR_BRICK_STAIRS",
+      "displayName": "Cinnabar Brick Stairs"
+    },
+    {
+      "id": "minecraft:cinnabar_brick_wall",
+      "material": "CINNABAR_BRICK_WALL",
+      "displayName": "Cinnabar Brick Wall"
+    },
+    {
+      "id": "minecraft:cinnabar_bricks",
+      "material": "CINNABAR_BRICKS",
+      "displayName": "Cinnabar Bricks"
+    },
+    {
+      "id": "minecraft:cinnabar_slab",
+      "material": "CINNABAR_SLAB",
+      "displayName": "Cinnabar Slab"
+    },
+    {
+      "id": "minecraft:cinnabar_stairs",
+      "material": "CINNABAR_STAIRS",
+      "displayName": "Cinnabar Stairs"
+    },
+    {
+      "id": "minecraft:cinnabar_wall",
+      "material": "CINNABAR_WALL",
+      "displayName": "Cinnabar Wall"
     },
     {
       "id": "minecraft:clay",
@@ -1862,6 +2052,21 @@
       "displayName": "Cyan Concrete Powder"
     },
     {
+      "id": "minecraft:cyan_concrete_slab",
+      "material": "CYAN_CONCRETE_SLAB",
+      "displayName": "Cyan Concrete Slab"
+    },
+    {
+      "id": "minecraft:cyan_concrete_stairs",
+      "material": "CYAN_CONCRETE_STAIRS",
+      "displayName": "Cyan Concrete Stairs"
+    },
+    {
+      "id": "minecraft:cyan_cushion",
+      "material": "CYAN_CUSHION",
+      "displayName": "Cyan Cushion"
+    },
+    {
       "id": "minecraft:cyan_dye",
       "material": "CYAN_DYE",
       "displayName": "Cyan Dye"
@@ -1900,6 +2105,16 @@
       "id": "minecraft:cyan_wool",
       "material": "CYAN_WOOL",
       "displayName": "Cyan Wool"
+    },
+    {
+      "id": "minecraft:cyan_wool_slab",
+      "material": "CYAN_WOOL_SLAB",
+      "displayName": "Cyan Wool Slab"
+    },
+    {
+      "id": "minecraft:cyan_wool_stairs",
+      "material": "CYAN_WOOL_STAIRS",
+      "displayName": "Cyan Wool Stairs"
     },
     {
       "id": "minecraft:damaged_anvil",
@@ -2195,6 +2410,16 @@
       "id": "minecraft:deepslate_tiles",
       "material": "DEEPSLATE_TILES",
       "displayName": "Deepslate Tiles"
+    },
+    {
+      "id": "minecraft:desert_pyramid_map",
+      "material": "DESERT_PYRAMID_MAP",
+      "displayName": "Desert Pyramid Map"
+    },
+    {
+      "id": "minecraft:desert_village_map",
+      "material": "DESERT_VILLAGE_MAP",
+      "displayName": "Desert Village Map"
     },
     {
       "id": "minecraft:detector_rail",
@@ -2692,6 +2917,11 @@
       "displayName": "Frogspawn"
     },
     {
+      "id": "minecraft:frostbite_spawn_egg",
+      "material": "FROSTBITE_SPAWN_EGG",
+      "displayName": "Frostbite Spawn Egg"
+    },
+    {
       "id": "minecraft:furnace",
       "material": "FURNACE",
       "displayName": "Furnace"
@@ -2817,6 +3047,11 @@
       "displayName": "Golden Chestplate"
     },
     {
+      "id": "minecraft:golden_dandelion",
+      "material": "GOLDEN_DANDELION",
+      "displayName": "Golden Dandelion"
+    },
+    {
       "id": "minecraft:golden_helmet",
       "material": "GOLDEN_HELMET",
       "displayName": "Golden Helmet"
@@ -2927,6 +3162,21 @@
       "displayName": "Gray Concrete Powder"
     },
     {
+      "id": "minecraft:gray_concrete_slab",
+      "material": "GRAY_CONCRETE_SLAB",
+      "displayName": "Gray Concrete Slab"
+    },
+    {
+      "id": "minecraft:gray_concrete_stairs",
+      "material": "GRAY_CONCRETE_STAIRS",
+      "displayName": "Gray Concrete Stairs"
+    },
+    {
+      "id": "minecraft:gray_cushion",
+      "material": "GRAY_CUSHION",
+      "displayName": "Gray Cushion"
+    },
+    {
       "id": "minecraft:gray_dye",
       "material": "GRAY_DYE",
       "displayName": "Gray Dye"
@@ -2967,6 +3217,16 @@
       "displayName": "Gray Wool"
     },
     {
+      "id": "minecraft:gray_wool_slab",
+      "material": "GRAY_WOOL_SLAB",
+      "displayName": "Gray Wool Slab"
+    },
+    {
+      "id": "minecraft:gray_wool_stairs",
+      "material": "GRAY_WOOL_STAIRS",
+      "displayName": "Gray Wool Stairs"
+    },
+    {
       "id": "minecraft:green_banner",
       "material": "GREEN_BANNER",
       "displayName": "Green Banner"
@@ -3000,6 +3260,21 @@
       "id": "minecraft:green_concrete_powder",
       "material": "GREEN_CONCRETE_POWDER",
       "displayName": "Green Concrete Powder"
+    },
+    {
+      "id": "minecraft:green_concrete_slab",
+      "material": "GREEN_CONCRETE_SLAB",
+      "displayName": "Green Concrete Slab"
+    },
+    {
+      "id": "minecraft:green_concrete_stairs",
+      "material": "GREEN_CONCRETE_STAIRS",
+      "displayName": "Green Concrete Stairs"
+    },
+    {
+      "id": "minecraft:green_cushion",
+      "material": "GREEN_CUSHION",
+      "displayName": "Green Cushion"
     },
     {
       "id": "minecraft:green_dye",
@@ -3040,6 +3315,16 @@
       "id": "minecraft:green_wool",
       "material": "GREEN_WOOL",
       "displayName": "Green Wool"
+    },
+    {
+      "id": "minecraft:green_wool_slab",
+      "material": "GREEN_WOOL_SLAB",
+      "displayName": "Green Wool Slab"
+    },
+    {
+      "id": "minecraft:green_wool_stairs",
+      "material": "GREEN_WOOL_STAIRS",
+      "displayName": "Green Wool Stairs"
     },
     {
       "id": "minecraft:grindstone",
@@ -3165,6 +3450,21 @@
       "id": "minecraft:ice",
       "material": "ICE",
       "displayName": "Ice"
+    },
+    {
+      "id": "minecraft:ice_ball",
+      "material": "ICE_BALL",
+      "displayName": "Ice Ball"
+    },
+    {
+      "id": "minecraft:ice_crystal",
+      "material": "ICE_CRYSTAL",
+      "displayName": "Ice Crystal"
+    },
+    {
+      "id": "minecraft:icicle",
+      "material": "ICICLE",
+      "displayName": "Icicle"
     },
     {
       "id": "minecraft:infested_chiseled_stone_bricks",
@@ -3377,6 +3677,11 @@
       "displayName": "Jungle Pressure Plate"
     },
     {
+      "id": "minecraft:jungle_pyramid_map",
+      "material": "JUNGLE_PYRAMID_MAP",
+      "displayName": "Jungle Pyramid Map"
+    },
+    {
       "id": "minecraft:jungle_sapling",
       "material": "JUNGLE_SAPLING",
       "displayName": "Jungle Sapling"
@@ -3537,6 +3842,21 @@
       "displayName": "Light Blue Concrete Powder"
     },
     {
+      "id": "minecraft:light_blue_concrete_slab",
+      "material": "LIGHT_BLUE_CONCRETE_SLAB",
+      "displayName": "Light Blue Concrete Slab"
+    },
+    {
+      "id": "minecraft:light_blue_concrete_stairs",
+      "material": "LIGHT_BLUE_CONCRETE_STAIRS",
+      "displayName": "Light Blue Concrete Stairs"
+    },
+    {
+      "id": "minecraft:light_blue_cushion",
+      "material": "LIGHT_BLUE_CUSHION",
+      "displayName": "Light Blue Cushion"
+    },
+    {
       "id": "minecraft:light_blue_dye",
       "material": "LIGHT_BLUE_DYE",
       "displayName": "Light Blue Dye"
@@ -3577,6 +3897,16 @@
       "displayName": "Light Blue Wool"
     },
     {
+      "id": "minecraft:light_blue_wool_slab",
+      "material": "LIGHT_BLUE_WOOL_SLAB",
+      "displayName": "Light Blue Wool Slab"
+    },
+    {
+      "id": "minecraft:light_blue_wool_stairs",
+      "material": "LIGHT_BLUE_WOOL_STAIRS",
+      "displayName": "Light Blue Wool Stairs"
+    },
+    {
       "id": "minecraft:light_gray_banner",
       "material": "LIGHT_GRAY_BANNER",
       "displayName": "Light Gray Banner"
@@ -3610,6 +3940,21 @@
       "id": "minecraft:light_gray_concrete_powder",
       "material": "LIGHT_GRAY_CONCRETE_POWDER",
       "displayName": "Light Gray Concrete Powder"
+    },
+    {
+      "id": "minecraft:light_gray_concrete_slab",
+      "material": "LIGHT_GRAY_CONCRETE_SLAB",
+      "displayName": "Light Gray Concrete Slab"
+    },
+    {
+      "id": "minecraft:light_gray_concrete_stairs",
+      "material": "LIGHT_GRAY_CONCRETE_STAIRS",
+      "displayName": "Light Gray Concrete Stairs"
+    },
+    {
+      "id": "minecraft:light_gray_cushion",
+      "material": "LIGHT_GRAY_CUSHION",
+      "displayName": "Light Gray Cushion"
     },
     {
       "id": "minecraft:light_gray_dye",
@@ -3650,6 +3995,16 @@
       "id": "minecraft:light_gray_wool",
       "material": "LIGHT_GRAY_WOOL",
       "displayName": "Light Gray Wool"
+    },
+    {
+      "id": "minecraft:light_gray_wool_slab",
+      "material": "LIGHT_GRAY_WOOL_SLAB",
+      "displayName": "Light Gray Wool Slab"
+    },
+    {
+      "id": "minecraft:light_gray_wool_stairs",
+      "material": "LIGHT_GRAY_WOOL_STAIRS",
+      "displayName": "Light Gray Wool Stairs"
     },
     {
       "id": "minecraft:light_weighted_pressure_plate",
@@ -3712,6 +4067,21 @@
       "displayName": "Lime Concrete Powder"
     },
     {
+      "id": "minecraft:lime_concrete_slab",
+      "material": "LIME_CONCRETE_SLAB",
+      "displayName": "Lime Concrete Slab"
+    },
+    {
+      "id": "minecraft:lime_concrete_stairs",
+      "material": "LIME_CONCRETE_STAIRS",
+      "displayName": "Lime Concrete Stairs"
+    },
+    {
+      "id": "minecraft:lime_cushion",
+      "material": "LIME_CUSHION",
+      "displayName": "Lime Cushion"
+    },
+    {
       "id": "minecraft:lime_dye",
       "material": "LIME_DYE",
       "displayName": "Lime Dye"
@@ -3750,6 +4120,16 @@
       "id": "minecraft:lime_wool",
       "material": "LIME_WOOL",
       "displayName": "Lime Wool"
+    },
+    {
+      "id": "minecraft:lime_wool_slab",
+      "material": "LIME_WOOL_SLAB",
+      "displayName": "Lime Wool Slab"
+    },
+    {
+      "id": "minecraft:lime_wool_stairs",
+      "material": "LIME_WOOL_STAIRS",
+      "displayName": "Lime Wool Stairs"
     },
     {
       "id": "minecraft:lingering_potion",
@@ -3812,6 +4192,21 @@
       "displayName": "Magenta Concrete Powder"
     },
     {
+      "id": "minecraft:magenta_concrete_slab",
+      "material": "MAGENTA_CONCRETE_SLAB",
+      "displayName": "Magenta Concrete Slab"
+    },
+    {
+      "id": "minecraft:magenta_concrete_stairs",
+      "material": "MAGENTA_CONCRETE_STAIRS",
+      "displayName": "Magenta Concrete Stairs"
+    },
+    {
+      "id": "minecraft:magenta_cushion",
+      "material": "MAGENTA_CUSHION",
+      "displayName": "Magenta Cushion"
+    },
+    {
       "id": "minecraft:magenta_dye",
       "material": "MAGENTA_DYE",
       "displayName": "Magenta Dye"
@@ -3850,6 +4245,16 @@
       "id": "minecraft:magenta_wool",
       "material": "MAGENTA_WOOL",
       "displayName": "Magenta Wool"
+    },
+    {
+      "id": "minecraft:magenta_wool_slab",
+      "material": "MAGENTA_WOOL_SLAB",
+      "displayName": "Magenta Wool Slab"
+    },
+    {
+      "id": "minecraft:magenta_wool_stairs",
+      "material": "MAGENTA_WOOL_STAIRS",
+      "displayName": "Magenta Wool Stairs"
     },
     {
       "id": "minecraft:magma_block",
@@ -4147,6 +4552,11 @@
       "displayName": "Music Disc"
     },
     {
+      "id": "minecraft:music_disc_bounce",
+      "material": "MUSIC_DISC_BOUNCE",
+      "displayName": "Music Disc"
+    },
+    {
       "id": "minecraft:music_disc_cat",
       "material": "MUSIC_DISC_CAT",
       "displayName": "Music Disc"
@@ -4169,6 +4579,11 @@
     {
       "id": "minecraft:music_disc_far",
       "material": "MUSIC_DISC_FAR",
+      "displayName": "Music Disc"
+    },
+    {
+      "id": "minecraft:music_disc_flurry",
+      "material": "MUSIC_DISC_FLURRY",
       "displayName": "Music Disc"
     },
     {
@@ -4497,6 +4912,11 @@
       "displayName": "Obsidian"
     },
     {
+      "id": "minecraft:ocean_monument_map",
+      "material": "OCEAN_MONUMENT_MAP",
+      "displayName": "Ocean Monument Map"
+    },
+    {
       "id": "minecraft:ocelot_spawn_egg",
       "material": "OCELOT_SPAWN_EGG",
       "displayName": "Ocelot Spawn Egg"
@@ -4557,6 +4977,21 @@
       "displayName": "Orange Concrete Powder"
     },
     {
+      "id": "minecraft:orange_concrete_slab",
+      "material": "ORANGE_CONCRETE_SLAB",
+      "displayName": "Orange Concrete Slab"
+    },
+    {
+      "id": "minecraft:orange_concrete_stairs",
+      "material": "ORANGE_CONCRETE_STAIRS",
+      "displayName": "Orange Concrete Stairs"
+    },
+    {
+      "id": "minecraft:orange_cushion",
+      "material": "ORANGE_CUSHION",
+      "displayName": "Orange Cushion"
+    },
+    {
       "id": "minecraft:orange_dye",
       "material": "ORANGE_DYE",
       "displayName": "Orange Dye"
@@ -4570,6 +5005,11 @@
       "id": "minecraft:orange_harness",
       "material": "ORANGE_HARNESS",
       "displayName": "Orange Harness"
+    },
+    {
+      "id": "minecraft:orange_poplar_leaves",
+      "material": "ORANGE_POPLAR_LEAVES",
+      "displayName": "Orange Poplar Leaves"
     },
     {
       "id": "minecraft:orange_shulker_box",
@@ -4600,6 +5040,16 @@
       "id": "minecraft:orange_wool",
       "material": "ORANGE_WOOL",
       "displayName": "Orange Wool"
+    },
+    {
+      "id": "minecraft:orange_wool_slab",
+      "material": "ORANGE_WOOL_SLAB",
+      "displayName": "Orange Wool Slab"
+    },
+    {
+      "id": "minecraft:orange_wool_stairs",
+      "material": "ORANGE_WOOL_STAIRS",
+      "displayName": "Orange Wool Stairs"
     },
     {
       "id": "minecraft:oxeye_daisy",
@@ -4685,6 +5135,26 @@
       "id": "minecraft:packed_ice",
       "material": "PACKED_ICE",
       "displayName": "Packed Ice"
+    },
+    {
+      "id": "minecraft:packed_ice_brick_slab",
+      "material": "PACKED_ICE_BRICK_SLAB",
+      "displayName": "Packed Ice Brick Slab"
+    },
+    {
+      "id": "minecraft:packed_ice_brick_stairs",
+      "material": "PACKED_ICE_BRICK_STAIRS",
+      "displayName": "Packed Ice Brick Stairs"
+    },
+    {
+      "id": "minecraft:packed_ice_brick_wall",
+      "material": "PACKED_ICE_BRICK_WALL",
+      "displayName": "Packed Ice Brick Wall"
+    },
+    {
+      "id": "minecraft:packed_ice_bricks",
+      "material": "PACKED_ICE_BRICKS",
+      "displayName": "Packed Ice Bricks"
     },
     {
       "id": "minecraft:packed_mud",
@@ -4907,6 +5377,21 @@
       "displayName": "Pink Concrete Powder"
     },
     {
+      "id": "minecraft:pink_concrete_slab",
+      "material": "PINK_CONCRETE_SLAB",
+      "displayName": "Pink Concrete Slab"
+    },
+    {
+      "id": "minecraft:pink_concrete_stairs",
+      "material": "PINK_CONCRETE_STAIRS",
+      "displayName": "Pink Concrete Stairs"
+    },
+    {
+      "id": "minecraft:pink_cushion",
+      "material": "PINK_CUSHION",
+      "displayName": "Pink Cushion"
+    },
+    {
       "id": "minecraft:pink_dye",
       "material": "PINK_DYE",
       "displayName": "Pink Dye"
@@ -4957,6 +5442,16 @@
       "displayName": "Pink Wool"
     },
     {
+      "id": "minecraft:pink_wool_slab",
+      "material": "PINK_WOOL_SLAB",
+      "displayName": "Pink Wool Slab"
+    },
+    {
+      "id": "minecraft:pink_wool_stairs",
+      "material": "PINK_WOOL_STAIRS",
+      "displayName": "Pink Wool Stairs"
+    },
+    {
       "id": "minecraft:piston",
       "material": "PISTON",
       "displayName": "Piston"
@@ -4970,6 +5465,11 @@
       "id": "minecraft:pitcher_pod",
       "material": "PITCHER_POD",
       "displayName": "Pitcher Pod"
+    },
+    {
+      "id": "minecraft:plains_village_map",
+      "material": "PLAINS_VILLAGE_MAP",
+      "displayName": "Plains Village Map"
     },
     {
       "id": "minecraft:player_head",
@@ -5072,6 +5572,66 @@
       "displayName": "Polished Blackstone Wall"
     },
     {
+      "id": "minecraft:polished_calcite",
+      "material": "POLISHED_CALCITE",
+      "displayName": "Polished Calcite"
+    },
+    {
+      "id": "minecraft:polished_calcite_brick_slab",
+      "material": "POLISHED_CALCITE_BRICK_SLAB",
+      "displayName": "Polished Calcite Brick Slab"
+    },
+    {
+      "id": "minecraft:polished_calcite_brick_stairs",
+      "material": "POLISHED_CALCITE_BRICK_STAIRS",
+      "displayName": "Polished Calcite Brick Stairs"
+    },
+    {
+      "id": "minecraft:polished_calcite_brick_wall",
+      "material": "POLISHED_CALCITE_BRICK_WALL",
+      "displayName": "Polished Calcite Brick Wall"
+    },
+    {
+      "id": "minecraft:polished_calcite_bricks",
+      "material": "POLISHED_CALCITE_BRICKS",
+      "displayName": "Polished Calcite Bricks"
+    },
+    {
+      "id": "minecraft:polished_calcite_slab",
+      "material": "POLISHED_CALCITE_SLAB",
+      "displayName": "Polished Calcite Slab"
+    },
+    {
+      "id": "minecraft:polished_calcite_stairs",
+      "material": "POLISHED_CALCITE_STAIRS",
+      "displayName": "Polished Calcite Stairs"
+    },
+    {
+      "id": "minecraft:polished_calcite_wall",
+      "material": "POLISHED_CALCITE_WALL",
+      "displayName": "Polished Calcite Wall"
+    },
+    {
+      "id": "minecraft:polished_cinnabar",
+      "material": "POLISHED_CINNABAR",
+      "displayName": "Polished Cinnabar"
+    },
+    {
+      "id": "minecraft:polished_cinnabar_slab",
+      "material": "POLISHED_CINNABAR_SLAB",
+      "displayName": "Polished Cinnabar Slab"
+    },
+    {
+      "id": "minecraft:polished_cinnabar_stairs",
+      "material": "POLISHED_CINNABAR_STAIRS",
+      "displayName": "Polished Cinnabar Stairs"
+    },
+    {
+      "id": "minecraft:polished_cinnabar_wall",
+      "material": "POLISHED_CINNABAR_WALL",
+      "displayName": "Polished Cinnabar Wall"
+    },
+    {
       "id": "minecraft:polished_deepslate",
       "material": "POLISHED_DEEPSLATE",
       "displayName": "Polished Deepslate"
@@ -5122,6 +5682,26 @@
       "displayName": "Polished Granite Stairs"
     },
     {
+      "id": "minecraft:polished_sulfur",
+      "material": "POLISHED_SULFUR",
+      "displayName": "Polished Sulfur"
+    },
+    {
+      "id": "minecraft:polished_sulfur_slab",
+      "material": "POLISHED_SULFUR_SLAB",
+      "displayName": "Polished Sulfur Slab"
+    },
+    {
+      "id": "minecraft:polished_sulfur_stairs",
+      "material": "POLISHED_SULFUR_STAIRS",
+      "displayName": "Polished Sulfur Stairs"
+    },
+    {
+      "id": "minecraft:polished_sulfur_wall",
+      "material": "POLISHED_SULFUR_WALL",
+      "displayName": "Polished Sulfur Wall"
+    },
+    {
       "id": "minecraft:polished_tuff",
       "material": "POLISHED_TUFF",
       "displayName": "Polished Tuff"
@@ -5142,6 +5722,91 @@
       "displayName": "Polished Tuff Wall"
     },
     {
+      "id": "minecraft:poplar_boat",
+      "material": "POPLAR_BOAT",
+      "displayName": "Poplar Boat"
+    },
+    {
+      "id": "minecraft:poplar_chest_boat",
+      "material": "POPLAR_CHEST_BOAT",
+      "displayName": "Poplar Boat with Chest"
+    },
+    {
+      "id": "minecraft:poplar_button",
+      "material": "POPLAR_BUTTON",
+      "displayName": "Poplar Button"
+    },
+    {
+      "id": "minecraft:poplar_door",
+      "material": "POPLAR_DOOR",
+      "displayName": "Poplar Door"
+    },
+    {
+      "id": "minecraft:poplar_fence",
+      "material": "POPLAR_FENCE",
+      "displayName": "Poplar Fence"
+    },
+    {
+      "id": "minecraft:poplar_fence_gate",
+      "material": "POPLAR_FENCE_GATE",
+      "displayName": "Poplar Fence Gate"
+    },
+    {
+      "id": "minecraft:poplar_hanging_sign",
+      "material": "POPLAR_HANGING_SIGN",
+      "displayName": "Poplar Hanging Sign"
+    },
+    {
+      "id": "minecraft:poplar_log",
+      "material": "POPLAR_LOG",
+      "displayName": "Poplar Log"
+    },
+    {
+      "id": "minecraft:poplar_planks",
+      "material": "POPLAR_PLANKS",
+      "displayName": "Poplar Planks"
+    },
+    {
+      "id": "minecraft:poplar_pressure_plate",
+      "material": "POPLAR_PRESSURE_PLATE",
+      "displayName": "Poplar Pressure Plate"
+    },
+    {
+      "id": "minecraft:poplar_sapling",
+      "material": "POPLAR_SAPLING",
+      "displayName": "Poplar Sapling"
+    },
+    {
+      "id": "minecraft:poplar_shelf",
+      "material": "POPLAR_SHELF",
+      "displayName": "Poplar Shelf"
+    },
+    {
+      "id": "minecraft:poplar_sign",
+      "material": "POPLAR_SIGN",
+      "displayName": "Poplar Sign"
+    },
+    {
+      "id": "minecraft:poplar_slab",
+      "material": "POPLAR_SLAB",
+      "displayName": "Poplar Slab"
+    },
+    {
+      "id": "minecraft:poplar_stairs",
+      "material": "POPLAR_STAIRS",
+      "displayName": "Poplar Stairs"
+    },
+    {
+      "id": "minecraft:poplar_trapdoor",
+      "material": "POPLAR_TRAPDOOR",
+      "displayName": "Poplar Trapdoor"
+    },
+    {
+      "id": "minecraft:poplar_wood",
+      "material": "POPLAR_WOOD",
+      "displayName": "Poplar Wood"
+    },
+    {
       "id": "minecraft:popped_chorus_fruit",
       "material": "POPPED_CHORUS_FRUIT",
       "displayName": "Popped Chorus Fruit"
@@ -5155,6 +5820,11 @@
       "id": "minecraft:potato",
       "material": "POTATO",
       "displayName": "Potato"
+    },
+    {
+      "id": "minecraft:potent_sulfur",
+      "material": "POTENT_SULFUR",
+      "displayName": "Potent Sulfur"
     },
     {
       "id": "minecraft:potion",
@@ -5282,6 +5952,21 @@
       "displayName": "Purple Concrete Powder"
     },
     {
+      "id": "minecraft:purple_concrete_slab",
+      "material": "PURPLE_CONCRETE_SLAB",
+      "displayName": "Purple Concrete Slab"
+    },
+    {
+      "id": "minecraft:purple_concrete_stairs",
+      "material": "PURPLE_CONCRETE_STAIRS",
+      "displayName": "Purple Concrete Stairs"
+    },
+    {
+      "id": "minecraft:purple_cushion",
+      "material": "PURPLE_CUSHION",
+      "displayName": "Purple Cushion"
+    },
+    {
       "id": "minecraft:purple_dye",
       "material": "PURPLE_DYE",
       "displayName": "Purple Dye"
@@ -5320,6 +6005,16 @@
       "id": "minecraft:purple_wool",
       "material": "PURPLE_WOOL",
       "displayName": "Purple Wool"
+    },
+    {
+      "id": "minecraft:purple_wool_slab",
+      "material": "PURPLE_WOOL_SLAB",
+      "displayName": "Purple Wool Slab"
+    },
+    {
+      "id": "minecraft:purple_wool_stairs",
+      "material": "PURPLE_WOOL_STAIRS",
+      "displayName": "Purple Wool Stairs"
     },
     {
       "id": "minecraft:purpur_block",
@@ -5482,6 +6177,21 @@
       "displayName": "Red Concrete Powder"
     },
     {
+      "id": "minecraft:red_concrete_slab",
+      "material": "RED_CONCRETE_SLAB",
+      "displayName": "Red Concrete Slab"
+    },
+    {
+      "id": "minecraft:red_concrete_stairs",
+      "material": "RED_CONCRETE_STAIRS",
+      "displayName": "Red Concrete Stairs"
+    },
+    {
+      "id": "minecraft:red_cushion",
+      "material": "RED_CUSHION",
+      "displayName": "Red Cushion"
+    },
+    {
       "id": "minecraft:red_dye",
       "material": "RED_DYE",
       "displayName": "Red Dye"
@@ -5527,6 +6237,11 @@
       "displayName": "Red Nether Bricks"
     },
     {
+      "id": "minecraft:red_poplar_leaves",
+      "material": "RED_POPLAR_LEAVES",
+      "displayName": "Red Poplar Leaves"
+    },
+    {
       "id": "minecraft:red_sand",
       "material": "RED_SAND",
       "displayName": "Red Sand"
@@ -5550,6 +6265,11 @@
       "id": "minecraft:red_sandstone_wall",
       "material": "RED_SANDSTONE_WALL",
       "displayName": "Red Sandstone Wall"
+    },
+    {
+      "id": "minecraft:red_shrub",
+      "material": "RED_SHRUB",
+      "displayName": "Red Shrub"
     },
     {
       "id": "minecraft:red_shulker_box",
@@ -5580,6 +6300,16 @@
       "id": "minecraft:red_wool",
       "material": "RED_WOOL",
       "displayName": "Red Wool"
+    },
+    {
+      "id": "minecraft:red_wool_slab",
+      "material": "RED_WOOL_SLAB",
+      "displayName": "Red Wool Slab"
+    },
+    {
+      "id": "minecraft:red_wool_stairs",
+      "material": "RED_WOOL_STAIRS",
+      "displayName": "Red Wool Stairs"
     },
     {
       "id": "minecraft:comparator",
@@ -5702,6 +6432,11 @@
       "displayName": "Sandstone Wall"
     },
     {
+      "id": "minecraft:savanna_village_map",
+      "material": "SAVANNA_VILLAGE_MAP",
+      "displayName": "Savanna Village Map"
+    },
+    {
       "id": "minecraft:scaffolding",
       "material": "SCAFFOLDING",
       "displayName": "Scaffolding"
@@ -5765,6 +6500,11 @@
       "id": "minecraft:sheep_spawn_egg",
       "material": "SHEEP_SPAWN_EGG",
       "displayName": "Sheep Spawn Egg"
+    },
+    {
+      "id": "minecraft:shelf_mushroom",
+      "material": "SHELF_MUSHROOM",
+      "displayName": "Shelf Mushroom"
     },
     {
       "id": "minecraft:shelter_pottery_sherd",
@@ -6047,6 +6787,26 @@
       "displayName": "Snow Block"
     },
     {
+      "id": "minecraft:snow_brick_slab",
+      "material": "SNOW_BRICK_SLAB",
+      "displayName": "Snow Brick Slab"
+    },
+    {
+      "id": "minecraft:snow_brick_stairs",
+      "material": "SNOW_BRICK_STAIRS",
+      "displayName": "Snow Brick Stairs"
+    },
+    {
+      "id": "minecraft:snow_brick_wall",
+      "material": "SNOW_BRICK_WALL",
+      "displayName": "Snow Brick Wall"
+    },
+    {
+      "id": "minecraft:snow_bricks",
+      "material": "SNOW_BRICKS",
+      "displayName": "Snow Bricks"
+    },
+    {
       "id": "minecraft:snow_golem_spawn_egg",
       "material": "SNOW_GOLEM_SPAWN_EGG",
       "displayName": "Snow Golem Spawn Egg"
@@ -6055,6 +6815,11 @@
       "id": "minecraft:snowball",
       "material": "SNOWBALL",
       "displayName": "Snowball"
+    },
+    {
+      "id": "minecraft:snowy_village_map",
+      "material": "SNOWY_VILLAGE_MAP",
+      "displayName": "Snowy Village Map"
     },
     {
       "id": "minecraft:soul_campfire",
@@ -6307,6 +7072,11 @@
       "displayName": "Stonecutter"
     },
     {
+      "id": "minecraft:straw_bed",
+      "material": "STRAW_BED",
+      "displayName": "Straw Bed"
+    },
+    {
       "id": "minecraft:stray_spawn_egg",
       "material": "STRAY_SPAWN_EGG",
       "displayName": "Stray Spawn Egg"
@@ -6412,6 +7182,16 @@
       "displayName": "Stripped Pale Oak Wood"
     },
     {
+      "id": "minecraft:stripped_poplar_log",
+      "material": "STRIPPED_POPLAR_LOG",
+      "displayName": "Stripped Poplar Log"
+    },
+    {
+      "id": "minecraft:stripped_poplar_wood",
+      "material": "STRIPPED_POPLAR_WOOD",
+      "displayName": "Stripped Poplar Wood"
+    },
+    {
       "id": "minecraft:stripped_spruce_log",
       "material": "STRIPPED_SPRUCE_LOG",
       "displayName": "Stripped Spruce Log"
@@ -6442,6 +7222,56 @@
       "displayName": "Sugar Cane"
     },
     {
+      "id": "minecraft:sulfur",
+      "material": "SULFUR",
+      "displayName": "Sulfur"
+    },
+    {
+      "id": "minecraft:sulfur_brick_slab",
+      "material": "SULFUR_BRICK_SLAB",
+      "displayName": "Sulfur Brick Slab"
+    },
+    {
+      "id": "minecraft:sulfur_brick_stairs",
+      "material": "SULFUR_BRICK_STAIRS",
+      "displayName": "Sulfur Brick Stairs"
+    },
+    {
+      "id": "minecraft:sulfur_brick_wall",
+      "material": "SULFUR_BRICK_WALL",
+      "displayName": "Sulfur Brick Wall"
+    },
+    {
+      "id": "minecraft:sulfur_bricks",
+      "material": "SULFUR_BRICKS",
+      "displayName": "Sulfur Bricks"
+    },
+    {
+      "id": "minecraft:sulfur_cube_spawn_egg",
+      "material": "SULFUR_CUBE_SPAWN_EGG",
+      "displayName": "Sulfur Cube Spawn Egg"
+    },
+    {
+      "id": "minecraft:sulfur_slab",
+      "material": "SULFUR_SLAB",
+      "displayName": "Sulfur Slab"
+    },
+    {
+      "id": "minecraft:sulfur_spike",
+      "material": "SULFUR_SPIKE",
+      "displayName": "Sulfur Spike"
+    },
+    {
+      "id": "minecraft:sulfur_stairs",
+      "material": "SULFUR_STAIRS",
+      "displayName": "Sulfur Stairs"
+    },
+    {
+      "id": "minecraft:sulfur_wall",
+      "material": "SULFUR_WALL",
+      "displayName": "Sulfur Wall"
+    },
+    {
       "id": "minecraft:sunflower",
       "material": "SUNFLOWER",
       "displayName": "Sunflower"
@@ -6462,6 +7292,11 @@
       "displayName": "Suspicious Stew"
     },
     {
+      "id": "minecraft:swamp_hut_map",
+      "material": "SWAMP_HUT_MAP",
+      "displayName": "Swamp Hut Map"
+    },
+    {
       "id": "minecraft:sweet_berries",
       "material": "SWEET_BERRIES",
       "displayName": "Sweet Berries"
@@ -6470,6 +7305,11 @@
       "id": "minecraft:tadpole_spawn_egg",
       "material": "TADPOLE_SPAWN_EGG",
       "displayName": "Tadpole Spawn Egg"
+    },
+    {
+      "id": "minecraft:taiga_village_map",
+      "material": "TAIGA_VILLAGE_MAP",
+      "displayName": "Taiga Village Map"
     },
     {
       "id": "minecraft:tall_dry_grass",
@@ -6675,6 +7515,11 @@
       "id": "minecraft:warden_spawn_egg",
       "material": "WARDEN_SPAWN_EGG",
       "displayName": "Warden Spawn Egg"
+    },
+    {
+      "id": "minecraft:warm_ocean_ruins_map",
+      "material": "WARM_OCEAN_RUINS_MAP",
+      "displayName": "Warm Ocean Ruins Map"
     },
     {
       "id": "minecraft:warped_button",
@@ -7207,6 +8052,21 @@
       "displayName": "White Concrete Powder"
     },
     {
+      "id": "minecraft:white_concrete_slab",
+      "material": "WHITE_CONCRETE_SLAB",
+      "displayName": "White Concrete Slab"
+    },
+    {
+      "id": "minecraft:white_concrete_stairs",
+      "material": "WHITE_CONCRETE_STAIRS",
+      "displayName": "White Concrete Stairs"
+    },
+    {
+      "id": "minecraft:white_cushion",
+      "material": "WHITE_CUSHION",
+      "displayName": "White Cushion"
+    },
+    {
       "id": "minecraft:white_dye",
       "material": "WHITE_DYE",
       "displayName": "White Dye"
@@ -7250,6 +8110,16 @@
       "id": "minecraft:white_wool",
       "material": "WHITE_WOOL",
       "displayName": "White Wool"
+    },
+    {
+      "id": "minecraft:white_wool_slab",
+      "material": "WHITE_WOOL_SLAB",
+      "displayName": "White Wool Slab"
+    },
+    {
+      "id": "minecraft:white_wool_stairs",
+      "material": "WHITE_WOOL_STAIRS",
+      "displayName": "White Wool Stairs"
     },
     {
       "id": "minecraft:wildflowers",
@@ -7327,6 +8197,11 @@
       "displayName": "Wooden Sword"
     },
     {
+      "id": "minecraft:woodland_mansion_map",
+      "material": "WOODLAND_MANSION_MAP",
+      "displayName": "Woodland Mansion Map"
+    },
+    {
       "id": "minecraft:written_book",
       "material": "WRITTEN_BOOK",
       "displayName": "Written Book"
@@ -7367,6 +8242,21 @@
       "displayName": "Yellow Concrete Powder"
     },
     {
+      "id": "minecraft:yellow_concrete_slab",
+      "material": "YELLOW_CONCRETE_SLAB",
+      "displayName": "Yellow Concrete Slab"
+    },
+    {
+      "id": "minecraft:yellow_concrete_stairs",
+      "material": "YELLOW_CONCRETE_STAIRS",
+      "displayName": "Yellow Concrete Stairs"
+    },
+    {
+      "id": "minecraft:yellow_cushion",
+      "material": "YELLOW_CUSHION",
+      "displayName": "Yellow Cushion"
+    },
+    {
       "id": "minecraft:yellow_dye",
       "material": "YELLOW_DYE",
       "displayName": "Yellow Dye"
@@ -7380,6 +8270,11 @@
       "id": "minecraft:yellow_harness",
       "material": "YELLOW_HARNESS",
       "displayName": "Yellow Harness"
+    },
+    {
+      "id": "minecraft:yellow_poplar_leaves",
+      "material": "YELLOW_POPLAR_LEAVES",
+      "displayName": "Yellow Poplar Leaves"
     },
     {
       "id": "minecraft:yellow_shulker_box",
@@ -7405,6 +8300,16 @@
       "id": "minecraft:yellow_wool",
       "material": "YELLOW_WOOL",
       "displayName": "Yellow Wool"
+    },
+    {
+      "id": "minecraft:yellow_wool_slab",
+      "material": "YELLOW_WOOL_SLAB",
+      "displayName": "Yellow Wool Slab"
+    },
+    {
+      "id": "minecraft:yellow_wool_stairs",
+      "material": "YELLOW_WOOL_STAIRS",
+      "displayName": "Yellow Wool Stairs"
     },
     {
       "id": "minecraft:zoglin_spawn_egg",

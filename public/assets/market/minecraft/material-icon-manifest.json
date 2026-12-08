@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "minecraftVersion": "1.21.11",
+  "minecraftVersion": "26.4",
   "fallback": {
     "layers": [
       {
@@ -14409,6 +14409,1806 @@
         }
       ],
       "resolution": "DIRECT_OFFICIAL_TEXTURE"
+    },
+    "ABANDONED_CAMP_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/abandoned_camp_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/abandoned_camp_map"
+    },
+    "BLACK_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/black_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/black_concrete_slab"
+    },
+    "BLACK_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/black_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/black_concrete_stairs"
+    },
+    "BLACK_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/black_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/black_cushion"
+    },
+    "BLACK_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/black_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/black_wool_slab"
+    },
+    "BLACK_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/black_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/black_wool_stairs"
+    },
+    "BLUE_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/blue_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/blue_concrete_slab"
+    },
+    "BLUE_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/blue_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/blue_concrete_stairs"
+    },
+    "BLUE_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/blue_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/blue_cushion"
+    },
+    "BLUE_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/blue_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/blue_wool_slab"
+    },
+    "BLUE_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/blue_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/blue_wool_stairs"
+    },
+    "BRITTLE_ICE": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/brittle_ice.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/brittle_ice_0"
+    },
+    "BROWN_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/brown_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/brown_concrete_slab"
+    },
+    "BROWN_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/brown_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/brown_concrete_stairs"
+    },
+    "BROWN_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/brown_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/brown_cushion"
+    },
+    "BROWN_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/brown_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/brown_wool_slab"
+    },
+    "BROWN_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/brown_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/brown_wool_stairs"
+    },
+    "BURIED_ANCIENT_CITY_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/buried_ancient_city_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/buried_ancient_city_map"
+    },
+    "BURIED_MINESHAFT_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/buried_mineshaft_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/buried_mineshaft_map"
+    },
+    "BURIED_TREASURE_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/buried_treasure_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/buried_treasure_map"
+    },
+    "BURIED_TRIAL_CHAMBERS_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/buried_trial_chambers_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/buried_trial_chambers_map"
+    },
+    "CALCITE_PILLAR": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/calcite_pillar.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/calcite_pillar"
+    },
+    "CALCITE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/calcite_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/calcite_slab"
+    },
+    "CALCITE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/calcite_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/calcite_stairs"
+    },
+    "CALCITE_WALL": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/calcite_wall.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/calcite_wall_inventory"
+    },
+    "CHISELED_CINNABAR": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/chiseled_cinnabar.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/chiseled_cinnabar"
+    },
+    "CHISELED_PACKED_ICE": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/chiseled_packed_ice.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/chiseled_packed_ice"
+    },
+    "CHISELED_SOULSHALE": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/chiseled_soulshale.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/chiseled_soulshale"
+    },
+    "CHISELED_SULFUR": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/chiseled_sulfur.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/chiseled_sulfur"
+    },
+    "CINNABAR": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/cinnabar.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/cinnabar"
+    },
+    "CINNABAR_BRICK_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/cinnabar_brick_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/cinnabar_brick_slab"
+    },
+    "CINNABAR_BRICK_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/cinnabar_brick_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/cinnabar_brick_stairs"
+    },
+    "CINNABAR_BRICK_WALL": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/cinnabar_brick_wall.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/cinnabar_brick_wall_inventory"
+    },
+    "CINNABAR_BRICKS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/cinnabar_bricks.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/cinnabar_bricks"
+    },
+    "CINNABAR_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/cinnabar_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/cinnabar_slab"
+    },
+    "CINNABAR_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/cinnabar_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/cinnabar_stairs"
+    },
+    "CINNABAR_WALL": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/cinnabar_wall.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/cinnabar_wall_inventory"
+    },
+    "CYAN_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/cyan_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/cyan_concrete_slab"
+    },
+    "CYAN_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/cyan_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/cyan_concrete_stairs"
+    },
+    "CYAN_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/cyan_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/cyan_cushion"
+    },
+    "CYAN_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/cyan_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/cyan_wool_slab"
+    },
+    "CYAN_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/cyan_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/cyan_wool_stairs"
+    },
+    "DESERT_PYRAMID_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/desert_pyramid_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/desert_pyramid_map"
+    },
+    "DESERT_VILLAGE_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/desert_village_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/desert_village_map"
+    },
+    "FROSTBITE_SPAWN_EGG": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/frostbite_spawn_egg.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/frostbite_spawn_egg"
+    },
+    "GOLDEN_DANDELION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/golden_dandelion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/golden_dandelion"
+    },
+    "GRAY_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/gray_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/gray_concrete_slab"
+    },
+    "GRAY_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/gray_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/gray_concrete_stairs"
+    },
+    "GRAY_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/gray_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/gray_cushion"
+    },
+    "GRAY_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/gray_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/gray_wool_slab"
+    },
+    "GRAY_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/gray_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/gray_wool_stairs"
+    },
+    "GREEN_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/green_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/green_concrete_slab"
+    },
+    "GREEN_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/green_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/green_concrete_stairs"
+    },
+    "GREEN_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/green_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/green_cushion"
+    },
+    "GREEN_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/green_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/green_wool_slab"
+    },
+    "GREEN_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/green_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/green_wool_stairs"
+    },
+    "ICE_BALL": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/ice_ball.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/ice_ball"
+    },
+    "ICE_CRYSTAL": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/ice_crystal.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/ice_crystal"
+    },
+    "ICICLE": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/icicle.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/icicle"
+    },
+    "JUNGLE_PYRAMID_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/jungle_pyramid_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/jungle_pyramid_map"
+    },
+    "LIGHT_BLUE_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/light_blue_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/light_blue_concrete_slab"
+    },
+    "LIGHT_BLUE_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/light_blue_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/light_blue_concrete_stairs"
+    },
+    "LIGHT_BLUE_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/light_blue_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/light_blue_cushion"
+    },
+    "LIGHT_BLUE_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/light_blue_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/light_blue_wool_slab"
+    },
+    "LIGHT_BLUE_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/light_blue_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/light_blue_wool_stairs"
+    },
+    "LIGHT_GRAY_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/light_gray_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/light_gray_concrete_slab"
+    },
+    "LIGHT_GRAY_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/light_gray_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/light_gray_concrete_stairs"
+    },
+    "LIGHT_GRAY_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/light_gray_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/light_gray_cushion"
+    },
+    "LIGHT_GRAY_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/light_gray_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/light_gray_wool_slab"
+    },
+    "LIGHT_GRAY_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/light_gray_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/light_gray_wool_stairs"
+    },
+    "LIME_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/lime_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/lime_concrete_slab"
+    },
+    "LIME_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/lime_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/lime_concrete_stairs"
+    },
+    "LIME_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/lime_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/lime_cushion"
+    },
+    "LIME_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/lime_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/lime_wool_slab"
+    },
+    "LIME_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/lime_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/lime_wool_stairs"
+    },
+    "MAGENTA_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/magenta_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/magenta_concrete_slab"
+    },
+    "MAGENTA_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/magenta_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/magenta_concrete_stairs"
+    },
+    "MAGENTA_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/magenta_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/magenta_cushion"
+    },
+    "MAGENTA_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/magenta_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/magenta_wool_slab"
+    },
+    "MAGENTA_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/magenta_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/magenta_wool_stairs"
+    },
+    "MUSIC_DISC_BOUNCE": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/music_disc_bounce.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/music_disc_bounce"
+    },
+    "MUSIC_DISC_FLURRY": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/music_disc_flurry.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/music_disc_flurry"
+    },
+    "OCEAN_MONUMENT_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/ocean_monument_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/ocean_monument_map"
+    },
+    "ORANGE_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/orange_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/orange_concrete_slab"
+    },
+    "ORANGE_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/orange_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/orange_concrete_stairs"
+    },
+    "ORANGE_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/orange_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/orange_cushion"
+    },
+    "ORANGE_POPLAR_LEAVES": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/orange_poplar_leaves.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/orange_poplar_leaves"
+    },
+    "ORANGE_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/orange_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/orange_wool_slab"
+    },
+    "ORANGE_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/orange_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/orange_wool_stairs"
+    },
+    "PACKED_ICE_BRICK_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/packed_ice_brick_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/packed_ice_brick_slab"
+    },
+    "PACKED_ICE_BRICK_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/packed_ice_brick_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/packed_ice_brick_stairs"
+    },
+    "PACKED_ICE_BRICK_WALL": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/packed_ice_brick_wall.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/packed_ice_brick_wall_inventory"
+    },
+    "PACKED_ICE_BRICKS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/packed_ice_bricks.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/packed_ice_bricks"
+    },
+    "PINK_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/pink_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/pink_concrete_slab"
+    },
+    "PINK_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/pink_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/pink_concrete_stairs"
+    },
+    "PINK_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/pink_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/pink_cushion"
+    },
+    "PINK_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/pink_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/pink_wool_slab"
+    },
+    "PINK_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/pink_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/pink_wool_stairs"
+    },
+    "PLAINS_VILLAGE_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/plains_village_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/plains_village_map"
+    },
+    "POLISHED_CALCITE": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_calcite.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_calcite"
+    },
+    "POLISHED_CALCITE_BRICK_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_calcite_brick_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_calcite_brick_slab"
+    },
+    "POLISHED_CALCITE_BRICK_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_calcite_brick_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_calcite_brick_stairs"
+    },
+    "POLISHED_CALCITE_BRICK_WALL": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_calcite_brick_wall.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_calcite_brick_wall_inventory"
+    },
+    "POLISHED_CALCITE_BRICKS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_calcite_bricks.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_calcite_bricks"
+    },
+    "POLISHED_CALCITE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_calcite_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_calcite_slab"
+    },
+    "POLISHED_CALCITE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_calcite_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_calcite_stairs"
+    },
+    "POLISHED_CALCITE_WALL": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_calcite_wall.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_calcite_wall_inventory"
+    },
+    "POLISHED_CINNABAR": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_cinnabar.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_cinnabar"
+    },
+    "POLISHED_CINNABAR_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_cinnabar_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_cinnabar_slab"
+    },
+    "POLISHED_CINNABAR_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_cinnabar_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_cinnabar_stairs"
+    },
+    "POLISHED_CINNABAR_WALL": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_cinnabar_wall.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_cinnabar_wall_inventory"
+    },
+    "POLISHED_SULFUR": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_sulfur.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_sulfur"
+    },
+    "POLISHED_SULFUR_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_sulfur_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_sulfur_slab"
+    },
+    "POLISHED_SULFUR_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_sulfur_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_sulfur_stairs"
+    },
+    "POLISHED_SULFUR_WALL": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/polished_sulfur_wall.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/polished_sulfur_wall_inventory"
+    },
+    "POPLAR_BOAT": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_boat.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/poplar_boat"
+    },
+    "POPLAR_BUTTON": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_button.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/poplar_button_inventory"
+    },
+    "POPLAR_CHEST_BOAT": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_chest_boat.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/poplar_chest_boat"
+    },
+    "POPLAR_DOOR": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_door.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/poplar_door"
+    },
+    "POPLAR_FENCE": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_fence.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/poplar_fence_inventory"
+    },
+    "POPLAR_FENCE_GATE": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_fence_gate.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/poplar_fence_gate"
+    },
+    "POPLAR_HANGING_SIGN": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_hanging_sign.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/poplar_hanging_sign"
+    },
+    "POPLAR_PLANKS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_planks.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/poplar_planks"
+    },
+    "POPLAR_PRESSURE_PLATE": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_pressure_plate.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/poplar_pressure_plate"
+    },
+    "POPLAR_SAPLING": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_sapling.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/poplar_sapling"
+    },
+    "POPLAR_SHELF": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_shelf.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/poplar_shelf_inventory"
+    },
+    "POPLAR_SIGN": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_sign.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/poplar_sign"
+    },
+    "POPLAR_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/poplar_slab"
+    },
+    "POPLAR_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/poplar_stairs"
+    },
+    "POPLAR_TRAPDOOR": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_trapdoor.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/poplar_trapdoor_bottom"
+    },
+    "POPLAR_WOOD": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/poplar_wood.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/poplar_wood"
+    },
+    "POTENT_SULFUR": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/potent_sulfur.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/potent_sulfur"
+    },
+    "PURPLE_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/purple_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/purple_concrete_slab"
+    },
+    "PURPLE_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/purple_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/purple_concrete_stairs"
+    },
+    "PURPLE_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/purple_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/purple_cushion"
+    },
+    "PURPLE_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/purple_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/purple_wool_slab"
+    },
+    "PURPLE_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/purple_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/purple_wool_stairs"
+    },
+    "RED_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/red_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/red_concrete_slab"
+    },
+    "RED_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/red_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/red_concrete_stairs"
+    },
+    "RED_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/red_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/red_cushion"
+    },
+    "RED_POPLAR_LEAVES": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/red_poplar_leaves.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/red_poplar_leaves"
+    },
+    "RED_SHRUB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/red_shrub.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/red_shrub"
+    },
+    "RED_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/red_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/red_wool_slab"
+    },
+    "RED_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/red_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/red_wool_stairs"
+    },
+    "SAVANNA_VILLAGE_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/savanna_village_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/savanna_village_map"
+    },
+    "SHELF_MUSHROOM": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/shelf_mushroom.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/shelf_mushroom_stage0"
+    },
+    "SNOW_BRICK_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/snow_brick_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/snow_brick_slab"
+    },
+    "SNOW_BRICK_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/snow_brick_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/snow_brick_stairs"
+    },
+    "SNOW_BRICK_WALL": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/snow_brick_wall.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/snow_brick_wall_inventory"
+    },
+    "SNOW_BRICKS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/snow_bricks.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/snow_bricks"
+    },
+    "SNOWY_VILLAGE_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/snowy_village_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/snowy_village_map"
+    },
+    "STRAW_BED": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/straw_bed.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/straw_bed"
+    },
+    "STRIPPED_POPLAR_LOG": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/stripped_poplar_log.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/stripped_poplar_log"
+    },
+    "STRIPPED_POPLAR_WOOD": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/stripped_poplar_wood.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/stripped_poplar_wood"
+    },
+    "SULFUR": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/sulfur.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/sulfur"
+    },
+    "SULFUR_BRICK_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/sulfur_brick_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/sulfur_brick_slab"
+    },
+    "SULFUR_BRICK_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/sulfur_brick_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/sulfur_brick_stairs"
+    },
+    "SULFUR_BRICK_WALL": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/sulfur_brick_wall.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/sulfur_brick_wall_inventory"
+    },
+    "SULFUR_BRICKS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/sulfur_bricks.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/sulfur_bricks"
+    },
+    "SULFUR_CUBE_BUCKET": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/sulfur_cube_bucket.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/sulfur_cube_bucket"
+    },
+    "SULFUR_CUBE_SPAWN_EGG": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/sulfur_cube_spawn_egg.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/sulfur_cube_spawn_egg"
+    },
+    "SULFUR_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/sulfur_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/sulfur_slab"
+    },
+    "SULFUR_SPIKE": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/sulfur_spike.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/sulfur_spike"
+    },
+    "SULFUR_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/sulfur_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/sulfur_stairs"
+    },
+    "SULFUR_WALL": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/sulfur_wall.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/sulfur_wall_inventory"
+    },
+    "SWAMP_HUT_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/swamp_hut_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/swamp_hut_map"
+    },
+    "TAIGA_VILLAGE_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/taiga_village_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/taiga_village_map"
+    },
+    "WARM_OCEAN_RUINS_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/warm_ocean_ruins_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/warm_ocean_ruins_map"
+    },
+    "WHITE_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/white_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/white_concrete_slab"
+    },
+    "WHITE_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/white_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/white_concrete_stairs"
+    },
+    "WHITE_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/white_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/white_cushion"
+    },
+    "WHITE_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/white_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/white_wool_slab"
+    },
+    "WHITE_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/white_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/white_wool_stairs"
+    },
+    "WOODLAND_MANSION_MAP": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/woodland_mansion_map.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/woodland_mansion_map"
+    },
+    "YELLOW_CONCRETE_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/yellow_concrete_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/yellow_concrete_slab"
+    },
+    "YELLOW_CONCRETE_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/yellow_concrete_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/yellow_concrete_stairs"
+    },
+    "YELLOW_CUSHION": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/yellow_cushion.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/yellow_cushion"
+    },
+    "YELLOW_POPLAR_LEAVES": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/yellow_poplar_leaves.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/yellow_poplar_leaves"
+    },
+    "YELLOW_WOOL_SLAB": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/yellow_wool_slab.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/yellow_wool_slab"
+    },
+    "YELLOW_WOOL_STAIRS": {
+      "layers": [
+        {
+          "src": "minecraft/vanilla/textures/generated/java26/yellow_wool_stairs.png",
+          "rasterSize": 64
+        }
+      ],
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "block/yellow_wool_stairs"
     }
   },
   "gui": {

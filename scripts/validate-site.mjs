@@ -161,7 +161,7 @@ if (fixture.stalls.length !== layout.stalls.length || layout.stalls.some(stall =
   return !demo || demo.buildingId !== stall.buildingId || demo.floor !== stall.floor;
 })) errors.push("market: local fixture does not match the map stalls");
 const catalog = JSON.parse(await readFile(path.join(marketDir, "minecraft", "item-catalog.json"), "utf8"));
-if (catalog.items?.length !== 1487 || catalog.excludedCount !== 17) errors.push(`market: expected 1487 public Minecraft 1.21.11 catalog items and 17 exclusions, found ${catalog.items?.length ?? 0}/${catalog.excludedCount ?? 0}`);
+if (catalog.minecraftVersion !== "26.4" || catalog.items?.length !== 1668 || catalog.excludedCount !== 17) errors.push(`market: expected 1668 public Minecraft 26.4 catalog items and 17 exclusions, found ${catalog.items?.length ?? 0}/${catalog.excludedCount ?? 0}`);
 const variants = JSON.parse(await readFile(path.join(marketDir, "minecraft", "item-variant-catalog.json"), "utf8"));
 if (variants.items?.length !== 351) errors.push(`market: expected 351 Minecraft 1.21.11 variant entries, found ${variants.items?.length ?? 0}`);
 if (variants.items?.some(item => item.kind === "ARMOR_TRIM_MATERIAL")) errors.push("market: pseudo armor-trim material variants must not be public search entries");
