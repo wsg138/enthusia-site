@@ -61,7 +61,7 @@ async function start(){
     // Standings may omit banners; join only public guild profiles, without blocking sales data.
     const guilds=await api('guilds').catch(()=>({items:[]}));
     model.guildBanners=new Map(guilds.items.filter(guild=>guild.banner).map(guild=>[guild.name.toLowerCase(),guild.banner]));
-    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','market-periods');script.src=view.href;document.body.append(script);
+    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','period-owner-badges');script.src=view.href;document.body.append(script);
   }catch(error){for(const id of ['mi-strip','mi-winner','mi-week','mi-rows','mi-detail'])document.getElementById(id)?.replaceChildren(el('p',{class:'mi-empty',role:'status',text:error.message}));}
 }
 start();

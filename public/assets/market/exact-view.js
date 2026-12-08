@@ -39,17 +39,17 @@
   function day(d) { return MONTHS[d.getUTCMonth()] + " " + d.getUTCDate(); }
   function head(name, size, cls) {
     if (!model.preview && window.EnthusiaMarketHistory.marketStallLabel(name)!==name) {
-      return h("img", { class: "px " + (cls || ""), width: size, height: size, alt: "", src: new URL("minecraft/vanilla/textures/generated/item/barrel.png", itemAssetBase).href });
+      return h("img", { class: "px " + (cls || ""), width: size, height: size, alt: "", src: new URL("unowned-stall.svg", itemAssetBase).href });
     }
     var img = h("img", { class: "px " + (cls || ""), width: size, height: size, alt: "" });
     img.src = "/api/player-skin?" + new URLSearchParams({player:name,size});
     return img;
   }
 
-  function stallVisual(stallId, offset) {
+  function stallVisual(stallId) {
     var fallback = head(stallId, 40, "sm");
-    if (model.preview || offset !== 0) return fallback;
-    var host = h("span", {class: "mi-stall-avatar", "data-leader-stall": stallId}, [fallback]);
+    if (model.preview) return fallback;
+    var host = h("span", {class: "mi-stall-avatar", "data-leader-stall": stallId, title: "Current stall owner"}, [fallback]);
     window.EnthusiaMarketMap?.renderStallOwnerVisual?.(host, stallId);
     return host;
   }
@@ -175,7 +175,7 @@
 
   function drawWeekRows(list,rows,guild,off,top,showStreak=true) {
       rows.forEach(function (r, i) {
-        var who = guild ? guildSlot(r) : stallVisual(r.name, off);
+        var who = guild ? guildSlot(r) : stallVisual(r.name);
         var row = h("div", { class: "mi-rank" + (i === 0 ? " first" : "") }, [
           h("span", { class: "bar", style: "width:0" }),
           h("span", { class: "n", text: "#" + (i + 1) }), who,
@@ -273,8 +273,7 @@
         showLeaderboardCoverage(note,data);
         const first=data.leaders[0];
         if(!first){list.appendChild(h("p",{class:"mi-empty",text:"No ranked "+(guild?"guilds":"stalls")+" for this period."}));return;}
-        const current=selected==="week"&&date===currentWeek||selected==="day"&&date===now;
-        drawWeekRows(list,data.leaders,guild,current?0:-1,first.gold,false);
+        drawWeekRows(list,data.leaders,guild,0,first.gold,false);
         const stall=guild?"":sid(first.name);
         btn.hidden=!stall;
         btn.onclick=()=>showOnMap(stall);
