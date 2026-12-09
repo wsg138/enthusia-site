@@ -19,7 +19,7 @@ function validSegments(segments) {
 
 function validQuery(query) {
   const params = new URLSearchParams(query);
-  if (params.get('view') === 'stall-week') return params.size === 1;
+  if (['stall-week','stall-hall'].includes(params.get('view'))) return params.size === 1;
   const seen = new Set();
   for (const [key, value] of params) {
     if (!['week', 'mode', 'item'].includes(key) &&

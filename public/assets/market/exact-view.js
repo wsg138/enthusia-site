@@ -349,10 +349,39 @@
     drawWeek();
   }
 
+  function hallCard(row) {
+    var date = new Date(row.week + "T00:00:00Z");
+    var week = date.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric", timeZone:"UTC"});
+    var label = "Recorded stall leader";
+    if (row.confirmed) label = row.category === "guild" ? "Confirmed guild stall winner" : "Confirmed stall winner";
+    return h("div", {class:"panel mi-card"}, [
+      h("p", {class:"tag tag-plain", text:"Week of " + week}),
+      h("p", {class:"mi-sub", text:label}),
+      h("div", {class:"mi-who"}, [
+        head(row.representativeUuid || row.name, 40, "sm"),
+        h("div", {}, [
+          h("b", {text:displayName(row.name)}),
+          row.ownerName ? h("span", {class:"mi-sub", text:row.ownerName}) : null
+        ])
+      ]),
+      Number.isFinite(row.gold) ? h("p", {text:gold(row.gold) + " raw gold in recorded sales"}) : null
+    ]);
+  }
+
+  function renderLiveHall(el) {
+    var rows = window.EnthusiaMarketHistory.marketHall(model, model.weeklyHall?.awards ?? []);
+    el.append(...rows.map(hallCard));
+    if (!model.weeklyHall) {
+      el.appendChild(h("p", {class:"mi-empty", text:"Confirmed award history couldn’t be loaded."}));
+    } else if (!rows.length) {
+      el.appendChild(h("p", {class:"mi-empty", text:"No completed weeks have stall results yet. See the current standings above."}));
+    }
+  }
+
   function renderHall() {
     var el = $("mi-hall");
     clear(el);
-    if(!model.preview&&!model.coverageComplete){el.appendChild(h("p",{class:"mi-empty",text:"Past winners are unavailable while sales coverage is incomplete."}));return;}
+    if (!model.preview) return renderLiveHall(el);
     winners.filter(w=>w!==window.EnthusiaMarketHistory.previousMarketWinner(model)).forEach(function (w, i) {
       var card = h("div", { class: "panel mi-card" }, [
         h("p", { class: "tag tag-plain", style: "align-self:flex-start", text: model.preview?range(-(i + 2)):w.week }),
@@ -370,6 +399,7 @@
   /* ---------- Price Tracker ---------- */
 
   var state = { q: "", sort: "all", sel: items[0]?.name, idx: 29 };
+  var moverField = model.preview ? "d7" : window.EnthusiaMarketHistory.marketMoverField(items);
 
   function spark(item) {
     if(!item.days.length)return h("span",{class:"mi-sub",text:"No history"});
@@ -398,16 +428,9 @@
 
   function visible() {
     var q = state.q.trim().toLowerCase();
-    var list = items.filter(function (it) {
-      if (q && it.name.toLowerCase().indexOf(q) === -1) return false;
-      if (state.sort === "up") return it.d7 > 0.05;
-      if (state.sort === "down") return it.d7 < -0.05;
-      return true;
-    });
-    if (state.sort === "up") list.sort(function (a, b) { return b.d7 - a.d7; });
-    else if (state.sort === "down") list.sort(function (a, b) { return a.d7 - b.d7; });
-    else list.sort(function (a, b) { return b.sales - a.sales; });
-    return list;
+    var list = items.filter(function (it) { return it.name.toLowerCase().includes(q); });
+    if (state.sort !== "all") return window.EnthusiaMarketHistory.marketMovers(list, state.sort, moverField);
+    return list.sort(function (a, b) { return b.sales - a.sales; });
   }
 
   function itemSlot(item) {
@@ -534,20 +557,32 @@
     list.forEach(function (it) {
       var row = h("button", { class: "mi-row mi-grid mi-mv", type: "button" }, [
         h("span", { class: "mi-item" }, [itemSlot(it), h("span", { class: "t", text: it.name })]),
-        h("span", { text: gold(it.price) }),
-        change(it.d7)
+        h("span", { text: gold(moverField === "d1" ? it.price24h ?? it.price : it.price) }),
+        change(it[moverField])
       ]);
       row.addEventListener("click", function () { selectItem(it.name); var d = $("mi-detail"); if (d && d.getBoundingClientRect().top > innerHeight) d.scrollIntoView({ behavior: "smooth", block: "center" }); });
       card.appendChild(row);
     });
-    if(!list.length)card.appendChild(h("p",{class:"mi-note",text:"No recorded comparison in this direction."}));
+    if (!list.length) {
+      var comparable = items.some(function (it) { return Number.isFinite(it[moverField]); });
+      card.appendChild(h("p", {class:"mi-note", text:comparable
+        ? "No recorded price changes in this direction."
+        : "This comparison needs sales for the same item in both periods."}));
+    }
     return card;
   }
   function renderMovers() {
     var el = $("mi-movers"); clear(el);
-    var byUp = window.EnthusiaMarketHistory.marketMovers(items,"up"), byDown = window.EnthusiaMarketHistory.marketMovers(items,"down");
-    el.appendChild(moverList(model.preview?"Biggest risers this week":"Biggest risers over 30 days", model.preview?"7 DAY CHANGE":"30 DAY CHANGE", byUp.slice(0, 3)));
-    el.appendChild(moverList(model.preview?"Biggest fallers this week":"Biggest fallers over 30 days", model.preview?"7 DAY CHANGE":"30 DAY CHANGE", byDown.slice(0, 3)));
+    var period = {label:"30 DAY CHANGE", interval:"over 30 days"};
+    if (model.preview) period = {label:"7 DAY CHANGE", interval:"this week"};
+    if (moverField === "d1") period = {label:"24 HOUR CHANGE", interval:"in the last 24 hours"};
+    var directions = [["up","Biggest risers"],["down","Biggest fallers"]];
+    directions.forEach(function (entry) {
+      var rows = window.EnthusiaMarketHistory.marketMovers(items, entry[0], moverField).slice(0, 3);
+      el.appendChild(moverList(entry[1] + " " + period.interval, period.label, rows));
+    });
+    var note = $("mi-mover-period");
+    if (note) note.hidden = moverField !== "d1";
   }
   function renderTraded() {
     var el = $("mi-traded"); clear(el);
