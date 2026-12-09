@@ -309,3 +309,18 @@ a.identity-link:is(:hover,:focus-visible) { color:#4a0b08; background:#ffcf1f; }
   .en .site-head .brand { font-size: 16px; gap: 4px; }
   .en .site-head .mob-btn { padding-inline: 6px !important; }
 }
+
+.monthly-vote-row {
+  display:grid;
+  grid-template-columns:auto 40px minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+}
+.monthly-vote-row .tag { min-width:48px; text-align:center; }
+.monthly-vote-row .identity-link { min-width:0; overflow-wrap:anywhere; font-weight:700; }
+@media (max-width:480px) {
+  .monthly-vote-row { grid-template-columns:auto 40px minmax(0,1fr); row-gap:2px; }
+  .monthly-vote-row :is(.tag,.lb-head) { grid-row:span 2; }
+  .monthly-vote-row > :last-child { grid-column:3; }
+}
