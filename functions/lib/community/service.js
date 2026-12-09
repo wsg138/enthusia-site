@@ -445,7 +445,12 @@ async function monthlyVotes(db) {
   if (!row) return unavailable();
   const snapshot=projectSnapshot('monthly-votes',JSON.parse(row.payload));
   const now=new Date();
-  if (snapshot.month!==now.toISOString().slice(0,7)) return unavailable();
+  const currentMonth=now.toISOString().slice(0,7);
+  if (snapshot.month>currentMonth) return unavailable();
+  if (snapshot.month<currentMonth) {
+    const history=snapshot.items.length ? [{month:snapshot.month,items:snapshot.items},...snapshot.history] : snapshot.history;
+    return json({...snapshot,month:currentMonth,items:[],history,stale:true});
+  }
   return json({...snapshot,stale:now.getTime()-Date.parse(snapshot.generatedAt)>3600000});
 }
 

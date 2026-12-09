@@ -98,8 +98,13 @@
 </div>
 <p style="color: var(--muted)">Choose any listing below to cast a vote and help more players discover Enthusia SMP. MineList.net votes don’t count toward the all-sites bonus.</p>
 <section class="tip fret-sm" id="top-voters" aria-labelledby="top-voters-title" style="display: grid; gap: 12px; padding: 24px; scroll-margin-top: 96px">
-<h3 id="top-voters-title" style="font-size: 24px; line-height: 32px; color: var(--head); text-shadow: 2px 2px 0 var(--head-sh)">Top voters this month</h3>
+<h3 id="top-voters-title" style="font-size: 24px; line-height: 32px; color: var(--head); text-shadow: 2px 2px 0 var(--head-sh)">Top voters</h3>
 <p style="color: var(--ink)">Top 10 by votes recorded on SMP. Standings reset on the first day of each month at midnight UTC.</p>
+<div data-monthly-vote-picker hidden>
+<label style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+Month <select class="field" data-monthly-vote-select></select>
+</label>
+</div>
 <p role="status" data-monthly-vote-status style="color: var(--kick)">Loading monthly standings…</p>
 <ol data-monthly-vote-rows role="list" hidden style="gap: 8px; margin: 4px 0 0"></ol>
 </section>
@@ -254,6 +259,6 @@
 
 
 
-<script src="assets/site-config.js" defer></script><script src="assets/enthusia.js" defer></script><script type="module" src="assets/monthly-vote-leaderboard.js?v=voter-heads"></script>
+<script src="assets/site-config.js" defer></script><script src="assets/enthusia.js" defer></script><script type="module" src="assets/monthly-vote-leaderboard.js?v=vote-history"></script>
 <script type="module" src="assets/staff-navigation.js"></script></body>
 </html>

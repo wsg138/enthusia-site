@@ -11,21 +11,32 @@ DATABASE = "plugins/EnthusiaVotes/votes.db"
 
 
 def standings(db, capture_time):
-    start = capture_time.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    end = start.replace(month=start.month + 1) if start.month < 12 else start.replace(year=start.year + 1, month=1)
+    month = capture_time.strftime("%Y-%m")
     rows = db.execute("""
-        WITH ranked AS (
-            SELECT COUNT(*) AS votes, MIN(timestamp) AS first_vote, MAX(id) AS last_id, player_uuid
-            FROM votes WHERE timestamp >= ? AND timestamp < ? GROUP BY player_uuid
-            ORDER BY votes DESC, first_vote ASC, player_uuid ASC LIMIT 10
+        WITH grouped AS (
+            SELECT strftime('%Y-%m', timestamp, 'unixepoch') AS month, player_uuid,
+                COUNT(*) AS votes, MIN(timestamp) AS first_vote, MAX(id) AS last_id
+            FROM votes WHERE timestamp > 0 AND timestamp <= ? GROUP BY month, player_uuid
+        ), ranked AS (
+            SELECT month, votes, last_id, ROW_NUMBER() OVER (
+                PARTITION BY month ORDER BY votes DESC, first_vote ASC, player_uuid ASC
+            ) AS rank FROM grouped
         )
-        SELECT votes.player_name, ranked.votes
+        SELECT ranked.month, votes.player_name, ranked.votes
         FROM ranked JOIN votes ON votes.id = ranked.last_id
-        ORDER BY ranked.votes DESC, ranked.first_vote ASC, ranked.player_uuid ASC
-    """, (int(start.timestamp()), int(end.timestamp())))
-    return {"kind":"monthly-votes", "month":start.strftime("%Y-%m"),
-            "generatedAt":capture_time.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
-            "items":[{"name":name,"votes":count} for name,count in rows]}
+        WHERE ranked.rank <= 10 ORDER BY ranked.month DESC, ranked.rank ASC
+    """, (int(capture_time.timestamp()),))
+    months = {month: []}
+    for month_key, name, count in rows:
+        months.setdefault(month_key, []).append({"name": name, "votes": count})
+    current_items = months.pop(month)
+    return {
+        "kind": "monthly-votes",
+        "month": month,
+        "generatedAt": capture_time.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        "items": current_items,
+        "history": [{"month": key, "items": items} for key, items in list(months.items())[:120]],
+    }
 
 
 def require_no_journal(sftp, mirror):

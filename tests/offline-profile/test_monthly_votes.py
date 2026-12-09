@@ -22,4 +22,5 @@ class MonthlyVotesTest(unittest.TestCase):
             ])
             board = export.standings(db, capture)
             self.assertEqual(board["month"], "2026-12")
+            self.assertEqual(board["history"], [{"month":"2026-11","items":[{"name":"Outside","votes":1}]}])
             self.assertEqual(board["items"], [{"name":"Renamed","votes":2},{"name":"Second","votes":2}])

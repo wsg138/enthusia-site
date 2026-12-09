@@ -85,7 +85,9 @@ The verified WAL reader or a stable rollback-journal capture is required. The
 `monthly-vote-sync.yml` main-branch workflow has its own GitHub OIDC audience
 and uses the existing SMP host key and credentials. Failed captures leave the
 previous result in place. The public endpoint `/api/community/monthly-votes`
-serves only the current UTC month and flags captures more than one hour old.
+serves the current UTC month by default on the Vote page and includes earlier
+months with recorded votes for the month selector. It flags captures more than
+one hour old and keeps the last captured standings available across UTC rollover.
 
 ### Guild rank and roster sync
 
