@@ -76,6 +76,17 @@ synthetic API contract tests do not prove installed 1.22.37 binary compatibility
   public fields, protects source timestamps and persists transaction cursors in
   the same batch as sales. Old/undated exports cannot replace dated snapshots.
 
+### Monthly vote standings
+
+The private Bloom mirror reads the production SMP EnthusiaVotes SQLite database
+over read-only SFTP every 15 minutes. The capture publishes the top ten names
+and vote counts only, matching `/votetop month` and its UTC reset and tie rules.
+The verified WAL reader or a stable rollback-journal capture is required. The
+`monthly-vote-sync.yml` main-branch workflow has its own GitHub OIDC audience
+and uses the existing SMP host key and credentials. Failed captures leave the
+previous result in place. The public endpoint `/api/community/monthly-votes`
+serves only the current UTC month and flags captures more than one hour old.
+
 ### Guild rank and roster sync
 
 The Bloom SFTP mirror's dedicated roster job runs every ten minutes when
