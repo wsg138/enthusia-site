@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {marketHistoryModel,applyMarketHistory,marketMovers,historyPosition,previousMarketWinner,marketStallId,marketStallLabel} from '../public/assets/market/history-model.js';
+import {marketHistoryModel,applyMarketHistory,marketMovers,historyPosition,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel} from '../public/assets/market/history-model.js';
 test('stall links use recorded stall IDs and never infer them from a current owner',()=>{
   const ids=new Set(['stall1','stall2']);
   assert.equal(marketStallId('stall1',ids),'stall1');
@@ -32,4 +32,22 @@ test('an older hall entry is not presented as last weeks winner',()=>{
   assert.equal(previousMarketWinner(model),undefined);
   model.winners.push({week:'2026-10-05',name:'Last week'});
   assert.equal(previousMarketWinner(model).name,'Last week');
+});
+test('weekly feature shows a recorded leader while the first captured week is in progress',()=>{
+  const leader={name:'stall5',gold:2804};
+  const model={currentWeek:'2026-12-07T05:00:00Z',winners:[],live:[{name:'',gold:5000},leader]};
+  assert.deepEqual(marketWeeklyFeature(model,{week:'2026-11-30',coverageComplete:false,winner:null}),
+    {kind:'leading',stall:leader});
+  assert.deepEqual(marketWeeklyFeature({...model,live:[]},null),{kind:'empty'});
+});
+test('weekly feature distinguishes a confirmed award from recorded standings',()=>{
+  const leader={name:'stall5',gold:2804};
+  const recorded={week:'2026-11-30',name:'stall8',gold:500};
+  const winner={name:'stall4',ownerName:'PastOwner',representativeUuid:'f719ece7-7da2-4ec6-88fb-cb6bc130cc48'};
+  const model={currentWeek:'2026-12-07T05:00:00Z',winners:[recorded],live:[leader]};
+  const award={week:'2026-11-30',coverageComplete:true,winner};
+  assert.deepEqual(marketWeeklyFeature(model,award),{kind:'winner',stall:winner});
+  assert.deepEqual(marketWeeklyFeature(model,{...award,week:'2026-11-23'}),{kind:'leading',stall:leader});
+  assert.deepEqual(marketWeeklyFeature({...model,live:[]},{...award,winner:null}),{kind:'empty'});
+  assert.deepEqual(marketWeeklyFeature({...model,live:[]},null),{kind:'recorded',stall:recorded});
 });
