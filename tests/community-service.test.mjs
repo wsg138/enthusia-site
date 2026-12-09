@@ -662,21 +662,28 @@ test('Market Hall of Fame exposes reviewed results for completed weeks without r
     assert.deepEqual(awards.map(x=>[x.week,x.category,x.name]),[[previous,'player','stall1'],[previous,'guild',null]]);
   } finally {sql.close();}
 });
-test('monthly vote board requires a current UTC snapshot and exposes only standings',async()=>{
+test('monthly vote board returns current and previous UTC standings without private fields',async()=>{
   const {db,sql}=database();
   try {
     assert.equal((await request(db,'monthly-votes')).status,503);
     const now=new Date();
+    const prior=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-1,15)).toISOString();
     const capture={generatedAt:now.toISOString(),month:now.toISOString().slice(0,7),
-      items:[{name:'*Bedrock Player',votes:17,addressKey:'private',playerUuid:'private'}]};
+      items:[{name:'*Bedrock Player',votes:17,addressKey:'private',playerUuid:'private'}],
+      history:[{month:prior.slice(0,7),items:[{name:'EarlierVoter',votes:22,playerUuid:'private'}]}]};
     const put=sql.prepare("INSERT INTO community_snapshots VALUES ('monthly-votes',?,?)");
     put.run(JSON.stringify(capture),capture.generatedAt);
     const response=await request(db,'monthly-votes');
     assert.equal(response.status,200);
-    assert.deepEqual((await response.json()).items,[{name:'*Bedrock Player',votes:17}]);
-    const prior=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-1,15)).toISOString();
+    const board=await response.json();
+    assert.deepEqual(board.items,[{name:'*Bedrock Player',votes:17}]);
+    assert.deepEqual(board.history,[{month:prior.slice(0,7),items:[{name:'EarlierVoter',votes:22}]}]);
     sql.prepare("UPDATE community_snapshots SET payload=? WHERE kind='monthly-votes'")
-      .run(JSON.stringify({...capture,generatedAt:prior,month:prior.slice(0,7)}));
-    assert.equal((await request(db,'monthly-votes')).status,503);
+      .run(JSON.stringify({...capture,generatedAt:prior,month:prior.slice(0,7),history:[]}));
+    const rollover=await (await request(db,'monthly-votes')).json();
+    assert.equal(rollover.month,capture.month);
+    assert.equal(rollover.stale,true);
+    assert.deepEqual(rollover.items,[]);
+    assert.deepEqual(rollover.history,[{month:prior.slice(0,7),items:[{name:'*Bedrock Player',votes:17}]}]);
   } finally {sql.close();}
 });

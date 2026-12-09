@@ -3,6 +3,8 @@ import { playerSkinUrl } from './player-skin-url.js';
 
 const status = document.querySelector('[data-monthly-vote-status]');
 const board = document.querySelector('[data-monthly-vote-rows]');
+const picker = document.querySelector('[data-monthly-vote-picker]');
+const select = document.querySelector('[data-monthly-vote-select]');
 const monthFormat = new Intl.DateTimeFormat('en-US', {month:'long',year:'numeric',timeZone:'UTC'});
 
 function voterRow(entry, index) {
@@ -14,20 +16,32 @@ function voterRow(entry, index) {
   return el('li', {class:'panel monthly-vote-row'},[rank,avatar,name,total]);
 }
 
+function formatMonth(month) {
+  return monthFormat.format(new Date(month+'-01T00:00:00Z'));
+}
+
+function drawMonth(items, stale) {
+  board.replaceChildren(...items.map(voterRow));
+  board.hidden=!items.length;
+  if (items.length) board.style.display='grid';
+  else board.style.removeProperty('display');
+
+  status.hidden=items.length>0 && !stale;
+  if (stale) status.textContent='Vote standings are awaiting a fresh sync.';
+  else if (!items.length) status.textContent='No votes recorded for '+formatMonth(select.value)+' yet.';
+}
+
 async function renderStandings() {
   try {
     const data = await api('monthly-votes',{signal:AbortSignal.timeout(7000)});
-    const month = monthFormat.format(new Date(data.month+'-01T00:00:00Z'));
-    if (!data.items.length) {
-      status.textContent = data.stale ? month+' standings are awaiting a fresh sync.' : 'No votes recorded for '+month+' yet.';
-      return;
-    }
-    status.textContent = data.stale ? month+' · Last sync is delayed' : month;
-    board.replaceChildren(...data.items.map(voterRow));
-    board.hidden=false;
-    board.style.display='grid';
+    const months = new Map([[data.month,data.items],...(data.history??[]).map(entry=>[entry.month,entry.items])]);
+    select.replaceChildren(...Array.from(months.keys(),month=>el('option',{value:month,text:formatMonth(month)})));
+    picker.hidden=false;
+    const draw=()=>drawMonth(months.get(select.value),data.stale);
+    select.addEventListener('change',draw);
+    draw();
   } catch {
     status.textContent='Monthly standings are temporarily unavailable. Use /votetop month in-game.';
   }
 }
-if (status && board) renderStandings();
+if (status && board && picker && select) renderStandings();

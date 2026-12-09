@@ -141,19 +141,35 @@ function validDuelWeek(start,generated){
   const week=Date.parse(start);
   return Boolean(start)&&Number.isFinite(generated)&&new Date(week).getUTCDay()===1&&week%86400000===0&&generated>=week&&generated<week+7*86400000;
 }
-function projectMonthlyVotes(input) {
-  const generatedAt=timestamp(input.generatedAt);
-  if (!generatedAt || Date.parse(generatedAt)>Date.now()+60000 || input.month!==generatedAt.slice(0,7)) {
-    throw new Error('invalid_vote_capture_date');
-  }
-  if (!Array.isArray(input.items) || input.items.length>10) throw new Error('invalid_vote_standings');
-  const items=input.items.map(row=>{
+function projectVoteStandings(rows) {
+  if (!Array.isArray(rows) || rows.length>10) throw new Error('invalid_vote_standings');
+  const items=rows.map(row=>{
     if (typeof row?.name!=='string' || !/^[\p{L}\p{N}_. *-]{1,40}$/u.test(row.name) || !row.name.trim() ||
       !Number.isSafeInteger(row.votes) || row.votes<1) throw new Error('invalid_vote_standing');
     return {name:row.name,votes:row.votes};
   });
   if (items.some((row,index)=>index && row.votes>items[index-1].votes)) throw new Error('invalid_vote_order');
-  return {schemaVersion:1,generatedAt,month:input.month,items};
+  return items;
+}
+function projectVoteHistory(history,currentMonth) {
+  if (!Array.isArray(history) || history.length>120) throw new Error('invalid_vote_history');
+  let latest=currentMonth;
+  return history.map(record=>{
+    const month=record?.month;
+    if (typeof month!=='string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month>=latest) {
+      throw new Error('invalid_vote_history_month');
+    }
+    latest=month;
+    return {month,items:projectVoteStandings(record.items)};
+  });
+}
+function projectMonthlyVotes(input) {
+  const generatedAt=timestamp(input.generatedAt);
+  if (!generatedAt || Date.parse(generatedAt)>Date.now()+60000 || input.month!==generatedAt.slice(0,7)) {
+    throw new Error('invalid_vote_capture_date');
+  }
+  return {schemaVersion:1,generatedAt,month:input.month,items:projectVoteStandings(input.items),
+    history:projectVoteHistory(input.history??[],input.month)};
 }
 export function projectSnapshot(kind,input) {
   if(kind==='monthly-votes')return projectMonthlyVotes(input);
