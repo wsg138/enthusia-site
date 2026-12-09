@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { guildMirrorAudience, verifyGuildMirror } from '../functions/lib/community/guild-mirror-identity.js';
+import { guildMirrorAudience, verifyGuildMirror, voteMirrorAudience, verifyVoteMirror } from '../functions/lib/community/guild-mirror-identity.js';
 
 test('the roster mirror accepts only the identified main-branch GitHub workflow', async () => {
   const algorithm = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) };
@@ -20,14 +20,14 @@ test('the roster mirror accepts only the identified main-branch GitHub workflow'
     assert.equal(options.redirect, 'manual');
     return Response.json({ keys: [{ ...jwk, kid: 'unit' }] });
   };
-  async function verify(overrides, corrupt = false) {
+  async function verify(overrides, corrupt = false, verifier = verifyGuildMirror) {
     const content = encode({ alg: 'RS256', kid: 'unit' }) + '.' + encode({ ...claims, ...overrides });
     const signature = Buffer.from(await crypto.subtle.sign(algorithm, keys.privateKey, Buffer.from(content)));
     if (corrupt) signature[0] ^= 1;
     const request = new Request('https://enthusia.info/api/community/ingest', {
       headers: { Authorization: 'Bearer ' + content + '.' + signature.toString('base64url') },
     });
-    return verifyGuildMirror(request, fetchKeys, now);
+    return verifier(request, fetchKeys, now);
   }
   assert.equal(await verify({}), 'guild-mirror-' + claims.jti);
   assert.equal(await verify({ workflow_ref: claims.workflow_ref.replace('guild-roster-sync', 'anything') }), null);
@@ -36,4 +36,10 @@ test('the roster mirror accepts only the identified main-branch GitHub workflow'
   assert.equal(await verify({ event_name: 'pull_request' }), null);
   assert.equal(await verify({ exp: now - 1 }), null);
   assert.equal(await verify({}, true), null);
+  const voteClaims = {aud:voteMirrorAudience, workflow_ref:claims.workflow_ref.replace('guild-roster-sync','monthly-vote-sync')};
+  assert.equal(await verify(voteClaims, false, verifyVoteMirror), 'vote-mirror-' + claims.jti);
+  assert.equal(await verify(voteClaims), null);
+  assert.equal(await verify({}, false, verifyVoteMirror), null);
+  assert.equal(await verify({aud:voteMirrorAudience}, false, verifyVoteMirror), null);
+  assert.equal(await verify({...voteClaims, ref:'refs/heads/another'}, false, verifyVoteMirror), null);
 });

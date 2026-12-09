@@ -141,7 +141,22 @@ function validDuelWeek(start,generated){
   const week=Date.parse(start);
   return Boolean(start)&&Number.isFinite(generated)&&new Date(week).getUTCDay()===1&&week%86400000===0&&generated>=week&&generated<week+7*86400000;
 }
+function projectMonthlyVotes(input) {
+  const generatedAt=timestamp(input.generatedAt);
+  if (!generatedAt || Date.parse(generatedAt)>Date.now()+60000 || input.month!==generatedAt.slice(0,7)) {
+    throw new Error('invalid_vote_capture_date');
+  }
+  if (!Array.isArray(input.items) || input.items.length>10) throw new Error('invalid_vote_standings');
+  const items=input.items.map(row=>{
+    if (typeof row?.name!=='string' || !/^[\p{L}\p{N}_. *-]{1,40}$/u.test(row.name) || !row.name.trim() ||
+      !Number.isSafeInteger(row.votes) || row.votes<1) throw new Error('invalid_vote_standing');
+    return {name:row.name,votes:row.votes};
+  });
+  if (items.some((row,index)=>index && row.votes>items[index-1].votes)) throw new Error('invalid_vote_order');
+  return {schemaVersion:1,generatedAt,month:input.month,items};
+}
 export function projectSnapshot(kind,input) {
+  if(kind==='monthly-votes')return projectMonthlyVotes(input);
   if (kind==='prestige') {
     const snapshot={...input};
     delete snapshot.kind;
@@ -176,6 +191,7 @@ export async function verifyProducer(request,env,body,now=Date.now()) {
   const message=encoder.encode(`${time}\n${nonce}\n${new URL(request.url).pathname}\n${body}`);
   let kind;
   try { kind=JSON.parse(body)?.kind; } catch { /* The caller reports malformed JSON after authentication. */ }
+  if(kind==='monthly-votes')return false;
   if(kind==='guild-rosters')return validHmac(env.GUILD_ROSTER_INGEST_SECRET,bytes,message);
   if(await validHmac(env.COMMUNITY_INGEST_SECRET,bytes,message))return true;
   return kind==='warzone'&&await validHmac(env.WARZONE_INGEST_SECRET,bytes,message);

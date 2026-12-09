@@ -662,3 +662,21 @@ test('Market Hall of Fame exposes reviewed results for completed weeks without r
     assert.deepEqual(awards.map(x=>[x.week,x.category,x.name]),[[previous,'player','stall1'],[previous,'guild',null]]);
   } finally {sql.close();}
 });
+test('monthly vote board requires a current UTC snapshot and exposes only standings',async()=>{
+  const {db,sql}=database();
+  try {
+    assert.equal((await request(db,'monthly-votes')).status,503);
+    const now=new Date();
+    const capture={generatedAt:now.toISOString(),month:now.toISOString().slice(0,7),
+      items:[{name:'*Bedrock Player',votes:17,addressKey:'private',playerUuid:'private'}]};
+    const put=sql.prepare("INSERT INTO community_snapshots VALUES ('monthly-votes',?,?)");
+    put.run(JSON.stringify(capture),capture.generatedAt);
+    const response=await request(db,'monthly-votes');
+    assert.equal(response.status,200);
+    assert.deepEqual((await response.json()).items,[{name:'*Bedrock Player',votes:17}]);
+    const prior=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-1,15)).toISOString();
+    sql.prepare("UPDATE community_snapshots SET payload=? WHERE kind='monthly-votes'")
+      .run(JSON.stringify({...capture,generatedAt:prior,month:prior.slice(0,7)}));
+    assert.equal((await request(db,'monthly-votes')).status,503);
+  } finally {sql.close();}
+});

@@ -1,6 +1,6 @@
 """Project the roster through read-only SFTP range reads of the Bloom SQLite WAL view."""
 import base64
-from contextlib import closing, ExitStack
+from contextlib import closing, contextmanager, ExitStack
 from functools import lru_cache
 import hashlib
 import importlib
@@ -136,7 +136,7 @@ class DatabaseView:
             raise UnstableView("SQLite WAL moved behind the captured commit")
 
 
-def query(view, players):
+def query_view(view, project):
     class ReadFile(apsw.VFSFile):
         def xRead(self, amount, offset):
             return view.read(amount, offset)
@@ -163,28 +163,37 @@ def query(view, players):
                                         flags=apsw.SQLITE_OPEN_READONLY | apsw.SQLITE_OPEN_URI)) as db:
                 db.execute("PRAGMA trusted_schema=OFF")
                 db.execute("PRAGMA query_only=ON")
-                result = export.capture_connection(db, players)
+                result = project(db)
             view.verify()
             return result
         finally:
             vfs.unregister()
 
 
-def collect(sftp, players):
+def query(view, players):
+    return query_view(view, lambda db: export.capture_connection(db, players))
+
+
+def collect_view(sftp, database, project):
     for attempt in range(6):
         try:
             with ExitStack() as stack:
-                files = [stack.enter_context(sftp.open(DATABASE + suffix, "rb")) for suffix in ("", "-wal", "-shm")]
+                files = [stack.enter_context(sftp.open(database + suffix, "rb")) for suffix in ("", "-wal", "-shm")]
                 for file in files:
                     file.settimeout(30)
-                return query(DatabaseView(*files), players)
+                return query_view(DatabaseView(*files), project)
         except (UnstableView, apsw.CorruptError, apsw.IOError, FileNotFoundError) as error:
             if attempt == 5:
-                raise RuntimeError("No verifiable SQLite roster view was available") from error
+                raise RuntimeError("No verifiable SQLite WAL view was available") from error
             time.sleep(attempt + 1)
 
 
-def main():
+def collect(sftp, players):
+    return collect_view(sftp, DATABASE, lambda db: export.capture_connection(db, players))
+
+
+@contextmanager
+def connect():
     address = urlsplit("//" + os.environ["BLOOM_SFTP_HOST"].removeprefix("sftp://").strip().rstrip(":"))
     port = int(os.getenv("BLOOM_SFTP_PORT", "").strip() or address.port or 2022)
     expected = os.getenv("BLOOM_ROSTER_HOST_KEY", "")
@@ -194,11 +203,18 @@ def main():
             transport.get_remote_server_key().asbytes()).digest()).decode().rstrip("=")
         if sys.argv[1:] == ["--fingerprint"]:
             print(fingerprint)
+            yield None
             return
         if fingerprint != expected:
             raise RuntimeError("Bloom SFTP host key did not match the pinned key")
         transport.auth_password(os.environ["BLOOM_SFTP_USER"], os.environ["BLOOM_SFTP_PASSWORD"], fallback=False)
         with paramiko.SFTPClient.from_transport(transport) as sftp:
+            yield sftp
+
+
+def main():
+    with connect() as sftp:
+        if sftp is not None:
             players = export.public_players("https://enthusia.info")
             json.dump(collect(sftp, players), sys.stdout, separators=(",", ":"))
 

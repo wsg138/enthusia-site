@@ -5,7 +5,7 @@ import { json } from '../responses.js';
 import { vanillaAchievementCatalogue } from '../vanilla-achievement-catalogue.js';
 import customAchievementCapture from '../custom-achievement-capture.js';
 import { addPublishedGuildRosters, publicGuildDetails } from '../public-guild-details.js';
-import { verifyGuildMirror } from './guild-mirror-identity.js';
+import { verifyGuildMirror,verifyVoteMirror } from './guild-mirror-identity.js';
 import { readGuildDirectory } from '../../api/leaderboards/[[path]].js';
 import { readLiveGuildDirectory, readPublicLeaderboardPlayers, resolvePublicGuildMembers } from '../live-guild-directory.js';
 import { publicMarketBanners, restoreBackupGuildBanners } from '../guild-banner-source.js';
@@ -138,12 +138,14 @@ async function castVote(db,slug,request,actor,row,now){
 async function ingest(db,request,env){
   const raw=await body(request);
   let mirrorError;
+  const input=JSON.parse(raw);
+  const verifier=input.kind==='monthly-votes'?verifyVoteMirror:verifyGuildMirror;
   const mirrorNonce=request.headers.has('authorization')
-    ? await verifyGuildMirror(request,undefined,undefined,error=>{mirrorError=error;}) : null;
+    ? await verifier(request,undefined,undefined,error=>{mirrorError=error;}) : null;
   if(!mirrorNonce&&!await verifyProducer(request,env,raw))
     return json({error:'invalid_producer_signature',...(mirrorError?{identityError:mirrorError}:{})},401);
-  const input=JSON.parse(raw),now=new Date().toISOString(),nonce=mirrorNonce??request.headers.get('x-enthusia-nonce');
-  if(mirrorNonce&&input.kind!=='guild-rosters')return json({error:'invalid_producer_signature'},401);
+  const now=new Date().toISOString(),nonce=mirrorNonce??request.headers.get('x-enthusia-nonce');
+  if(mirrorNonce&&!['guild-rosters','monthly-votes'].includes(input.kind))return json({error:'invalid_producer_signature'},401);
   // Do not let the legacy signed writer bypass the v2 generation hold.
   if(input.kind==='sales'&&env.COMMUNITY_SALES_PROTOCOL==='2')return json({error:'sales_generation_unavailable'},503,{'cache-control':'no-store'});
   const first=db.prepare('INSERT INTO community_nonces(nonce,occurred_at) VALUES (?,?)').bind(nonce,now);
@@ -438,10 +440,20 @@ async function resolvePrestigeCredits(snapshot,db) {
   for (const h of history) h.credited=h.credited.map(uuid=>({uuid,name:names.get(uuid)??null}));
 }
 
+async function monthlyVotes(db) {
+  const row=await db.prepare("SELECT payload FROM community_snapshots WHERE kind='monthly-votes'").first();
+  if (!row) return unavailable();
+  const snapshot=projectSnapshot('monthly-votes',JSON.parse(row.payload));
+  const now=new Date();
+  if (snapshot.month!==now.toISOString().slice(0,7)) return unavailable();
+  return json({...snapshot,stale:now.getTime()-Date.parse(snapshot.generatedAt)>3600000});
+}
+
 async function publicRoute(context, parts) {
   if (context.request.method!=='GET' || parts.length!==1) return notFound();
   const db = context.env.COMMUNITY_DB, kind = parts[0];
   if(kind==='guild-rosters')return notFound();
+  if(kind==='monthly-votes')return monthlyVotes(db);
   if (SNAPSHOT_KINDS.has(kind)) return snapshotRoute(db,kind,context.env);
   return CONTENT_KINDS.has(kind) ? recordList(db,kind,false) : notFound();
 }

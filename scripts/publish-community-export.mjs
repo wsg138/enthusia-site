@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { projectSnapshot,validateSale } from '../functions/lib/community/contracts.js';
-import { guildMirrorAudience } from '../functions/lib/community/guild-mirror-identity.js';
+import { guildMirrorAudience,voteMirrorAudience } from '../functions/lib/community/guild-mirror-identity.js';
 
 // Explicit operator invocation only. Never called by tests/builds or scheduled locally.
 const [file,site,mode]=process.argv.slice(2);
@@ -21,9 +21,10 @@ if(input.kind==='sales'){
 const body=JSON.stringify(input);if(new TextEncoder().encode(body).length>150000)throw new Error('Export exceeds the request size limit.');
 async function authHeaders(){
   if(mode==='--github-oidc'){
-    if(input.kind!=='guild-rosters'||url.origin!=='https://enthusia.info')throw new Error('GitHub identity is scoped to production guild rosters.');
+    const audience=new Map([['guild-rosters',guildMirrorAudience],['monthly-votes',voteMirrorAudience]]).get(input.kind);
+    if(!audience||url.origin!=='https://enthusia.info')throw new Error('GitHub identity is scoped to production mirror exports.');
     const endpoint=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
-    endpoint.searchParams.set('audience',guildMirrorAudience);
+    endpoint.searchParams.set('audience',audience);
     const result=await fetch(endpoint,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error'});
     if(!result.ok)throw new Error('GitHub rejected the identity request (HTTP '+result.status+').');
     return {authorization:'Bearer '+(await result.json()).value};
