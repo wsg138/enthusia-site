@@ -9493,6 +9493,13 @@
       "sha256": "fa91ee8dfa3cfc243c2e3a0367cf1acec7abeee1f9f2e78b0c7e8a641512fc23",
       "size": 4137,
       "sourceVersion": "26.4"
+    },
+    {
+      "path": "vanilla/textures/generated/item/wither_skeleton_skull_gui.png",
+      "sha256": "4ff2d0f6746aca252fb167a6ed520916b368b97374aadd7ae6a59a7164e95a37",
+      "size": 1626,
+      "sourceVersion": "26.4",
+      "sourceTexture": "textures/entity/skeleton/wither_skeleton.png"
     }
   ],
   "java26Inventory": {

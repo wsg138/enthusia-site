@@ -14143,11 +14143,13 @@
     "WITHER_SKELETON_SKULL": {
       "layers": [
         {
-          "src": "minecraft/vanilla/textures/item/paper.png"
+          "src": "minecraft/vanilla/textures/generated/item/wither_skeleton_skull_gui.png",
+          "rasterSize": 64
         }
       ],
-      "resolution": "DIRECT_OFFICIAL_TEXTURE",
-      "sourceTexture": "item/paper"
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "model": "item/template_skull",
+      "sourceTexture": "entity/skeleton/wither_skeleton"
     },
     "WITHER_SKELETON_SPAWN_EGG": {
       "layers": [
