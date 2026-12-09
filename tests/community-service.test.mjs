@@ -271,6 +271,7 @@ test('price tracker compares weighted unit prices only when both 24-hour windows
       sale('spruce-old','spruce_log',60,1,3)];
     assert.equal((await signed(db,{kind:'sales',items},'daily-price-windows')).status,200);
     const {prices}=await (await request(db,'insights')).json();
+    assert.equal(prices.find(row=>row.item==='oak_log').price24h,2);
     assert.equal(prices.find(row=>row.item==='oak_log').change24h,100);
     assert.equal(prices.find(row=>row.item==='birch_log').change24h,null);
     assert.equal(prices.find(row=>row.item==='spruce_log').change24h,null);
@@ -643,4 +644,21 @@ test('Discord retries only definitely unsent announcements and keeps the article
     assert.equal((await (await call('admin/discord-delivery/news/collision')).json()).status,null);
     assert.equal((await call('discord_news_delivery')).status,404);
   } finally {globalThis.fetch=originalFetch;sql.close();}
+});
+test('Market Hall of Fame exposes reviewed results for completed weeks without requiring current coverage',async()=>{
+  const {db,sql}=database();
+  const {marketWeekKey}=await import('../public/assets/market/eastern-week.js');
+  const get=()=>handleCommunity({request:new Request('https://site.example/api/community/insights?view=stall-hall'),
+    params:{path:'insights'},env:{COMMUNITY_DB:db}},dependencies);
+  const previous=marketWeekKey(new Date(),-1);
+  try {
+    assert.deepEqual(await (await get()).json(),{awards:[]});
+    sql.exec(readFileSync(new URL('../migrations/community/0003_weekly_stall_awards.sql',import.meta.url),'utf8'));
+    const add=sql.prepare('INSERT INTO market_weekly_stall_awards VALUES (?,?,?,?,?)');
+    add.run(previous,'player','stall1','Past Owner','f719ece7-7da2-4ec6-88fb-cb6bc130cc48');
+    add.run(previous,'guild',null,null,null);
+    add.run(marketWeekKey(),'player','stall2','Current Owner','f719ece7-7da2-4ec6-88fb-cb6bc130cc48');
+    const {awards}=await (await get()).json();
+    assert.deepEqual(awards.map(x=>[x.week,x.category,x.name]),[[previous,'player','stall1'],[previous,'guild',null]]);
+  } finally {sql.close();}
 });

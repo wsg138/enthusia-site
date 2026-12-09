@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {communityApiPath} from '../public/assets/community-route.js';
-import {marketHistoryModel,applyMarketHistory,marketMovers,historyPosition,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel} from '../public/assets/market/history-model.js';
+import {marketHistoryModel,applyMarketHistory,marketMovers,marketMoverField,marketHall,historyPosition,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel} from '../public/assets/market/history-model.js';
 test('stall links use recorded stall IDs and never infer them from a current owner',()=>{
   const ids=new Set(['stall1','stall2']);
   assert.equal(marketStallId('stall1',ids),'stall1');
@@ -55,6 +55,32 @@ test('weekly feature distinguishes a confirmed award from recorded standings',()
 
 test('the browser can request the weekly award without ranking parameters',()=>{
   assert.equal(communityApiPath('insights?view=stall-week'),'/api/community/insights?view=stall-week');
+  assert.equal(communityApiPath('insights?view=stall-hall'),'/api/community/insights?view=stall-hall');
+  assert.throws(()=>communityApiPath('insights?view=stall-hall&mode=guild'),/Unsupported/);
   assert.throws(()=>communityApiPath('insights?view=stall-week&week=2026-11-30'),/Unsupported/);
   assert.throws(()=>communityApiPath('insights?view=stall-week&view=stall-week'),/Unsupported/);
+});
+test('Market mover cards use 24-hour comparisons until 30-day data is available',()=>{
+  const daily=[{name:'up',d1:5,d7:null},{name:'down',d1:-2,d7:null},{name:'unknown',d1:null,d7:null}];
+  assert.equal(marketMoverField(daily),'d1');
+  assert.deepEqual(marketMovers(daily,'up','d1').map(row=>row.name),['up']);
+  assert.deepEqual(marketMovers(daily,'down','d1').map(row=>row.name),['down']);
+  assert.equal(marketMoverField([{d1:5,d7:0}]),'d7');
+});
+test('Market hall includes only closed weeks and distinguishes verified awards from recorded leaders',()=>{
+  const model={currentWeek:'2026-12-07T05:00:00Z',coverageComplete:false,winners:[
+    {week:'2026-12-07',name:'stall9',gold:900},
+    {week:'2026-11-30',name:'stall2',gold:300},
+    {week:'2026-11-23',name:'stall3',gold:200},
+    {week:'2026-11-16',name:'stall4',gold:100}
+  ]};
+  const reviewed=[
+    {week:'2026-11-30',category:'player',name:'stall1',ownerName:'FormerOwner'},
+    {week:'2026-11-23',category:'player',name:null},
+    {week:'2026-11-30',category:'guild',name:'stall6',ownerName:'PastGuild'}
+  ];
+  const rows=marketHall(model,reviewed);
+  assert.deepEqual(rows.map(row=>[row.week,row.category,row.name,row.confirmed]),[
+    ['2026-11-30','player','stall1',true],['2026-11-30','guild','stall6',true],['2026-11-16','player','stall4',false]
+  ]);
 });

@@ -163,10 +163,22 @@ const easternWeekSql=`date(${easternSaleDaySql},'weekday 0','-6 days')`;
 // A producer flag alone cannot establish historical coverage or continuity after a restore.
 const salesCoverageComplete = false;
 
+function hasReviewedAwards(db) {
+  return db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='market_weekly_stall_awards'").first();
+}
+
+async function reviewedMarketAwards(db) {
+  if (!await hasReviewedAwards(db)) return {awards:[]};
+  const {results}=await db.prepare(`SELECT week, category, stall_id AS name,
+    owner_name AS ownerName, representative_uuid AS representativeUuid
+    FROM market_weekly_stall_awards WHERE week<?
+    ORDER BY week DESC, category DESC LIMIT 104`).bind(marketWeekKey()).all();
+  return {awards:results};
+}
+
 async function stallOfTheWeek(db, category) {
   const week = marketWeekKey(new Date(), -1);
-  const hasReviewedAwards = await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='market_weekly_stall_awards'").first();
-  const result = hasReviewedAwards ? await db.prepare(`SELECT stall_id AS name, owner_name AS ownerName,
+  const result = await hasReviewedAwards(db) ? await db.prepare(`SELECT stall_id AS name, owner_name AS ownerName,
     representative_uuid AS representativeUuid FROM market_weekly_stall_awards
     WHERE week=? AND category=?`).bind(week, category).first() : null;
   if (result != null) return json({week, coverageComplete:true, winner:result.name == null ? null : result},
@@ -201,6 +213,7 @@ async function stallOfTheWeek(db, category) {
 
 async function insights(db,url){
   const view = url.searchParams.get('view');
+  if (view === 'stall-hall') return json(await reviewedMarketAwards(db));
   if (view === 'stall-week') return stallOfTheWeek(db, 'player');
   if (view === 'guild-stall-week') return stallOfTheWeek(db, 'guild');
   if (view === 'lifetime-sales') return json(await readLifetimeSales(db,url.searchParams));
@@ -227,6 +240,7 @@ async function insights(db,url){
   const selected=start.slice(0,10),streaks=consecutiveTopWeeks(leaders.results,topWeeks,start);
   const stallTotals=await db.prepare('SELECT stall,SUM(gold) AS gold FROM market_sales WHERE occurred_at>=? AND occurred_at<? GROUP BY stall').bind(start,end).all();
   const priceChanges=prices.results.map(({latestDay,previousDay,...record})=>({...record,
+    price24h:latestDay,
     change:older.has(record.item)?(record.price/older.get(record.item)-1)*100:null,
     change24h:latestDay!=null&&previousDay>0?(latestDay/previousDay-1)*100:null}));
   return json({week:start,mode,coverageComplete,leaders:leaders.results.map(v=>({...v,streak:streaks.get(v.name)??0})),hallOfFame:[...topWeeks.entries()].filter(([week])=>week<=selected).map(([week,rows])=>({week,winner:rows[0]})),stallTotals:stallTotals.results,prices:priceChanges,history:history.results,weeks:weeks.results.map(v=>v.week),updatedAt:recent.updatedAt,sales:recent.sales});

@@ -13,7 +13,7 @@ export function marketHistoryModel(current,previous) {
     winners:previous.hallOfFame.map(record=>({...row(record.winner),week:record.week})),
     live:current.leaders.map(row),items:current.prices.map(value=>({key:value.item,
       name:saleItemName(value.item),price:value.price,sales:value.quantity,days:[],recordedDays:value.recordedDays,
-      d1:value.change24h??null,d7:value.change,lo:value.price,hi:value.price,mean:value.price})),
+      price24h:value.price24h,d1:value.change24h??null,d7:value.change,lo:value.price,hi:value.price,mean:value.price})),
     boards:{'-1':previous.leaders.map(row)},
     stallTotals:Object.fromEntries(current.stallTotals.filter(value=>value.stall).map(value=>[value.stall,value.gold]))};
 }
@@ -22,9 +22,14 @@ export function applyMarketHistory(item,rows) {
   item.loaded=true;
   if(rows.length){item.lo=Math.min(...rows.map(value=>value.price));item.hi=Math.max(...rows.map(value=>value.price));}
 }
-export function marketMovers(items,direction) {
-  return items.filter(item=>Number.isFinite(item.d7)&&(direction==='up'?item.d7>.05:item.d7<-.05))
-    .sort((a,b)=>direction==='up'?b.d7-a.d7:a.d7-b.d7);
+export function marketMoverField(items) {
+  const monthly=items.some(item=>Number.isFinite(item.d7));
+  return !monthly && items.some(item=>Number.isFinite(item.d1)) ? 'd1' : 'd7';
+}
+export function marketMovers(items,direction,field='d7') {
+  const sign=direction==='up'?1:-1;
+  return items.filter(item=>Number.isFinite(item[field]) && sign*item[field]>.05)
+    .sort((a,b)=>sign*(b[field]-a[field]));
 }
 export function historyPosition(days,index,end) {
   const stamp=Date.parse(days[index]?.day);
@@ -53,4 +58,18 @@ export function marketWeeklyFeature(model, award) {
   if(leader)return {kind:'leading',stall:leader};
   const recorded=verified ? null : previousMarketWinner(model);
   return recorded ? {kind:'recorded',stall:recorded} : {kind:'empty'};
+}
+
+export function marketHall(model, reviewed) {
+  const lastWeek=previousWeek(model);
+  const awards=reviewed.filter(row=>row.week<=lastWeek);
+  const award=model.weeklyAward;
+  if(award?.coverageComplete && award.week===lastWeek && !awards.some(row=>row.week===lastWeek && row.category==='player')){
+    awards.push({...award.winner,week:lastWeek,category:'player'});
+  }
+  const confirmed=awards.filter(row=>row.name).map(row=>({...row,confirmed:true}));
+  const awardedWeeks=new Set(awards.filter(row=>row.category==='player').map(row=>row.week));
+  const recorded=model.winners.filter(row=>row.week<=lastWeek && !awardedWeeks.has(row.week))
+    .map(row=>({...row,category:'player',confirmed:false}));
+  return [...confirmed,...recorded].sort((a,b)=>b.week.localeCompare(a.week) || b.category.localeCompare(a.category));
 }
