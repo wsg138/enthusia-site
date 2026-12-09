@@ -1,6 +1,6 @@
 import { priceVerdict,describeMapPrices } from './exact-prices.js?v=map-prices';
 import { findMarketItem } from './exact-items.js';
-import { api,el } from '../community-dom.js?v=market-periods';
+import { api,el } from '../community-dom.js?v=weekly-award';
 import { marketHistoryModel,applyMarketHistory,marketMovers,historyPosition,nearestHistoryIndex,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel } from './history-model.js?v=weekly-feature';
 import { drawMarketShareCard } from './share-card.js';
 import { drawHistoryChart } from './history-chart.js';

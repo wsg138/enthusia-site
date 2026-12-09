@@ -1,4 +1,4 @@
-import { communityApiPath } from './community-route.js?v=market-periods';
+import { communityApiPath } from './community-route.js?v=weekly-award';
 
 function applyAttributes(node,attributes){
   for(const [key,value] of Object.entries(attributes)){
