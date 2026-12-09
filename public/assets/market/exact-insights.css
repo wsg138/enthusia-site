@@ -8,6 +8,20 @@
 .mi-kick{color:var(--kick);letter-spacing:2px}
 .mi-cols{display:flex;flex-wrap:wrap;align-items:stretch;gap:24px}
 .mi-cols>*{min-width:0}
+.mi-week-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.mi-week-hall { gap: 16px; }
+@media (min-width: 880px) {
+  .mi-week-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+  }
+  .mi-week-layout #mi-week { grid-area: 1 / 2 / 3; }
+}
 .mi-card{padding:28px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box}
 .mi-card h3{font-size:24px;line-height:32px;color:var(--head)}
 .mi-who{display:flex;align-items:center;gap:16px;min-width:0}
