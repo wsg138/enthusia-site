@@ -89,9 +89,42 @@
 
   /* ---------- Stall of the Week ---------- */
 
+  function renderWeeklyFeature(el) {
+    var feature = window.EnthusiaMarketHistory.marketWeeklyFeature(model, model.weeklyAward);
+    var stall = feature.stall;
+    if (!stall) {
+      el.replaceChildren(h("p", {text:"There’s no weekly stall leader to display yet."}));
+      return;
+    }
+    var labels = {winner:"CONFIRMED WINNER", leading:"LEADING THIS WEEK", recorded:"RECORDED LEADER LAST WEEK"};
+    var visual = feature.kind === "leading"
+      ? stallVisual(stall.name)
+      : head(stall.representativeUuid || stall.name, 64);
+    var summary = feature.kind === "winner"
+      ? stall.ownerName
+      : gold(stall.gold) + " raw gold in recorded sales";
+    el.replaceChildren(
+      h("div", {class:"mi-wk"}, [
+        h("p", {class:"tag tag-gold", text:labels[feature.kind]}),
+        h("p", {class:"mi-sub", text:range(feature.kind === "leading" ? 0 : -1)})
+      ]),
+      h("div", {class:"mi-who"}, [
+        visual,
+        h("div", {}, [
+          h("h3", {class:"mi-name", text:displayName(stall.name)}),
+          h("p", {class:"mi-sub", text:summary})
+        ])
+      ]),
+      h("div", {class:"mi-wk"}, [mapButton(stall.name)])
+    );
+  }
+
   function renderWinner() {
+    if (!model.preview) {
+      renderWeeklyFeature($("mi-winner"));
+      return;
+    }
     var w = window.EnthusiaMarketHistory.previousMarketWinner(model), el = $("mi-winner");
-    if(!model.preview&&!model.coverageComplete){el.replaceChildren(h("p",{text:"Stall of the Week is unavailable until the sales feed has complete coverage."}));return;}
     if(!w){el.replaceChildren(h("p",{text:"No completed sales week has been exported."}));return;}
     clear(el);
     el.appendChild(h("div", { class: "mi-wk" }, [
@@ -578,7 +611,7 @@
     var snap = window.EnthusiaMarketMap.getSnapshot();
     if (!snap) return;
     if (ready) {
-      $("mi-week").querySelectorAll("[data-leader-stall]").forEach(function (host) {
+      document.querySelectorAll("#mi-week [data-leader-stall], #mi-winner [data-leader-stall]").forEach(function (host) {
         window.EnthusiaMarketMap.renderStallOwnerVisual?.(host, host.dataset.leaderStall);
       });
       return;

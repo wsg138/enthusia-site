@@ -1,7 +1,7 @@
 import { priceVerdict,describeMapPrices } from './exact-prices.js?v=map-prices';
 import { findMarketItem } from './exact-items.js';
-import { api,el } from '../community-dom.js?v=market-periods';
-import { marketHistoryModel,applyMarketHistory,marketMovers,historyPosition,nearestHistoryIndex,previousMarketWinner,marketStallId,marketStallLabel } from './history-model.js?v=recorded-days';
+import { api,el } from '../community-dom.js?v=weekly-award';
+import { marketHistoryModel,applyMarketHistory,marketMovers,historyPosition,nearestHistoryIndex,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel } from './history-model.js?v=weekly-feature';
 import { drawMarketShareCard } from './share-card.js';
 import { drawHistoryChart } from './history-chart.js';
 import { marketDayKey,marketWeekKey,marketWeekStart } from './eastern-week.js?v=market-periods';
@@ -10,7 +10,7 @@ window.EnthusiaMarketDesignApi=api;
 window.EnthusiaMarketPriceVerdict=priceVerdict;
 window.EnthusiaMarketDescribePrices=describeMapPrices;
 window.EnthusiaMarketFindItem=findMarketItem;
-window.EnthusiaMarketHistory={marketMovers,historyPosition,nearestHistoryIndex,previousMarketWinner,marketStallId,marketStallLabel,marketDayKey,marketWeekKey,marketWeekStart};
+window.EnthusiaMarketHistory={marketMovers,historyPosition,nearestHistoryIndex,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel,marketDayKey,marketWeekKey,marketWeekStart};
 window.EnthusiaMarketDrawShareCard=drawMarketShareCard;
 window.EnthusiaMarketDrawHistoryChart=drawHistoryChart;
 function week(offset=0){return marketWeekKey(new Date(),offset);}
@@ -43,13 +43,14 @@ async function start(){
         model.live=[{...model.live[0],name:'stall2',stall:'stall2'}];
         model.boards={'-1':model.winners};model.stallTotals={stall1:18420,stall2:9860};
         model.coverageComplete=new URL(location.href).searchParams.get('coverage')!=='partial'; // Sample-only state toggle.
+        model.weeklyAward=model.coverageComplete ? {week:last,coverageComplete:true,winner:model.winners[0]} : null;
         model.preview=false;
       }
     }
     else {
-      const [current,previous]=await Promise.all([api('insights'),api('insights?week='+week(-1))]);
-      model=marketHistoryModel(current,previous);installLiveLoaders();
-      document.querySelector('#mi-title')?.parentElement.querySelector('p:last-child')?.replaceChildren('Recorded sales, Monday to Sunday Eastern Time. The completed winner is shown when that week ends.');
+      const award=document.getElementById('mi-winner') ? api('insights?view=stall-week',{signal:AbortSignal.timeout(5000)}).catch(()=>null) : null;
+      const [current,previous,weeklyAward]=await Promise.all([api('insights'),api('insights?week='+week(-1)),award]);
+      model=marketHistoryModel(current,previous);model.weeklyAward=weeklyAward;installLiveLoaders();
       for(const label of document.querySelectorAll('.mi-head .h7'))label.textContent='30d change';
       for(const label of document.querySelectorAll('.mi-head .hs'))label.textContent='Recorded days';
       const notes=document.querySelectorAll('#price-tracker .mi-note');
@@ -61,7 +62,7 @@ async function start(){
     // Standings may omit banners; join only public guild profiles, without blocking sales data.
     const guilds=await api('guilds').catch(()=>({items:[]}));
     model.guildBanners=new Map(guilds.items.filter(guild=>guild.banner).map(guild=>[guild.name.toLowerCase(),guild.banner]));
-    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','period-owner-badges');script.src=view.href;document.body.append(script);
+    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','weekly-feature');script.src=view.href;document.body.append(script);
   }catch(error){for(const id of ['mi-strip','mi-winner','mi-week','mi-rows','mi-detail'])document.getElementById(id)?.replaceChildren(el('p',{class:'mi-empty',role:'status',text:error.message}));}
 }
 start();

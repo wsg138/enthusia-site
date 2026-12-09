@@ -39,8 +39,18 @@ export function nearestHistoryIndex(days,position,end) {
   }
   return best;
 }
+function previousWeek(model) {
+  return new Date(Date.parse(model.currentWeek)-7*DAY).toISOString().slice(0,10);
+}
 export function previousMarketWinner(model) {
   if(model.preview)return model.winners[0];
-  const previous=new Date(Date.parse(model.currentWeek)-7*DAY).toISOString().slice(0,10);
-  return model.winners.find(winner=>winner.week===previous);
+  return model.winners.find(winner=>winner.week===previousWeek(model));
+}
+export function marketWeeklyFeature(model, award) {
+  const verified=award?.coverageComplete===true && award.week===previousWeek(model);
+  if(verified && award.winner)return {kind:'winner',stall:award.winner};
+  const leader=model.live.find(stall=>stall.name);
+  if(leader)return {kind:'leading',stall:leader};
+  const recorded=verified ? null : previousMarketWinner(model);
+  return recorded ? {kind:'recorded',stall:recorded} : {kind:'empty'};
 }
