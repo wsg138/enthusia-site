@@ -40,9 +40,9 @@
     "title": "Chapter 2, Phase 2 opens",
     "date": "2026-12-04T00:00:00.000Z",
     "category": "milestone",
-    "body": "SMP reopens with a snowy Spawn, a rebuilt Market and Warzone, and new Guild Prestige perks. The Giver brings the Peppermint Hunt and Secret Santa to winter Spawn. Minecraft 26.3 brings Dappled Forests and abandoned camps to new Overworld terrain beyond 100,000 blocks.",
-    "draftSource": "The published Phase 2 announcement gives December 4 at 5 p.m. Eastern. The December 8 SMP console also confirms Minecraft 26.3.",
-    "target": "https://enthusia.info/news/enthusia-smp-chapter-2-phase-2"
+    "body": "SMP reopens shortly after 6 p.m. Eastern with a snowy Spawn, a rebuilt Market and Warzone, and new Guild Prestige perks. The Peppermint Hunt starts when the server opens. Minecraft 26.3 brings Dappled Forests and abandoned camps to new Overworld terrain beyond 100,000 blocks.",
+    "draftSource": "Fain announced the actual reopening at 6:07 p.m. Eastern in Discord after the original 5 p.m. start slipped. The Phase 2 announcement describes the release, and the December 8 SMP console confirms Minecraft 26.3.",
+    "target": "https://discord.com/channels/1410303324745371709/1410304661289701467/1578548207229861921"
   },
   {
     "slug": "winter-market-opening-auctions-20261205",
@@ -50,8 +50,26 @@
     "date": "2026-12-05T00:00:00.000Z",
     "category": "event",
     "body": "The opening round starts at 3 p.m. Eastern. Ten stalls go up for bidding, with starting bids from 10 to 90 Raw Gold. Each guild can win one stall in the opening round.",
-    "draftSource": "The Phase 2 changelog confirms the start and opening batch. It records four hours of bidding, while the earlier announcement listed a five-hour window.",
-    "target": "https://enthusia.info/news/chapter-2-phase-2-changelog-november-19-december-8"
+    "draftSource": "The December 5 Discord auction notice and the Phase 2 changelog agree on the 3 p.m. start and four-hour bidding window.",
+    "target": "https://discord.com/channels/1410303324745371709/1410304661289701467/1578851006526136383"
+  },
+  {
+    "slug": "winter-market-direct-sales-20261206",
+    "title": "Remaining Market stalls open for purchase",
+    "date": "2026-12-06T00:00:00.000Z",
+    "category": "update",
+    "body": "The opening auctions finish, and players can buy the remaining stalls at the price on each stall’s sign.",
+    "draftSource": "Fain confirmed the auctions were finished at 11:39 a.m. Eastern in Discord.",
+    "target": "https://discord.com/channels/1410303324745371709/1410304661289701467/1579175550834974792"
+  },
+  {
+    "slug": "frontier-pvp-patches-reach-smp-20261207",
+    "title": "Frontier PvP improvements reach SMP",
+    "date": "2026-12-07T00:00:00.000Z",
+    "category": "update",
+    "body": "BadgersMC brings Frontier’s PvP patches to the 26.3 SMP build. Players get 20 Hz position tracking and better synchronization for knockback, end crystals, respawn anchors, and item swaps.",
+    "draftSource": "December 7 Discord announcement describes the deployed server-side changes and requests player clips to check totem behavior.",
+    "target": "https://discord.com/channels/1410303324745371709/1410304661289701467/1579625992920498321"
   },
   {
     "slug": "guild-quest-rotation-fix-20261208",
@@ -61,5 +79,14 @@
     "body": "The weekly quest coordinator restarts on Minecraft 26.3. Staff replace the snow-block mining objective with a challenge to place 1,600 Orange Wool above Y=-32, leaving the rest of the week’s objectives in place.",
     "draftSource": "December 8 SMP console records the quest coordinator starting and the exact replacement. The Phase 2 changelog describes how single-objective replacements work.",
     "target": "https://enthusia.info/news/chapter-2-phase-2-changelog-november-19-december-8"
+  },
+  {
+    "slug": "frontier-poll-closes-20261209",
+    "title": "The community votes on Frontier’s future",
+    "date": "2026-12-09T00:00:00.000Z",
+    "category": "community",
+    "body": "Enthusia asks whether Ruined Frontier should become a permanent game mode. The Discord poll closes with 64% voting against making it official.",
+    "draftSource": "The final Discord poll result was posted December 9.",
+    "target": "https://discord.com/channels/1410303324745371709/1410304661289701467/1580337404072689775"
   }
 ]
