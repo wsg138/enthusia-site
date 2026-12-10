@@ -112,17 +112,22 @@ def quest_objective(row):
     target = label(target_id)
     if action == "FISH" and target == "Any":
         target = "Any Fish"
-    if action in ("KILL_PLAYERS", "DEPOSIT_BANK", "WIN_WARS"):
-        target = {"KILL_PLAYERS": "Players", "DEPOSIT_BANK": "Gold Ore", "WIN_WARS": "Wars"}[action]
-    conditions = [condition_text(kind, decode(value)) for kind, value in pairs(row["conditions"])]
-    if not conditions and row["condition_type"]:
-        conditions = [condition_text(row["condition_type"], row["condition_value"] or "")]
+    target = {"KILL_PLAYERS": "Players", "DEPOSIT_BANK": "Gold Ore", "WIN_WARS": "Wars"}.get(action, target)
+    conditions = quest_conditions(row)
     description = f"{verb} {row['target_count']:,} {target}"
     if conditions:
         description += " " + " and ".join(conditions)
     if action == "MINE_BLOCKS" and row["provenance_policy"] == "NATURAL_ONLY":
         description += " (blocks placed by players don't count)"
     return f"{verb} {target}", description, icon, conditions
+
+
+def quest_conditions(row):
+    if row["conditions"]:
+        return [condition_text(kind, decode(value)) for kind, value in pairs(row["conditions"])]
+    if row["condition_type"]:
+        return [condition_text(row["condition_type"], row["condition_value"] or "")]
+    return []
 
 
 def quest_payouts(row, winner_xp):
