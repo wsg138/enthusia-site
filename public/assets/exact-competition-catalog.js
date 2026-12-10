@@ -1,7 +1,12 @@
 import { el } from './community-dom.js';
 const preview=()=>document.documentElement.hasAttribute('data-preview-root');
 function date(value){return value?new Date(value).toLocaleDateString('en-US',{month:'long',day:'numeric'}):'To be announced';}
-function detail(competition){const root=new URL('../competitions/detail.html',import.meta.url);root.searchParams.set('competition',competition.slug);return root.href;}
+function detail(competition){
+  const directory = preview() ? '../preview/competitions/' : '../competitions/';
+  const url = new URL(directory + 'detail.html', import.meta.url);
+  url.searchParams.set('competition', competition.slug);
+  return url.href;
+}
 function featuredHeading(node,competition){
     const heading=node.querySelector('h3');if(heading)heading.textContent=competition.title;
     const image=node.querySelector('img');const id=competition.config?.appearance?.bannerImageId;
