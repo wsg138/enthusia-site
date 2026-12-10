@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { guildMirrorAudience, verifyGuildMirror, voteMirrorAudience, verifyVoteMirror } from '../functions/lib/community/guild-mirror-identity.js';
+import { guildMirrorAudience, verifyGuildMirror, voteMirrorAudience, verifyVoteMirror, communityMirrorAudience, verifyCommunityMirror } from '../functions/lib/community/guild-mirror-identity.js';
 
 test('the roster mirror accepts only the identified main-branch GitHub workflow', async () => {
   const algorithm = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) };
@@ -42,4 +42,9 @@ test('the roster mirror accepts only the identified main-branch GitHub workflow'
   assert.equal(await verify({}, false, verifyVoteMirror), null);
   assert.equal(await verify({aud:voteMirrorAudience}, false, verifyVoteMirror), null);
   assert.equal(await verify({...voteClaims, ref:'refs/heads/another'}, false, verifyVoteMirror), null);
+  const questClaims = {aud:communityMirrorAudience('guildquests'), workflow_ref:claims.workflow_ref.replace('guild-roster-sync','community-feed-sync')};
+  assert.equal(await verify(questClaims, false, verifyCommunityMirror.bind(null,'guildquests')), 'guildquests-mirror-' + claims.jti);
+  assert.equal(await verify(questClaims, false, verifyCommunityMirror.bind(null,'bounties')), null);
+  assert.equal(await verify({...questClaims, workflow_ref:claims.workflow_ref}, false, verifyCommunityMirror.bind(null,'guildquests')), null);
+  assert.equal(await verify(questClaims, false, verifyCommunityMirror.bind(null,'players')), null);
 });

@@ -6,6 +6,11 @@ const assets=new URL('./market/',import.meta.url);
 let data,week,selected,interval;
 function icon(material){const manifest=window.ENTHUSIA_MINECRAFT_ASSETS,definition=manifest.materials[String(material).replace(/^minecraft:/,'').toUpperCase()]??manifest.fallback;return el('span',{class:'slot quest-icon','aria-hidden':'true'},definition.layers.map(layer=>el('img',{src:new URL(layer.src,assets).href,alt:''})));}
 function message(value){one('quest-status').textContent=value;}
+function showQuestLayout(visible) {
+  one('quest-controls').hidden=!visible;
+  const layout=one('quest-layout');
+  if(layout)layout.hidden=!visible;
+}
 function banner(guild){const renderer=window.EnthusiaGuildBannerRenderer;return el('span',{class:'bn'},[guild.banner?renderer.create(guild.banner,guild.name+' banner'):renderer.createPlaceholder(guild.name)]);}
 function rewards(q){return el('div',{class:'quest-rewards'},[el('span',{text:format(q.experienceReward)+' guild XP'}),...q.itemRewards.map(r=>el('span',{class:'quest-reward-item'},[icon(r.item),el('span',{text:format(r.amount)+' × '+r.name})]))]);}
 function progress(q,guildId){const row=q.standings.find(s=>s.guildId===guildId);if(!row)return el('p',{text:'Progress for this guild is not included in the public feed.'});return el('div',{},[el('p',{text:format(row.count)+' / '+format(q.targetCount)+' · '+(row.rewardDelivered?'Reward delivered':row.claimed?'Reward delivery pending':BigInt(row.count)>=BigInt(q.targetCount)?'Target reached':'In progress')}),el('div',{class:'quest-progress',role:'progressbar','aria-valuenow':progressPercent(row.count,q.targetCount),'aria-valuemin':0,'aria-valuemax':100,'aria-label':q.name+' progress'},[el('span',{style:'width:'+progressPercent(row.count,q.targetCount)+'%'})])]);}
@@ -33,12 +38,12 @@ function draw(){
 function tick(){if(!week)return;const now=Date.now(),end=Date.parse(week.endsAt),start=Date.parse(week.startsAt);one('quest-clock').textContent=now<start?'Starts '+new Date(start).toLocaleString():now>=end?'Week ended · awaiting the next rotation':'Resets in '+Math.floor((end-now)/86400000)+'d '+Math.floor((end-now)%86400000/3600000)+'h '+Math.floor((end-now)%3600000/60000)+'m';if(now>=end&&week.id!==data.currentWeekId)one('quest-clock').textContent='Archived week';}
 function chooseWeek(){week=data.items.find(w=>w.id===one('quest-week').value);selected=null;one('quest-guild').replaceChildren(el('option',{value:'',text:'All guilds'}),...week.guilds.map(g=>el('option',{value:g.id,text:g.name})));one('quest-bonus').textContent='Full set bonus: '+format(week.fullSetBonusExperience)+' guild XP';draw();tick();}
 async function load(){
-  one('quest-retry').disabled=true;clearInterval(interval);one('quest-controls').hidden=true;message('Loading weekly guild quests…');
+  one('quest-retry').disabled=true;clearInterval(interval);showQuestLayout(false);message('Loading weekly guild quests…');
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
   try{const raw=await api('guildquests',{signal:controller.signal});data=projectGuildQuests(raw);one('quest-updated').textContent='Updated '+new Date(data.generatedAt).toLocaleString();message((preview?'Design preview · illustrative quests, guild scores and rewards. ':'')+(raw.stale||Date.now()-Date.parse(data.generatedAt)>900000?'The last snapshot is over 15 minutes old. Scores may have changed. ':'')+(data.currentWeekId===null?'No active quest rotation has been published.':''));
     if(!data.items.length){one('quest-catalog').replaceChildren();one('quest-board').replaceChildren();message('No quest weeks have been published yet.');return;}
-    one('quest-week').replaceChildren(...[...data.items].sort((a,b)=>Date.parse(b.startsAt)-Date.parse(a.startsAt)).map(w=>el('option',{value:w.id,text:(w.id===data.currentWeekId?'Current · ':'Archive · ')+date(w.startsAt)+' – '+date(w.endsAt)})));one('quest-week').value=data.currentWeekId??one('quest-week').value;one('quest-controls').hidden=false;chooseWeek();interval=setInterval(tick,30000);
-  }catch{data=null;week=null;one('quest-catalog').replaceChildren();one('quest-board').replaceChildren(el('p',{text:'Standings will appear when the server quest feed is connected.'}));one('quest-clock').textContent='Quest feed unavailable';one('quest-updated').textContent='';one('quest-bonus').textContent='';message('Weekly quests are not available from the server yet. Check guild quests in-game or try again later.');}
+    one('quest-week').replaceChildren(...[...data.items].sort((a,b)=>Date.parse(b.startsAt)-Date.parse(a.startsAt)).map(w=>el('option',{value:w.id,text:(w.id===data.currentWeekId?'Current · ':'Archive · ')+date(w.startsAt)+' – '+date(w.endsAt)})));one('quest-week').value=data.currentWeekId??one('quest-week').value;chooseWeek();showQuestLayout(true);interval=setInterval(tick,30000);
+  }catch{data=null;week=null;one('quest-catalog').replaceChildren();one('quest-board').replaceChildren();one('quest-clock').textContent='Quest feed unavailable';one('quest-updated').textContent='';one('quest-bonus').textContent='';message('Weekly quests are unavailable on the website. Use /g quests in-game to see the current rotation.');}
   finally{clearTimeout(timeout);one('quest-retry').disabled=false;}
 }
 one('quest-tier').append(...questTiers.map(t=>el('option',{value:t,text:title(t)})));

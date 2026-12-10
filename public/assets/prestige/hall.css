@@ -2,11 +2,13 @@
 .prestige-wrap section { margin-top:32px; }
 .prestige-wrap h2 { font-size:clamp(26px,4vw,40px); line-height:1.2; margin-bottom:12px; }
 .prestige-status { text-align:center; color:#fff1cf; }
-.spotlight { padding:clamp(20px,4vw,40px); display:flex; align-items:center; justify-content:center; gap:28px; }
+.spotlight { padding:clamp(24px,3vw,32px); display:grid; grid-template-columns:minmax(0,280px) minmax(0,1fr); align-items:center; gap:24px; }
 .spotlight h2 { margin:12px 0; }
 #hall > section[hidden] { display:none; }
+.prestige-stage { display:grid; justify-items:center; gap:8px; }
 .rank-art { display:grid; place-items:center; width:256px; max-width:100%; min-height:128px; background:#4a0b08; }
-.rank-art canvas { max-width:100%; height:auto; }
+.rank-art canvas { display:block; max-width:100%; height:auto; }
+@media(prefers-reduced-motion:reduce) { .spotlight .prestige-replay { display:none; } }
 .prestige-wrap img,.prestige-wrap canvas { image-rendering:pixelated; }
 .firsts,.totals { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
 .first { display:flex; flex-direction:column; align-items:center; text-align:center; gap:5px; padding:16px; }
@@ -30,7 +32,7 @@
 @media(max-width:640px) {
   .totals { grid-template-columns:1fr; }
   .firsts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-  .spotlight { flex-direction:column; text-align:center; }
+  .spotlight { grid-template-columns:minmax(0,1fr); gap:16px; text-align:center; }
   .first { padding:12px 6px; overflow-wrap:anywhere; }
   .first img { width:32px; height:32px; }
   .first time,.first .tag { font-size:13px; }
@@ -41,7 +43,9 @@
 .milestones li { scroll-margin-top:96px; }
 .milestones li:target { outline:3px solid #dba000; outline-offset:2px; }
 .guild-card > a { margin:0 16px 12px; }
-.spotlight .btn { margin-top:12px; }
+.spotlight a.btn { margin-top:12px; }
+.spotlight .guild-identity { justify-content:flex-start; overflow-wrap:anywhere; }
+@media(max-width:640px) { .spotlight .guild-identity { justify-content:center; } }
 
 .en main:has(> .prestige-wrap) { background:var(--site-crimson); }
 .en main:has(> .prestige-wrap) .crenel { background-image:linear-gradient(90deg,transparent 25%,var(--site-crimson) 25% 75%,transparent 75%); }
