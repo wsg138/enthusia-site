@@ -28,7 +28,9 @@ for(const p of await pages('public')) {
   const prefix=path.posix.relative(path.posix.dirname(p),'.');const root=prefix?prefix+'/':'./';
   html=html.replace('<html ', '<html data-preview-root="'+root+'" ');
   html=html.replace('</head>','<meta name="robots" content="noindex,nofollow,noarchive">\n</head>');
-  html=html.replace("<head>","<head>\n<script src=\""+root+"fixtures.js\"></script>");
+  const fixtureVersion = p === 'timeline.html' ? '?v=december-timeline' : '';
+  html=html.replace("<head>","<head>\n<script src=\""+root+"fixtures.js"+fixtureVersion+"\"></script>");
+  if(p==='timeline.html')html=html.replace('exact-collections.js?v=timeline-release-details','exact-collections.js?v=frontier-card');
   const target=path.join('public/preview',p);await mkdir(path.dirname(target),{recursive:true});await writeFile(target,html);
 }
 console.log('Generated combined preview pages from actual site HTML.');
