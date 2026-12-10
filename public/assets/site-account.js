@@ -26,7 +26,7 @@ function signInHref() {
 
 async function fetchSession() {
   try {
-    const response = await fetch(`${AUTH_API}/session`, {
+    const response = await fetch(`${AUTH_API}/session?view=account`, {
       credentials: "same-origin",
       headers: { accept: "application/json" }
     });

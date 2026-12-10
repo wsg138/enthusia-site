@@ -21,9 +21,13 @@ test("competition appearance browser modules remain valid JavaScript", () => {
   syntaxCheck(adminScriptUrl);
 });
 
-test("catalog opens the calendar and detail retains competition appearance", () => {
-  assert.match(catalogHtml, /calendar-redirect\.js/);
+test("catalog loads live competitions and links to the calendar and player account", () => {
+  assert.doesNotMatch(catalogHtml, /calendar-redirect\.js|http-equiv="refresh"/);
+  assert.match(catalogHtml, /data-competition-page="catalog"/);
+  assert.match(catalogHtml, /id="featuredCompetition"/);
+  assert.match(catalogHtml, /src="\.\.\/assets\/competitions\.js"/);
   assert.match(catalogHtml, /href="\.\.\/events\.html"/);
+  assert.match(catalogHtml, /href="\.\.\/account\.html"/);
   for (const html of [detailHtml]) {
     assert.match(html, /competitions-appearance\.css/);
     assert.match(html, /competitions-appearance\.js/);

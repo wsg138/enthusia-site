@@ -66,6 +66,29 @@ function context(db,path,cookie='',method='GET',headers={}) {
     {method,headers:{cookie,...headers}})};
 }
 function sessionCookie(token){return '__Host-enthusia_competition_session='+token;}
+test('the configured publisher can return to the editor using an older active session', async () => {
+  const database = await migratedDatabase();
+  const db = d1(database);
+  const role = '100000000000000003';
+  const env = { COMPETITIONS_DB: db, DISCORD_FOUNDER_ROLE_IDS: role };
+  const noAccess = async () => { throw new Error('No Access fallback'); };
+  try {
+    const { token } = await createIdentitySession(db, { id, username: 'Founder', guildMember: true, roleIds: [role] },
+      new Date(Date.now() - 9 * 3600000));
+    database.prepare('UPDATE competition_discord_accounts SET updated_at=? WHERE discord_user_id=?').run(new Date().toISOString(), id);
+    const request = context(db, '/api/community/admin/session', sessionCookie(token)).request;
+    const options = { publishingDiscordId: id };
+    assert.deepEqual((await authenticateRequest(request, env, noAccess, options)).roles, ['founder']);
+    await assert.rejects(authenticateRequest(request, env, noAccess), /sign in again/i);
+    await assert.rejects(authenticateRequest(request, env, noAccess, { publishingDiscordId: role }), /sign in again/i);
+    await assert.rejects(authenticateRequest(request, { ...env, DISCORD_FOUNDER_ROLE_IDS: '' }, noAccess, options),
+      /configured Discord staff role/);
+    database.prepare('DELETE FROM competition_identity_sessions').run();
+    await assert.rejects(authenticateRequest(request, env, noAccess, options), /No Access fallback/);
+  } finally {
+    database.close();
+  }
+});
 async function loginStart(db) {
   const response=await start(context(db,'/api/competitions/auth/discord/start?returnTo=%2Faccount.html'));
   assert.equal(response.status,302);

@@ -1,4 +1,5 @@
 import { competitionImageLimits } from "../../lib/competitions/media-policy.js";
+import { competitionRateLimit, rateLimitHeaders } from "../../lib/competitions/rate-limit.js";
 import { prepareGalleryImage, storePreparedCompetitionImage, deleteGalleryImage } from "../../lib/competitions/media-storage.js";
 import { cleanGalleryText, gallerySession, SUBMITTABLE_CATEGORIES } from "../../lib/gallery.js";
 import { json, methodNotAllowed, unauthorized } from "../../lib/responses.js";
@@ -73,6 +74,11 @@ export async function onRequestPost(context) {
   if (!context.env?.COMPETITIONS_DB || !context.env?.COMPETITIONS_MEDIA) return json({ error: "gallery_unavailable" }, 503);
   const session = await gallerySession(context).catch(() => null);
   if (!session) return unauthorized();
+  const limit = await competitionRateLimit(context.env.COMPETITIONS_DB, {
+    scope: "gallery-upload", identity: session.subject, limit: 10, windowSeconds: 3600
+  }).catch(() => null);
+  if (!limit) return json({ error: "gallery_unavailable" }, 503);
+  if (!limit.allowed) return json({ error: "rate_limited" }, 429, rateLimitHeaders(limit));
   const form = await galleryUploadForm(context);
   if (form instanceof Response) return form;
   const {category,title,description,image} = form;

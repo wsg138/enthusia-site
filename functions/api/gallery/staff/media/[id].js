@@ -1,4 +1,4 @@
-import { gallerySession, galleryStaffAccess } from "../../../../lib/gallery.js";
+import { galleryReviewSession, galleryStaffAccess } from "../../../../lib/gallery.js";
 import { json, methodNotAllowed, unauthorized } from "../../../../lib/responses.js";
 import { isCanonicalUuid } from "../../../../lib/validation.js";
 
@@ -12,7 +12,7 @@ async function staffMedia(context) {
 }
 
 export async function onRequestGet(context) {
-  const session = await gallerySession(context).catch(() => null);
+  const session = await galleryReviewSession(context, { staffRoute: true }).catch(() => null);
   if (!session) return unauthorized();
   if (!galleryStaffAccess(session, context.env).review) return json({ error: "staff_role_required" }, 403);
   return staffMedia(context);

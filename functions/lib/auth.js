@@ -1,5 +1,5 @@
 import { isCanonicalUuid } from "./validation.js";
-import { getCompetitionIdentitySession } from "./competitions/identity.js";
+import { getCompetitionIdentitySession, SESSION_TTL_SECONDS } from "./competitions/identity.js";
 import { refreshDiscordRoleSnapshot } from "./competitions/discord-role-refresh.js";
 
 import { NetworkAccountLookupError } from "./competitions/network-accounts.js";
@@ -148,10 +148,16 @@ function linkedStaffPlayer(session) {
   return null;
 }
 
-function requireRecentDiscordStaffLogin(session,now) {
+function isVerifiedPublisher(session, publishingDiscordId) {
+  return Boolean(publishingDiscordId && session?.discord?.id === publishingDiscordId);
+}
+
+function requireRecentDiscordStaffLogin(session, now, publishingDiscordId) {
   const authenticatedAt=Date.parse(session?.authenticatedAt??"");
+  const maxAge = isVerifiedPublisher(session, publishingDiscordId)
+    ? SESSION_TTL_SECONDS * 1000 : DISCORD_STAFF_LOGIN_MAX_AGE_MS;
   if(!Number.isFinite(authenticatedAt)||authenticatedAt>now+5*60*1000
-      ||now-authenticatedAt>=DISCORD_STAFF_LOGIN_MAX_AGE_MS)
+      ||now-authenticatedAt>=maxAge)
     throw new Error("Staff login expired; sign in again");
 }
 
@@ -162,12 +168,11 @@ export function buildDiscordStaffSession(session, env, now = Date.now(), publish
   if (!discordRoleSnapshotIsFresh(session, now)) {
     throw new Error("Discord staff roles must be refreshed");
   }
-  requireRecentDiscordStaffLogin(session,now);
+  requireRecentDiscordStaffLogin(session, now, publishingDiscordId);
   const roles = discordStaffRoles(session, env);
   if (!roles.length) throw new Error("A configured Discord staff role is required");
   const player = linkedStaffPlayer(session);
-  const verifiedPublisher = publishingDiscordId && session.discord?.id === publishingDiscordId;
-  if (!player && !verifiedPublisher) throw new Error("A linked Minecraft account is required");
+  if (!player && !isVerifiedPublisher(session, publishingDiscordId)) throw new Error("A linked Minecraft account is required");
   return Object.freeze({
     ...session,
     player: player ? Object.freeze(player) : null,
@@ -186,7 +191,7 @@ export async function authenticateRequest(request, env, verifier = verifyAccessJ
         { accountDisplayOnly: Boolean(publishingDiscordId) });
       if (identity) {
         try {
-          requireRecentDiscordStaffLogin(identity,Date.now());
+          requireRecentDiscordStaffLogin(identity, Date.now(), publishingDiscordId);
           const current = discordRoleSnapshotIsFresh(identity)
             ? identity : await refreshDiscordRoleSnapshot(identity, env);
           return buildDiscordStaffSession(current, env, Date.now(), publishingDiscordId);
