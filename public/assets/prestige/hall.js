@@ -20,24 +20,37 @@ const guildLink = (guild,tier,label=guild.name) => el('a', {
 
 function rankUp(tier) {
   const holder = el('div', {class:'rank-art'}, [badge(tier,128)]);
+  const stage = el('div', {class:'prestige-stage'}, [holder]);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (motion.matches) return stage;
   const sheet = new Image();
   sheet.onload = () => {
     const canvas = el('canvas', {width:256, height:128, 'aria-hidden':'true'});
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    holder.replaceChildren(canvas);
-    const start = performance.now();
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    function draw(now) {
-      const frame = motion.matches ? 63 : Math.min(63, Math.max(0,Math.floor((now-start)/50)));
-      ctx.clearRect(0,0,256,128);
-      ctx.drawImage(sheet,frame%8*256,Math.floor(frame/8)*128,256,128,0,0,256,128);
-      if (frame < 63) requestAnimationFrame(draw);
+    let pendingFrame;
+    function play() {
+      cancelAnimationFrame(pendingFrame);
+      const start = performance.now();
+      holder.replaceChildren(canvas);
+      function draw(now) {
+        const frame = motion.matches ? 63 : Math.min(63, Math.max(0,Math.floor((now-start)/50)));
+        ctx.clearRect(0,0,256,128);
+        ctx.drawImage(sheet,frame%8*256,Math.floor(frame/8)*128,256,128,0,0,256,128);
+        if (frame < 63) pendingFrame = requestAnimationFrame(draw);
+      }
+      draw(start);
     }
-    draw(start);
+    stage.append(el('button', {type:'button', class:'btn btn-dark prestige-replay', text:'Replay rank-up', onclick:play}));
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      play();
+    }, {threshold:0.25});
+    observer.observe(holder);
   };
   sheet.src = art('rankup-' + tier + '.png');
-  return holder;
+  return stage;
 }
 
 function milestone(guildId, entry, tier, players) {
@@ -81,7 +94,7 @@ function spotlightCard(guild, event, tiers, fresh) {
     const tier = event.tier;
     const reached = event.reachedAt;
     const history = guild.history.find(h => h.tier === tier);
-    document.querySelector('#spotlight').append(fresh ? rankUp(tier) : badge(tier,128),
+    document.querySelector('#spotlight').append(rankUp(tier),
       el('div',{},[el('p',{class:'tag tag-gold',text:fresh?'Latest prestige':'Reigning guild'}),
         el('h2',{class:'guild-identity'},[guildBanner(guild),guildLink({guildId:guild.id,name:guild.name})]),
         el('p',{text:'Prestige ' + tiers.get(tier).roman + ' · ' + date(reached)}),

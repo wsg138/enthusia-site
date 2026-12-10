@@ -3,6 +3,7 @@ export const guildMirrorAudience = 'https://enthusia.info/api/community/ingest/g
 export const voteMirrorAudience = 'https://enthusia.info/api/community/ingest/monthly-votes';
 const voteWorkflow = 'wsg138/Enthusia-Server/.github/workflows/monthly-vote-sync.yml@refs/heads/main';
 const workflow = 'wsg138/Enthusia-Server/.github/workflows/guild-roster-sync.yml@refs/heads/main';
+const communityWorkflow = 'wsg138/Enthusia-Server/.github/workflows/community-feed-sync.yml@refs/heads/main';
 const algorithm = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -32,6 +33,15 @@ export function verifyVoteMirror(request, fetchKeys, now, onFailure) {
   return verifyMirror(request, voteMirrorAudience, voteWorkflow, fetchKeys, now, onFailure);
 }
 
+export function communityMirrorAudience(kind) {
+  return ['guildquests', 'bounties'].includes(kind) ? 'https://enthusia.info/api/community/ingest/' + kind : null;
+}
+
+export function verifyCommunityMirror(kind, request, fetchKeys, now, onFailure) {
+  const audience = communityMirrorAudience(kind);
+  return audience ? verifyMirror(request, audience, communityWorkflow, fetchKeys, now, onFailure) : null;
+}
+
 async function verifyMirror(request, audience, workflowRef, fetchKeys = fetchIssuer, now = Math.floor(Date.now() / 1000), onFailure = () => {}) {
   const token = /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.exec(
     request.headers.get('authorization') ?? '')?.[1];
@@ -59,7 +69,9 @@ async function verifyMirror(request, audience, workflowRef, fetchKeys = fetchIss
     const key = await crypto.subtle.importKey('jwk', { kty: 'RSA', n: jwk.n, e: jwk.e }, algorithm, false, ['verify']);
     const valid = await crypto.subtle.verify(algorithm, key, bytes(parts[2]), encoder.encode(parts[0] + '.' + parts[1]));
     if (!valid) onFailure('signature');
-    return valid ? (audience === voteMirrorAudience ? 'vote-mirror-' : 'guild-mirror-') + claims.jti : null;
+    const scope = { [guildMirrorAudience]: 'guild', [voteMirrorAudience]: 'vote' }[audience]
+      ?? audience.split('/').at(-1);
+    return valid ? scope + '-mirror-' + claims.jti : null;
   } catch (error) {
     onFailure(error?.name ?? 'verification-error');
     return null;

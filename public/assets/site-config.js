@@ -225,7 +225,8 @@ window.ENTHUSIA = {
         role: "Helper"
       },
       { name: "SonOfBlood", username: "SonOfBlood", role: "Helper" },
-      { name: "Kostpits13_", username: "Kostpits13_", role: "Helper" }
+      { name: "Kostpits13_", username: "Kostpits13_", role: "Helper" },
+      { name: "GodOfSharks", username: "GodOfSharks", role: "Helper" }
     ],
     faq: [
       {

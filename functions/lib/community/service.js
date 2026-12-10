@@ -5,7 +5,7 @@ import { json } from '../responses.js';
 import { vanillaAchievementCatalogue } from '../vanilla-achievement-catalogue.js';
 import customAchievementCapture from '../custom-achievement-capture.js';
 import { addPublishedGuildRosters, publicGuildDetails } from '../public-guild-details.js';
-import { verifyGuildMirror,verifyVoteMirror } from './guild-mirror-identity.js';
+import { verifyGuildMirror, verifyVoteMirror, verifyCommunityMirror } from './guild-mirror-identity.js';
 import { readGuildDirectory } from '../../api/leaderboards/[[path]].js';
 import { readLiveGuildDirectory, readPublicLeaderboardPlayers, resolvePublicGuildMembers } from '../live-guild-directory.js';
 import { publicMarketBanners, restoreBackupGuildBanners } from '../guild-banner-source.js';
@@ -139,13 +139,18 @@ async function ingest(db,request,env){
   const raw=await body(request);
   let mirrorError;
   const input=JSON.parse(raw);
-  const verifier=input.kind==='monthly-votes'?verifyVoteMirror:verifyGuildMirror;
+  const mirrorVerifiers = {
+    'monthly-votes': verifyVoteMirror,
+    'guild-rosters': verifyGuildMirror,
+    guildquests: verifyCommunityMirror.bind(null, 'guildquests'),
+    bounties: verifyCommunityMirror.bind(null, 'bounties'),
+  };
+  const verifier = Object.hasOwn(mirrorVerifiers, input.kind) ? mirrorVerifiers[input.kind] : null;
   const mirrorNonce=request.headers.has('authorization')
-    ? await verifier(request,undefined,undefined,error=>{mirrorError=error;}) : null;
+    ? await verifier?.(request,undefined,undefined,error=>{mirrorError=error;}) : null;
   if(!mirrorNonce&&!await verifyProducer(request,env,raw))
     return json({error:'invalid_producer_signature',...(mirrorError?{identityError:mirrorError}:{})},401);
   const now=new Date().toISOString(),nonce=mirrorNonce??request.headers.get('x-enthusia-nonce');
-  if(mirrorNonce&&!['guild-rosters','monthly-votes'].includes(input.kind))return json({error:'invalid_producer_signature'},401);
   // Do not let the legacy signed writer bypass the v2 generation hold.
   if(input.kind==='sales'&&env.COMMUNITY_SALES_PROTOCOL==='2')return json({error:'sales_generation_unavailable'},503,{'cache-control':'no-store'});
   const first=db.prepare('INSERT INTO community_nonces(nonce,occurred_at) VALUES (?,?)').bind(nonce,now);
