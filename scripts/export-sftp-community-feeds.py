@@ -43,24 +43,24 @@ def stable_files(sftp, *paths):
     raise RuntimeError("The public feed source files changed during capture")
 
 
+def public_cash_amount(setter):
+    if setter["items"] or setter["whitelist"]["uuids"]:
+        return 0
+    amount = setter["amount"]
+    if type(amount) not in (int, float) or not math.isfinite(amount) or amount < 0:
+        raise ValueError("Invalid NotBounties amount")
+    return amount
+
+
 def public_bounties(records, hidden_names):
-    if not isinstance(records, list) or not isinstance(hidden_names, list):
+    if not (isinstance(records, list) and isinstance(hidden_names, list)):
         raise ValueError("Invalid NotBounties snapshot")
     hidden = {name.casefold() for name in hidden_names}
     rows = []
     for record in records:
         if record["name"].casefold() in hidden:
             continue
-        amounts = []
-        for setter in record["setters"]:
-            access = setter["whitelist"]
-            if setter["items"] or access["uuids"]:
-                continue
-            amount = setter["amount"]
-            if type(amount) not in (int, float) or not math.isfinite(amount) or amount < 0:
-                raise ValueError("Invalid NotBounties amount")
-            amounts.append(amount)
-        gold = math.fsum(amounts)
+        gold = math.fsum(map(public_cash_amount, record["setters"]))
         if gold > 0:
             rows.append({"id": record["uuid"], "name": record["name"], "gold": gold, "state": "open"})
     return rows
@@ -106,7 +106,7 @@ def condition_text(kind, value):
     return f"{prefix} {label(value)}"
 
 
-def quest_definition(row, winner_xp):
+def quest_objective(row):
     action, target_id = row["action"], row["target_id"]
     verb, icon = QUEST_ACTIONS[action]
     target = label(target_id)
@@ -122,16 +122,27 @@ def quest_definition(row, winner_xp):
         description += " " + " and ".join(conditions)
     if action == "MINE_BLOCKS" and row["provenance_policy"] == "NATURAL_ONLY":
         description += " (blocks placed by players don't count)"
+    return f"{verb} {target}", description, icon, conditions
+
+
+def quest_payouts(row, winner_xp):
     payouts = [{"rank": int(rank), "experience": int(xp)} for rank, xp in pairs(row["leaderboard_payouts"])]
     if row["leaderboard"] and not payouts and winner_xp > 0:
-        payouts = [{"rank": 1, "experience": winner_xp}]
-    rewards = [{"item": item, "name": label(item), "amount": int(amount)}
-               for amount, encoded in pairs(row["item_rewards"]) for item in [decode(encoded)]]
-    return {"id": row["quest_id"], "name": f"{verb} {target}", "description": description,
-            "action": action, "tier": row["tier"], "icon": icon, "targetCount": str(row["target_count"]),
+        return [{"rank": 1, "experience": winner_xp}]
+    return payouts
+
+
+def quest_definition(row, winner_xp):
+    name, description, icon, conditions = quest_objective(row)
+    rewards = []
+    for amount, encoded in pairs(row["item_rewards"]):
+        item = decode(encoded)
+        rewards.append({"item": item, "name": label(item), "amount": int(amount)})
+    return {"id": row["quest_id"], "name": name, "description": description,
+            "action": row["action"], "tier": row["tier"], "icon": icon, "targetCount": str(row["target_count"]),
             "experienceReward": row["experience_reward"], "conditions": conditions,
             "provenance": row["provenance_policy"], "itemRewards": rewards,
-            "leaderboard": bool(row["leaderboard"]), "payouts": payouts, "standings": []}
+            "leaderboard": bool(row["leaderboard"]), "payouts": quest_payouts(row, winner_xp), "standings": []}
 
 
 def quest_snapshot(db, config):
