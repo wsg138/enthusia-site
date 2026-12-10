@@ -1,0 +1,65 @@
+[
+  {
+    "slug": "everlights-first-prestige-20261029",
+    "title": "Everlights reaches Prestige I first",
+    "date": "2026-10-29T00:00:00.000Z",
+    "category": "guild",
+    "body": "Everlights becomes Enthusia’s first Prestige I guild. Twenty-two members stood with them, and they kept Ally Homes.",
+    "draftSource": "The Hall of Prestige records the milestone at 9:19 p.m. Eastern on October 29, which is October 30 in UTC.",
+    "target": "https://enthusia.info/prestige"
+  },
+  {
+    "slug": "home-sweet-home-update-20261118",
+    "title": "Home Sweet Home update",
+    "date": "2026-11-18T00:00:00.000Z",
+    "category": "update",
+    "body": "Beds become the default respawn point when available, and players can visit their bed with /bed. The update also improves playtime lookups and lets /seen find past usernames recorded on Enthusia.",
+    "draftSource": "November 18 SMP changelog.",
+    "target": "https://enthusia.info/news?slug=enthusia-changelog-november-18-2026"
+  },
+  {
+    "slug": "ruined-frontier-beta-20261123",
+    "title": "Ruined Frontier opens for beta",
+    "date": "2026-11-23T00:00:00.000Z",
+    "category": "milestone",
+    "body": "The temporary Frontier server opens during SMP maintenance. Six-player guilds defend their land and vaults, with two daily Rage Hours for raiding.",
+    "draftSource": "The Frontier launch announcement gives November 23 at 4 p.m. Eastern. The November 24 live changelog describes the beta’s rules.",
+    "target": "https://enthusia.info/news?slug=ruined-frontier-opens-november-26"
+  },
+  {
+    "slug": "frontier-end-opens-20261125",
+    "title": "The End opens on Ruined Frontier",
+    "date": "2026-11-25T00:00:00.000Z",
+    "category": "event",
+    "body": "The End opens at 4 p.m. Eastern. Frontier chat counts down to the opening, and the announcement goes out to the Discord Frontier role. The dimension opens with a 512-block border.",
+    "draftSource": "The November 24–26 Frontier changelog records the corrected opening time and the in-game and Discord announcements.",
+    "target": "https://enthusia.info/news?slug=ruined-frontier-changelog-november-24-26"
+  },
+  {
+    "slug": "chapter-2-phase-2-launch-20261204",
+    "title": "Chapter 2, Phase 2 opens",
+    "date": "2026-12-04T00:00:00.000Z",
+    "category": "milestone",
+    "body": "SMP reopens with a snowy Spawn, a rebuilt Market and Warzone, and new Guild Prestige perks. The Giver brings the Peppermint Hunt and Secret Santa to winter Spawn. Minecraft 26.3 brings Dappled Forests and abandoned camps to new Overworld terrain beyond 100,000 blocks.",
+    "draftSource": "The published Phase 2 announcement gives December 4 at 5 p.m. Eastern. The December 8 SMP console also confirms Minecraft 26.3.",
+    "target": "https://enthusia.info/news?slug=enthusia-smp-chapter-2-phase-2"
+  },
+  {
+    "slug": "winter-market-opening-auctions-20261205",
+    "title": "The new Market holds its opening auctions",
+    "date": "2026-12-05T00:00:00.000Z",
+    "category": "event",
+    "body": "The opening round starts at 3 p.m. Eastern. Ten stalls go up for bidding, with starting bids from 10 to 90 Raw Gold. Each guild can win one stall in the opening round.",
+    "draftSource": "The Phase 2 changelog confirms the start and opening batch. It records four hours of bidding, while the earlier announcement listed a five-hour window.",
+    "target": "https://enthusia.info/news?slug=chapter-2-phase-2-changelog-november-19-december-8"
+  },
+  {
+    "slug": "guild-quest-rotation-fix-20261208",
+    "title": "Guild quests get a rotation fix",
+    "date": "2026-12-08T00:00:00.000Z",
+    "category": "guild",
+    "body": "The weekly quest coordinator restarts on Minecraft 26.3. Staff replace the snow-block mining objective with a challenge to place 1,600 Orange Wool above Y=-32, leaving the rest of the week’s objectives in place.",
+    "draftSource": "December 8 SMP console records the quest coordinator starting and the exact replacement. The Phase 2 changelog describes how single-objective replacements work.",
+    "target": "https://enthusia.info/news?slug=chapter-2-phase-2-changelog-november-19-december-8"
+  }
+]

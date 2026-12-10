@@ -1,11 +1,12 @@
-import { api,el } from './community-dom.js';
+import { api,el,link } from './community-dom.js';
 import { formattedDate,notice } from './exact-markup.js';
 import { createHistoryOrder } from './history-order.js';
 import { restoreTimelineScreenshots } from './timeline-screenshots.js';
 import { timelineDisplayBody, timelineReleaseTitle } from './timeline-content.js?v=release-details';
 import { renderHallOfFame } from './halloffame-render.js';
 const kind=document.body.dataset.exactCollection,params=new URL(location.href).searchParams;
-const demo=kind==='timeline'&&params.get('timeline-restore-demo')==='1'||kind==='halloffame'&&params.get('halloffame-live-demo')==='1';
+const timelineDraft=kind==='timeline'&&document.documentElement.hasAttribute('data-preview-root')&&params.get('timeline-restore-demo')==='december';
+const demo=timelineDraft||kind==='timeline'&&params.get('timeline-restore-demo')==='1'||kind==='halloffame'&&params.get('halloffame-live-demo')==='1';
 const preview=document.documentElement.hasAttribute('data-preview-root')&&!demo;
 const controls=new Map(['timeline','changelog','roadmap','halloffame','creators','museum','achievements'].map(name=>[name,new URL('./exact-controls/'+name+'.js',import.meta.url)]));
 const prefixes=new Map([['timeline','e'],['changelog','l'],['roadmap','i'],['halloffame','t'],['creators','vd'],['museum','m'],['achievements','t']]);
@@ -78,6 +79,11 @@ function populateTimelineCard(node,item,index,timelineSources,releaseNotes){
     restoreTimelineCopy(node, item, source, badge.textContent);
   }
   const release = releaseNotes.get(timelineReleaseTitle(item.slug));
+  if(timelineDraft&&item.draftSource)node.querySelector('.ev-text').append(el('details',{class:'timeline-release'},[
+    el('summary',{text:'Source notes'}),
+    el('p',{text:item.draftSource}),
+    link(item.target,'Open public source','linkbtn')
+  ]));
   if(release){
     const details = el('details',{class:'timeline-release'},[
       el('summary',{text:'Release details'}),
