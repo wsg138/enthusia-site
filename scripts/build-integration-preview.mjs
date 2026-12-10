@@ -30,10 +30,7 @@ for(const p of await pages('public')) {
   html=html.replace('</head>','<meta name="robots" content="noindex,nofollow,noarchive">\n</head>');
   const fixtureVersion = p === 'timeline.html' ? '?v=december-timeline' : '';
   html=html.replace("<head>","<head>\n<script src=\""+root+"fixtures.js"+fixtureVersion+"\"></script>");
-  if(p==='timeline.html')html=html
-    .replace('exact-collections.js?v=timeline-release-details','exact-collections.js?v=december-timeline')
-    .replace('Minecraft 26.2, a Halloween spawn, a guild overhaul and the first competitions.',
-      'Chapter 2 opens with Halloween Spawn and the first competitions, then moves through the Ruined Frontier beta into winter Spawn and Minecraft 26.3.');
+  if(p==='timeline.html')html=html.replace('exact-collections.js?v=timeline-release-details','exact-collections.js?v=frontier-card');
   const target=path.join('public/preview',p);await mkdir(path.dirname(target),{recursive:true});await writeFile(target,html);
 }
 console.log('Generated combined preview pages from actual site HTML.');

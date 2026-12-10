@@ -1,6 +1,6 @@
 import { api,el,link } from './community-dom.js';
 import { formattedDate,notice } from './exact-markup.js';
-import { createHistoryOrder } from './history-order.js';
+import { createHistoryOrder } from './history-order.js?v=era-order';
 import { restoreTimelineScreenshots } from './timeline-screenshots.js';
 import { timelineDisplayBody, timelineReleaseTitle } from './timeline-content.js?v=release-details';
 import { renderHallOfFame } from './halloffame-render.js';
@@ -12,6 +12,45 @@ const controls=new Map(['timeline','changelog','roadmap','halloffame','creators'
 const prefixes=new Map([['timeline','e'],['changelog','l'],['roadmap','i'],['halloffame','t'],['creators','vd'],['museum','m'],['achievements','t']]);
 const templates=new Map([...document.querySelectorAll('template[data-collection-template]')].map(node=>[Number(node.dataset.variant),node]));
 function tag(item,allowed,fallback){return item.tags?.find(value=>allowed.includes(value))??fallback;}
+function timelineGroup(item) {
+  return timelineDraft && item.draftEra || tag(item,['dev','beta1','beta2','ch1','ch2'],'ch2');
+}
+
+function setEraHeading(section, title, period, summary) {
+  section.setAttribute('aria-label', title);
+  const head = section.querySelector('.era-head');
+  const [dates, description] = head.querySelectorAll('p');
+  head.querySelector('h2').textContent = title;
+  dates.textContent = period;
+  description.textContent = summary;
+}
+
+function addDraftEras() {
+  const chapter = document.querySelector('.era[aria-label="Chapter 2"]');
+  setEraHeading(chapter, 'Chapter 2', 'September–November 2026', 'Halloween Spawn, the guild overhaul, and the first competitions.');
+  const eras = [
+    ['frontier', 'Ruined Frontier', 'November 23–December 9, 2026', 'The temporary beta, its End opening, and the vote on its future.', '2026-11-23'],
+    ['phase2', 'Chapter 2, Phase 2', 'December 2026 to now', 'Winter Spawn, the rebuilt Market and Warzone, and Minecraft 26.3.', '2026-12-04']
+  ];
+  let previous = chapter;
+  for (const [id, title, period, summary, orderDate] of eras) {
+    const section = chapter.cloneNode(true);
+    section.dataset.historyDate = orderDate;
+    setEraHeading(section, title, period, summary);
+    const list = section.querySelector('.era-list');
+    const template = list.querySelector('template');
+    template.dataset.group = id;
+    list.replaceChildren(template);
+    list.setAttribute('data-b-class', 'era-list {{revCls}} {{list_' + id + '}}');
+    const toggle = section.querySelector('.era-head button');
+    toggle.setAttribute('data-b-aria-expanded', '{{open_' + id + '}}');
+    toggle.setAttribute('data-on-click', 'tog_' + id);
+    toggle.querySelector('span').setAttribute('data-b-text', 'lab_' + id);
+    templates.set(id, template);
+    previous.after(section);
+    previous = section;
+  }
+}
 function historyDate(item,node){
   if(!preview||item.date)return item.date;
   const date=node.querySelector('.ev-date');
@@ -20,7 +59,7 @@ function historyDate(item,node){
   return Number.isFinite(value)?new Date(value).toISOString():null;
 }
 function model(items){
-  if(kind==='timeline')return items.map(item=>[tag(item,['dev','beta1','beta2','ch1','ch2'],'ch2'),item.category?.toLowerCase()??'milestone']);
+  if(kind==='timeline')return items.map(item=>[timelineGroup(item),item.category?.toLowerCase()??'milestone']);
   if(kind==='changelog')return items.map(item=>[item.date?String(new Date(item.date).getUTCFullYear()):'2026',item.tags??[],(item.title+' '+item.body).toLowerCase()]);
   if(kind==='roadmap')return items.map(item=>[tag(item,['live','next','later'],'later'),item.category?.toLowerCase()??'building']);
   if(kind==='halloffame')return items.map(item=>tag(item,['ch2','ch1','beta'],'ch2'));
@@ -170,13 +209,14 @@ async function start(){
       for (const template of templates.values()) {
         timelineSources.set(template.content.querySelector('h3').textContent, template);
       }
+      if(timelineDraft)addDraftEras();
       try {
         const response = await fetch(new URL('./release-history.json', import.meta.url));
         if (response.ok) releaseNotes = new Map((await response.json()).map(note => [note.title, note]));
       } catch { /* The timeline remains readable when the optional archive is unavailable. */ }
     }
     for(const [index,item]of items.entries()){
-      const group=kind==='timeline'?tag(item,['dev','beta1','beta2','ch1','ch2'],'ch2'):kind==='roadmap'?tag(item,['live','next','later'],'later'):kind==='halloffame'?tag(item,['ch2','ch1','beta'],'ch2'):null;
+      const group=kind==='timeline'?timelineGroup(item):kind==='roadmap'?tag(item,['live','next','later'],'later'):kind==='halloffame'?tag(item,['ch2','ch1','beta'],'ch2'):null;
       const original=preview?templates.get(item.designIndex)??template:group?[...templates.values()].find(node=>node.dataset.group===group)??template:template;if(!original)continue;
       const node=original.content.firstElementChild.cloneNode(true),prefix=prefixes.get(kind);node.dataset.apiRecord='';
       if(kind==='timeline'&&!preview)for(const shot of node.querySelectorAll('.ev-shot'))shot.remove();
@@ -189,7 +229,7 @@ async function start(){
     if(!preview){
       for(const section of sections.slice(1)){if(section.querySelector('template[data-collection-template]'))section.hidden=false;}
       for(const stat of document.querySelectorAll('main .stat>b'))stat.textContent='Unavailable';
-      if(kind==='timeline')for(const template of templates.values()){const group=template.dataset.group,head=template.parentElement.previousElementSibling;const count=[...(head?.querySelectorAll('p')??[])].find(p=>/\d+ entries/.test(p.textContent));if(count)count.textContent=items.filter(item=>tag(item,['dev','beta1','beta2','ch1','ch2'],'ch2')===group).length+' entries';}
+      if(kind==='timeline')for(const template of templates.values()){const group=template.dataset.group,head=template.parentElement.previousElementSibling;const count=[...(head?.querySelectorAll('p')??[])].find(p=>/\d+ entries/.test(p.textContent));if(count)count.textContent=items.filter(item=>timelineGroup(item)===group).length+' entries';}
       // Unbound podium/spotlight example articles are not part of the live collection.
       for(const article of document.querySelectorAll('main article'))if(!article.closest('[data-api-record]'))article.hidden=true;
     }
@@ -204,7 +244,7 @@ async function start(){
       window.EnthusiaMuseumSelection=index=>{const item=items[index];if(!item||!detail)return;detail.querySelector('h3').textContent=item.title;detail.querySelector(':scope>p:nth-of-type(2)').textContent=item.body;for(const dd of detail.querySelectorAll('dd'))if(!dd.querySelector('[data-b-text]'))dd.textContent='Unavailable';const image=detail.querySelector('.map');image.style.backgroundImage=item.image?'url("'+item.image+'")':'none';image.style.backgroundSize='contain';image.replaceChildren();};
     }
     const script=document.createElement('script');const control=controls.get(kind);
-    if(kind==='timeline'||kind==='changelog')control.searchParams.set('v','history-order-20261102');
+    if(kind==='timeline'||kind==='changelog')control.searchParams.set('v',timelineDraft?'frontier-card':'history-order-20261102');
     script.src=control.href;script.onerror=()=>notice('Page controls are unavailable.');document.body.append(script);
   }catch(error){const section=sections[1];if(section){section.hidden=false;section.replaceChildren(el('div',{class:'panel exact-empty'},[el('p',{role:'status',text:error.message})]));}}
 }

@@ -34,7 +34,7 @@ class Component extends window.DesignController {
     var i;
     navigationValues(self,st,v);
     var entries = window.EnthusiaDesignModel;
-    var eras = ["dev", "beta1", "beta2", "ch1", "ch2"];
+    var eras = ["dev", "beta1", "beta2", "ch1", "ch2", "frontier", "phase2"];
     var kinds = ["milestone", "event", "update", "guild", "community"];
     var off = st.off || {};
     var closed = st.closed || { dev: true, beta1: true, beta2: true };
