@@ -6,9 +6,11 @@
   const status = document.querySelector("#submissionStatus");
   const history = document.querySelector("#submissionHistory");
   const reviewGrid = document.querySelector("#reviewGrid");
+  const submitCategory = form.elements.namedItem("category");
+  const categories = document.querySelectorAll(".gallery-tabs button");
   const labels = {
     COMMUNITY_BUILDS: "Community Builds",
-    PVP: "PVP",
+    PVP: "PvP",
     BETA_1: "Beta 1",
     BETA_2: "Beta 2",
     BETA_3: "Beta 3",
@@ -38,14 +40,34 @@
 
   function emptyPanel(message, heading) {
     const panel = element("div", "gallery-empty");
-    if (heading) panel.append(element("h2", null, heading));
+    if (heading) panel.append(element("h3", null, heading));
     panel.append(element("p", null, message));
     return panel;
   }
 
   function showEmpty(category) {
     const categoryName = labels[category] ?? "Gallery";
-    grid.replaceChildren(emptyPanel("This section is ready for the first addition.", `No ${categoryName} images yet`));
+    const canSubmit = Array.from(submitCategory.options).some((option) => option.value === category);
+    const panel = emptyPanel(canSubmit ? "Share a screenshot for staff to review." : "Find screenshots from earlier seasons in the archive.",
+      `No ${categoryName} images yet`);
+    if (canSubmit) {
+      const button = element("button", "btn ghost", "Submit a screenshot");
+      button.type = "button";
+      button.addEventListener("click", () => openSubmission(category));
+      panel.append(button);
+    } else {
+      const archive = element("a", "btn ghost", "Browse the archive");
+      archive.href = document.querySelector("#galleryArchive").href;
+      panel.append(archive);
+    }
+    grid.replaceChildren(panel);
+  }
+
+  function openSubmission(category) {
+    if (Array.from(submitCategory.options).some((option) => option.value === category)) {
+      submitCategory.value = category;
+    }
+    dialog.showModal();
   }
 
   function galleryImage(item, sourceField) {
@@ -220,13 +242,14 @@
     await load(document.querySelector(".gallery-tabs button.active").dataset.category);
   }
 
-  document.querySelectorAll(".gallery-tabs button").forEach((button) => button.addEventListener("click", () => {
-    document.querySelectorAll(".gallery-tabs button").forEach((candidate) => {
+  categories.forEach((button) => button.addEventListener("click", () => {
+    categories.forEach((candidate) => {
       candidate.classList.toggle("active", candidate === button);
+      candidate.setAttribute("aria-pressed", String(candidate === button));
     });
     void load(button.dataset.category);
   }));
-  document.querySelector("#openSubmission").addEventListener("click", () => dialog.showModal());
+  document.querySelector("#openSubmission").addEventListener("click", () => openSubmission());
   document.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
   form.addEventListener("submit", submitGalleryEntry);
   reviewGrid.addEventListener("click", reviewSubmission);

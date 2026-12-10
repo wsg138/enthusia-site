@@ -2,10 +2,11 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Community Gallery | Enthusia SMP</title><meta name="description" content="Explore builds, mapart, PVP, and moments from every era of Enthusia SMP."/><meta name="theme-color" content="#100d0a"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;650;800;900&display=swap" rel="stylesheet"/><link rel="stylesheet" href="../assets/enthusia.css?v=red1">
-<link rel="stylesheet" href="../assets/platform-workflows.css?v=1"><link rel="stylesheet" href="../assets/gallery.css?v=1"/><link rel="stylesheet" href="../assets/integration.css?v=1">
+<link rel="stylesheet" href="../assets/platform-workflows.css?v=1"><link rel="stylesheet" href="../assets/integration.css?v=1">
 <link rel="stylesheet" href="../assets/community.css">
 <link rel="stylesheet" href="../assets/exact-design.css">
 <link rel="stylesheet" href="../assets/site-refinements.css?v=header-20261119">
+<link rel="stylesheet" href="../assets/gallery.css?v=2">
 </head><body class="en workflow-page s-cream">
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="site-head s-red">
@@ -69,10 +70,69 @@
 <a class="btn btn-gold hdr-play" href="../join.html">Play now!</a>
 </div>
 </header>
-<main id="main-content" class="page-main gallery-page"><section class="subhero gallery-hero"><div class="container gallery-hero-inner"><div><p class="eyebrow">Made on Enthusia</p><h1>Community Gallery</h1><p class="page-lead">Builds, battles, mapart, and memories from across the server.</p></div><div class="gallery-actions"><button class="btn btn-primary" id="openSubmission" type="button">Submit your work</button><a class="btn btn-secondary" href="#guidelines">Submission guidelines</a></div></div></section>
-<section class="page-section compact"><div class="container"><div class="gallery-tabs" role="tablist" aria-label="Gallery categories"><button class="active" data-category="COMMUNITY_BUILDS" role="tab">Community Builds</button><button data-category="PVP" role="tab">PVP</button><button data-category="BETA_1" role="tab">Beta 1</button><button data-category="BETA_2" role="tab">Beta 2</button><button data-category="BETA_3" role="tab">Beta 3</button><button data-category="MAPART" role="tab">Mapart</button></div><div id="galleryGrid" class="gallery-grid" aria-live="polite"></div></div></section>
-<section class="page-section compact" id="guidelines"><div class="container"><div class="gallery-guide card"><div><p class="eyebrow">Before you submit</p><h2>Submission guidelines</h2><p>Community members can submit Community Builds and Mapart. Every image is reviewed before it appears here.</p></div><div class="gallery-rules"><p><strong>Show your own work.</strong> Credit everyone who helped and do not submit copied builds or art.</p><p><strong>Keep screenshots clean.</strong> Hide private chat, coordinates, waypoints, personal information, and unrelated overlays.</p><p><strong>Keep it appropriate.</strong> No hateful, sexual, graphic, harassing, misleading, or promotional content.</p><p><strong>Describe it honestly.</strong> Use a clear title and explain what the image shows. Mapart must have been made on Enthusia.</p><p><strong>Use PNG or JPEG.</strong> Images may be up to 8 MB. Metadata is rejected for privacy.</p><p><strong>Moderation is final.</strong> Staff may deny submissions that do not fit the gallery and may remove published work when necessary.</p></div></div></div></section>
-<dialog id="submissionDialog" class="gallery-dialog"><form id="submissionForm"><button class="dialog-close" type="button" aria-label="Close">×</button><p class="eyebrow">Share your work</p><h2>Gallery submission</h2><div id="submissionAccount" class="gallery-notice"></div><label>Category<select name="category" required><option value="COMMUNITY_BUILDS">Community Builds</option><option value="MAPART">Mapart</option></select></label><label>Title<input name="title" maxlength="80" required/></label><label>Description<textarea name="description" maxlength="600" rows="5" required></textarea></label><label>Image<input name="image" type="file" accept="image/png,image/jpeg" required/></label><p class="form-help">PNG or JPEG, up to 8 MB. Your submission stays private until staff approve it.</p><button class="btn btn-primary" type="submit">Send for review</button><p id="submissionStatus" role="status"></p></form></dialog>
+<main id="main-content" class="page-main gallery-page">
+<section class="gallery-hero" aria-labelledby="galleryTitle">
+<div class="container gallery-hero-inner">
+<div class="gallery-intro">
+<h1 id="galleryTitle">Community Gallery</h1>
+<p class="page-lead">Builds, battles, mapart, and memories from across the server.</p>
+<div class="gallery-actions">
+<button class="btn btn-primary" id="openSubmission" type="button">Submit your work</button>
+<a href="#guidelines">Submission guidelines</a>
+</div>
+</div>
+<figure class="gallery-feature">
+<img src="../assets/screenshots/slide-17.webp" alt="Aster Centre, a player build from the Enthusia Open Beta">
+<figcaption><span>Aster Centre · Open Beta</span><a id="galleryArchive" href="../gallery.html">Browse the archive <span aria-hidden="true">↗</span></a></figcaption>
+</figure>
+</div>
+</section>
+<div class="container gallery-layout">
+<section class="gallery-surface gallery-browse" aria-labelledby="galleryBrowseTitle">
+<h2 id="galleryBrowseTitle">Browse submissions</h2>
+<div class="gallery-tabs" role="group" aria-label="Gallery categories">
+<button type="button" class="active" data-category="COMMUNITY_BUILDS" aria-pressed="true">Community Builds</button>
+<button type="button" data-category="MAPART" aria-pressed="false">Mapart</button>
+<button type="button" data-category="PVP" aria-pressed="false">PvP</button>
+<button type="button" data-category="BETA_1" aria-pressed="false">Beta 1</button>
+<button type="button" data-category="BETA_2" aria-pressed="false">Beta 2</button>
+<button type="button" data-category="BETA_3" aria-pressed="false">Beta 3</button>
+</div>
+<div id="galleryGrid" class="gallery-grid" aria-live="polite"></div>
+</section>
+<section class="gallery-surface gallery-guide" id="guidelines" aria-labelledby="galleryGuideTitle">
+<h2 id="galleryGuideTitle">Submission guidelines</h2>
+<p>Community members can submit Community Builds and Mapart. Every image is reviewed before it appears here.</p>
+<ul class="gallery-checklist">
+<li>Share your own work and credit everyone who helped.</li>
+<li>Hide private chat, coordinates, waypoints, and personal information.</li>
+<li>Use a PNG or JPEG up to 8 MB. Remove image metadata before uploading.</li>
+</ul>
+<details class="gallery-rules">
+<summary>Full submission rules</summary>
+<ul>
+<li>Submit your own builds or artwork. Mapart must have been made on Enthusia.</li>
+<li>Use a clear title and an honest description. Remove unrelated overlays.</li>
+<li>Keep out hateful, sexual, graphic, harassing, misleading, or promotional content.</li>
+<li>Staff may deny submissions that do not fit the gallery and may remove published work when necessary.</li>
+</ul>
+</details>
+</section>
+</div>
+<dialog id="submissionDialog" class="gallery-dialog" aria-labelledby="submissionTitle">
+<form id="submissionForm">
+<header class="gallery-dialog-head"><h2 id="submissionTitle">Gallery submission</h2><button class="dialog-close" type="button" aria-label="Close">×</button></header>
+<div id="submissionAccount" class="gallery-notice">Checking sign-in…</div>
+<div class="gallery-form-fields">
+<label>Category<select name="category" required><option value="COMMUNITY_BUILDS">Community Builds</option><option value="MAPART">Mapart</option></select></label>
+<label>Title<input name="title" maxlength="80" required></label>
+</div>
+<label>Description<textarea name="description" maxlength="600" rows="4" required></textarea></label>
+<label>Image<input name="image" type="file" accept="image/png,image/jpeg" required></label>
+<p class="form-help">PNG or JPEG, up to 8 MB. Your submission stays private until staff approve it.</p>
+<div class="gallery-form-actions"><button class="btn btn-primary" type="submit">Send for review</button><p id="submissionStatus" role="status"></p></div>
+</form>
+</dialog>
 <section id="mySubmissions" class="page-section compact" hidden><div class="container"><h2>Your submissions</h2><ul id="submissionHistory"></ul></div></section>
 <section id="staffReview" class="page-section compact" hidden><div class="container"><p class="eyebrow">Staff tools</p><h2>Gallery review</h2><div id="reviewGrid" class="gallery-grid"></div></div></section></main>
 <footer class="site-foot s-red">
@@ -138,5 +198,5 @@
 <p>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
 </div>
 </div>
-</footer><script src="../assets/site-config.js?v=vision41" defer></script><script src="../assets/enthusia.js?v=integration1" defer></script><script src="../assets/gallery.js?v=2" defer></script><script src="../assets/site-account.js?v=integration1" type="module"></script>
+</footer><script src="../assets/site-config.js?v=vision41" defer></script><script src="../assets/enthusia.js?v=integration1" defer></script><script src="../assets/gallery.js?v=3" defer></script><script src="../assets/site-account.js?v=integration1" type="module"></script>
 <script type="module" src="../assets/staff-navigation.js"></script></body></html>
