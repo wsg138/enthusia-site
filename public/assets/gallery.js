@@ -4,6 +4,7 @@
   const form = document.querySelector("#submissionForm");
   const account = document.querySelector("#submissionAccount");
   const status = document.querySelector("#submissionStatus");
+  const history = document.querySelector("#submissionHistory");
   const reviewGrid = document.querySelector("#reviewGrid");
   const labels = {
     COMMUNITY_BUILDS: "Community Builds",
@@ -127,12 +128,27 @@
     if (session.authenticated) {
       const name = session.discord?.globalName || session.discord?.username || "Discord user";
       account.replaceChildren("Signed in as ", element("strong", null, name), ".");
+      void loadSubmissionHistory();
     } else {
       const link = element("a", null, "sign in with Discord");
       link.href = "/api/competitions/auth/discord/start?returnTo=%2Fgallery%2Fsubmit.html";
       account.replaceChildren("You need to ", link, " before submitting.");
     }
     if (session.staff?.review) void loadReview();
+  }
+
+  async function loadSubmissionHistory() {
+    const { response, body } = await requestJson("/api/gallery/mine");
+    const labels = { PENDING: "Waiting for staff review", APPROVED: "Published", DENIED: "Declined", REMOVED: "Removed" };
+    const rows = response.ok ? body.submissions ?? [] : [];
+    history.replaceChildren(...rows.map((item) => {
+      const row = element("li");
+      row.append(element("strong", null, item.title), ` · ${labels[item.status] ?? "Status unavailable"}`);
+      if (item.decisionNote) row.append(element("p", null, item.decisionNote));
+      return row;
+    }));
+    if (!response.ok) history.append(element("li", null, "Your submission history is temporarily unavailable."));
+    document.querySelector("#mySubmissions").hidden = response.ok && !rows.length;
   }
 
   async function loadReview() {
@@ -164,9 +180,12 @@
     if (response.ok) {
       form.reset();
       status.textContent = "Submitted. Staff will review it before it appears in the gallery.";
+      void loadSubmissionHistory();
       return;
     }
-    status.textContent = `Could not submit: ${body.error || "please try again"}.`;
+    status.textContent = body.error === "rate_limited"
+      ? "Upload limit reached. Try again later."
+      : `Could not submit: ${body.error || "please try again"}.`;
   }
 
   async function reviewSubmission(event) {

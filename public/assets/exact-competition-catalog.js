@@ -5,7 +5,13 @@ function detail(competition){const root=new URL('../competitions/detail.html',im
 function featuredHeading(node,competition){
     const heading=node.querySelector('h3');if(heading)heading.textContent=competition.title;
     const image=node.querySelector('img');const id=competition.config?.appearance?.bannerImageId;
-    if(image){if(id)image.src='/api/competitions/media/'+encodeURIComponent(id);else image.remove();}
+    if(image){
+      if(id){
+        image.src='/api/competitions/media/'+encodeURIComponent(id);
+        image.alt='';
+        image.closest('a')?.setAttribute('aria-label','Open '+competition.title);
+      }else image.closest('a')?.remove();
+    }
     const paragraphs=node.querySelectorAll('.tip>p');if(paragraphs[0])paragraphs[0].textContent=competition.config?.public?.summary??'';
     const tags=node.querySelectorAll('.tip .tag');if(tags[0])tags[0].textContent=competition.lifecycleState.replace(/_/g,' ');if(tags[1])tags[1].textContent='Theme: '+(competition.config?.public?.theme??competition.category);
 }

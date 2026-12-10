@@ -53,6 +53,19 @@ export function galleryMediaKey({ mediaId, extension }) {
 }
 
 export async function prepareGalleryImage({ data, mediaId, env, fetchImpl = fetch }) {
+  if (env?.GALLERY_STAFF_MODERATION === "true" && !env.OPENAI_API_KEY?.trim()) {
+    const binary = asBytes(data);
+    const inspection = inspectCompetitionImage(binary);
+    if (!inspection.ok) return { status: "REJECTED", error: inspection.error };
+    return {
+      status: "READY",
+      data: binary,
+      inspection,
+      moderation: { provider: "staff", model: "manual", outcome: "PENDING" },
+      sha256: await sha256Hex(binary),
+      key: galleryMediaKey({ mediaId, extension: inspection.extension })
+    };
+  }
   const prepared = await prepareCompetitionImage({ data, competitionId: mediaId, mediaId, env, fetchImpl });
   if (prepared.status === "READY") prepared.key = galleryMediaKey({ mediaId, extension: prepared.inspection.extension });
   return prepared;

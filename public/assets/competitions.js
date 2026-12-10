@@ -202,7 +202,7 @@ function competitionCard(competition) {
   return article;
 }
 
-function primaryCompetition(competitions) {
+function currentCompetitions(competitions) {
   const priorities = new Map([
     ["SUBMISSIONS_OPEN", 1],
     ["VOTING", 2],
@@ -213,7 +213,7 @@ function primaryCompetition(competitions) {
   ]);
   return competitions
     .filter((competition) => priorities.has(competition.lifecycleState))
-    .sort((a, b) => priorities.get(a.lifecycleState) - priorities.get(b.lifecycleState))[0] ?? null;
+    .sort((a, b) => priorities.get(a.lifecycleState) - priorities.get(b.lifecycleState));
 }
 
 function renderFeatured(root, competition) {
@@ -275,18 +275,18 @@ async function loadCatalog() {
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
     const competitions = Array.isArray(payload.competitions) ? payload.competitions : [];
-    const primary = primaryCompetition(competitions);
+    const [primary, ...others] = currentCompetitions(competitions);
     const exact = document.body.hasAttribute("data-exact-catalog");
     if (exact) {
       renderExactFeatured(featured, primary);
-      renderExactGrid(upcoming, competitions.filter(c => c.lifecycleState === "UPCOMING" && c.id !== primary?.id));
+      renderExactGrid(upcoming, others);
       renderExactGrid(history, competitions.filter(c => ["COMPLETED", "ARCHIVED"].includes(c.lifecycleState)), true);
       return;
     }
     renderFeatured(featured, primary);
     renderGrid(
       upcoming,
-      competitions.filter((competition) => competition.lifecycleState === "UPCOMING" && competition.id !== primary?.id),
+      others,
       "No additional competitions are currently scheduled."
     );
     renderGrid(

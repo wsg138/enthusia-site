@@ -229,6 +229,9 @@ test('configured Discord publisher can publish during a Minecraft lookup outage'
     assert.equal((await call('admin/session')).status,401);
     session.discordUserId=publisherId;
     session.authenticatedAt=new Date(Date.now()-9*3600000).toISOString();
+    assert.equal((await call('admin/session')).status,200);
+    assert.equal((await call('admin/roadmap')).status,401);
+    session.authenticatedAt=new Date(Date.now()-31*86400000).toISOString();
     assert.equal((await call('admin/session')).status,401);
     session.authenticatedAt=now;
     session.guildRoleIdsJson=JSON.stringify({member:true,roleIds:[]});
