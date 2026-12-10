@@ -10,14 +10,58 @@
     "target": "https://discord.com/channels/1410303324745371709/1410331662914555955/1546678527330619432"
   },
   {
-    "slug": "repeated-hoppertown-griefs-20260915",
-    "draftEra": "ch1",
-    "title": "Hoppertown is griefed again",
-    "date": "2026-09-15T00:00:00.000Z",
+    "slug": "enthusiast-everlights-war-report-20261004",
+    "title": "An Enthusiast declaration against Everlights is reported",
+    "date": "2026-10-04T00:00:00.000Z",
     "category": "guild",
-    "body": "SleepingOnCheese takes credit for griefing Hoppertown and tells Aquariom the town had already been hit several times.",
-    "draftSource": "SleepingOnCheese and Aquariom discuss the damage in SMP chatter on September 15. The date of the latest report is clear. Earlier incidents in the series are undated.",
-    "target": "https://discord.com/channels/1410303324745371709/1410331662914555955/1549481422731878441"
+    "body": "Quinnbodine reports in SMP chat that Enthusiast declared war on Everlights, two days after Chapter 2 opened.",
+    "draftSource": "The October 4 in-game relay records Quinnbodine’s report. No war result was found in the sources reviewed.",
+    "target": "https://discord.com/channels/1410303324745371709/1412624691197378763/1556401532277358784"
+  },
+  {
+    "slug": "asgard-new-crown-bed-nation-declaration-20261009",
+    "title": "Asgard and New Crown declare war on Bed Nation",
+    "date": "2026-10-09T00:00:00.000Z",
+    "category": "guild",
+    "body": "GavinGamerMC announces in SMP chat that Asgard and New Crown are jointly declaring war on Bed Nation.",
+    "draftSource": "The October 9 in-game relay preserves the announcement and all three guild names. It leaves the outcome open.",
+    "target": "https://discord.com/channels/1410303324745371709/1412624691197378763/1558272775548833839"
+  },
+  {
+    "slug": "boopgang-vibe-war-report-20261010",
+    "title": "BoopGang’s declaration against Vibe is reported",
+    "date": "2026-10-10T00:00:00.000Z",
+    "category": "guild",
+    "body": "Nicusormeow reports in SMP chat that BoopGang declared war on Vibe. In Chapter 1, the two guilds had raided together against WOT.",
+    "draftSource": "The October 10 relay records Nicusormeow’s report, with Vibe misspelled in chat. The earlier alliance is documented in the July 22 timeline entry. The outcome of this declaration remains unverified.",
+    "target": "https://discord.com/channels/1410303324745371709/1412624691197378763/1558574859351494660"
+  },
+  {
+    "slug": "killteam-corn-base-raid-report-20261010",
+    "title": "KILLTEAM claims the Corn Base raid",
+    "date": "2026-10-10T00:00:00.000Z",
+    "category": "guild",
+    "body": "KILLTEAM says their group raided a site referred to in SMP chat as the Corn Base.",
+    "draftSource": "The October 10 in-game relay records KILLTEAM’s firsthand claim. It does not identify the base’s owner, the other raiders, or the losses.",
+    "target": "https://discord.com/channels/1410303324745371709/1412624691197378763/1558680385758437479"
+  },
+  {
+    "slug": "lanceam-bed-nation-betrayal-20261016",
+    "title": "Lanceam says he betrayed Bed Nation",
+    "date": "2026-10-16T00:00:00.000Z",
+    "category": "guild",
+    "body": "A week after the joint war declaration against Bed Nation, Lanceam tells SMP chat he betrayed the guild.",
+    "draftSource": "Lanceam speaks in the first person in the October 16 SMP relay. He does not describe what he did or connect it to the October 9 war declaration.",
+    "target": "https://discord.com/channels/1410303324745371709/1412624691197378763/1560732623373078720"
+  },
+  {
+    "slug": "everlights-base-raid-and-leak-20261017",
+    "title": "An Everlights base is raided and a leak comes to light",
+    "date": "2026-10-17T00:00:00.000Z",
+    "category": "guild",
+    "body": "Players report an attack on an Everlights base on October 17. Bob asks for the raid recording that evening, and Quinnbodine says after midnight that he leaked the base’s location.",
+    "draftSource": "The SMP relay records esoterisk addressing Everlights during the attack and Quinnbodine claiming the leak. Bob independently asks for the Everlights raid in SMP chatter. The full raiding party and damage remain unclear.",
+    "target": "https://discord.com/channels/1410303324745371709/1410331662914555955/1561174553781084304"
   },
   {
     "slug": "pengu-fam-reports-betrayal-20261006",
@@ -76,14 +120,42 @@
     "target": "https://discord.com/channels/1410303324745371709/1412624691197378763/1578670510181457953"
   },
   {
-    "slug": "stonetown-raid-reports-20261207",
-    "draftEra": "phase2",
-    "title": "Players recall repeated raids on Stonetown",
-    "date": "2026-12-07T00:00:00.000Z",
+    "slug": "trial-chamber-farm-raid-20261109",
+    "title": "Ilms_ recounts a trial chamber farm raid",
+    "date": "2026-11-09T00:00:00.000Z",
     "category": "guild",
-    "body": "La1x says Stonetown had been raided repeatedly. The settlement comes up again as players reminisce about it in SMP chat.",
-    "draftSource": "The December 7 in-game relay preserves La1x’s account and a reply from _Riasz. December 7 is the date of the discussion. The raids themselves are undated.",
-    "target": "https://discord.com/channels/1410303324745371709/1412624691197378763/1579541191626596526"
+    "body": "Ilms_ tells salemanderrock21 that their group raided his trial chamber farm and asks whether there were other farms or bases nearby.",
+    "draftSource": "The November 9 SMP chat relay records the firsthand account. November 9 is the report date. The original raid date and the rest of the party are unknown.",
+    "target": "https://discord.com/channels/1410303324745371709/1412624691197378763/1569344188548513904"
+  },
+  {
+    "slug": "resin-farm-raid-discussion-20261118",
+    "title": "Players recount a resin farm raid",
+    "date": "2026-11-18T00:00:00.000Z",
+    "category": "guild",
+    "body": "LulzEnjoyer recalls a raid on a resin farm. FlashStrength says his group raided a resin farm they had been told did not belong to Vibe.",
+    "draftSource": "Two November 18 SMP chat posts record the accounts. Their descriptions do not settle ownership or establish the exact raid date.",
+    "target": "https://discord.com/channels/1410303324745371709/1412624691197378763/1572523430149099591"
+  },
+  {
+    "slug": "frontier-doge-portal-destruction-20261124",
+    "draftEra": "frontier",
+    "title": "Doge198_ reports two Frontier portals destroyed",
+    "date": "2026-11-24T00:00:00.000Z",
+    "category": "community",
+    "body": "Doge198_ reports that one of three portals has been destroyed, then raises the count to two in Frontier’s in-game chat.",
+    "draftSource": "The relay records both counts roughly half an hour apart, before the 1 p.m. raid window. It does not establish who destroyed the portals, where they were, or what happened to the third.",
+    "target": "https://discord.com/channels/1410303324745371709/1574273850995380416/1574840866378485822"
+  },
+  {
+    "slug": "frontier-spawn-lavacasts-20261128",
+    "draftEra": "frontier",
+    "title": "Lavacasts block roads around Frontier spawn",
+    "date": "2026-11-28T00:00:00.000Z",
+    "category": "community",
+    "body": "LulzEnjoyer describes building lavacasts around Frontier spawn over several days. Other players report roads covered by the resulting stone formations and a construction area trapped inside one of them.",
+    "draftSource": "The Frontier relay records LulzEnjoyer describing the work on November 26–29, with independent reports of blocked roads and construction on November 28. It does not establish damage inside the protected spawn area.",
+    "target": "https://discord.com/channels/1410303324745371709/1574273850995380416/1576179191588847749"
   },
   {
     "slug": "everlights-first-prestige-20261029",
