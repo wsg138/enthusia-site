@@ -153,7 +153,7 @@
       void loadSubmissionHistory();
     } else {
       const link = element("a", null, "sign in with Discord");
-      link.href = "/api/competitions/auth/discord/start?returnTo=%2Fgallery%2Fsubmit.html";
+      link.href = "/api/competitions/auth/discord/start?returnTo=%2Fgallery%2Fsubmit.html%23submit";
       account.replaceChildren("You need to ", link, " before submitting.");
     }
     if (session.staff?.review) void loadReview();
@@ -253,6 +253,7 @@
   document.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
   form.addEventListener("submit", submitGalleryEntry);
   reviewGrid.addEventListener("click", reviewSubmission);
+  if (window.location.hash === "#submit") openSubmission();
   void load("COMMUNITY_BUILDS");
   void loadSession();
 })();
