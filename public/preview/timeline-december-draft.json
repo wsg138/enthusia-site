@@ -1,5 +1,91 @@
 [
   {
+    "slug": "griefing-and-reputation-debate-20260907",
+    "draftEra": "ch1",
+    "title": "Players debate reputation after griefs",
+    "date": "2026-09-07T00:00:00.000Z",
+    "category": "community",
+    "body": "Players debate whether the reputation system should let people downvote someone for griefing. The discussion asks how much weight player reputation should carry for something allowed under Enthusia’s semi-anarchy rules.",
+    "draftSource": "The September 7 discussion in SMP chatter includes the original question and replies from other players. It records a debate about reputation.",
+    "target": "https://discord.com/channels/1410303324745371709/1410331662914555955/1546678527330619432"
+  },
+  {
+    "slug": "repeated-hoppertown-griefs-20260915",
+    "draftEra": "ch1",
+    "title": "Hoppertown is griefed again",
+    "date": "2026-09-15T00:00:00.000Z",
+    "category": "guild",
+    "body": "SleepingOnCheese takes credit for griefing Hoppertown and tells Aquariom the town had already been hit several times.",
+    "draftSource": "SleepingOnCheese and Aquariom discuss the damage in SMP chatter on September 15. The date of the latest report is clear. Earlier incidents in the series are undated.",
+    "target": "https://discord.com/channels/1410303324745371709/1410331662914555955/1549481422731878441"
+  },
+  {
+    "slug": "pengu-fam-reports-betrayal-20261006",
+    "title": "Pengu Fam reports a betrayal",
+    "date": "2026-10-06T00:00:00.000Z",
+    "category": "guild",
+    "body": "Pengu_sis says someone gained the group’s trust through Pengu_br0 before turning on Pengu Fam and griefing their bases. Marvus repeats the account in SMP chatter.",
+    "draftSource": "Pengu_sis and Marvus posted their accounts on October 6. That is the report date. The exact raid date and losses remain unclear.",
+    "target": "https://discord.com/channels/1410303324745371709/1410331662914555955/1557091006799945902"
+  },
+  {
+    "slug": "explosions-around-halloween-spawn-20261025",
+    "title": "Players report explosions around Halloween Spawn",
+    "date": "2026-10-25T00:00:00.000Z",
+    "category": "community",
+    "body": "SleepingOnCheese says they blew up an area west of Spawn. A week later, players discuss more damage around Spawn, including broken walls and a large crater.",
+    "draftSource": "The October 25 claim names the west side of Spawn. StepSoy and Aquariom discuss damage on November 1. Their posts leave the cause of the later damage open.",
+    "target": "https://discord.com/channels/1410303324745371709/1410331662914555955/1564016983593451623"
+  },
+  {
+    "slug": "pumpkin-hunt-final-day-20261031",
+    "title": "The Pumpkin Hunt wraps up",
+    "date": "2026-10-31T00:00:00.000Z",
+    "category": "event",
+    "body": "Players spend Halloween making a final pass for hidden pumpkins and claiming rewards. Guilds have their own standings by the end of the hunt, after a leaderboard update on October 25.",
+    "draftSource": "The final-day announcement was forwarded to SMP chatter on October 31. A separate October 25 changelog records the guild rankings.",
+    "target": "https://discord.com/channels/1410303324745371709/1410331662914555955/1566195148411642068"
+  },
+  {
+    "slug": "jammie298-farm-base-raid-report-20261108",
+    "title": "A screenshot surfaces from the Jammie298 raid",
+    "date": "2026-11-08T00:00:00.000Z",
+    "category": "guild",
+    "body": "La1x posts a screenshot in SMP chatter and identifies the location as Jammie298’s raided farm base.",
+    "draftSource": "The November 8 post includes a screenshot. The message identifies the site. It leaves the raiders and what they took unspecified.",
+    "target": "https://discord.com/channels/1410303324745371709/1410331662914555955/1568895211579637790"
+  },
+  {
+    "slug": "frontier-rage-hour-alerts-20261124",
+    "draftEra": "frontier",
+    "title": "Frontier guild claims open to raids",
+    "date": "2026-11-24T00:00:00.000Z",
+    "category": "event",
+    "body": "Rage Hour opens guild claims to raids at 1 p.m. and again at 9 p.m. Eastern. The Frontier Discord bot announces both openings so players know when to attack or defend.",
+    "draftSource": "The November 24 Frontier Raid Alerts posts confirm both times. The alerts announce that claims can be raided. Individual raid outcomes are still unverified.",
+    "target": "https://discord.com/channels/1410303324745371709/1574274352814489680/1574847068114260139"
+  },
+  {
+    "slug": "first-night-peppermint-hunt-20261205",
+    "draftEra": "phase2",
+    "title": "Three Peppermint Royalty unlocks on opening night",
+    "date": "2026-12-05T00:00:00.000Z",
+    "category": "event",
+    "body": "The in-game relay announces Peppermint Royalty for piwl at 2:12 a.m., ToxikFlame11 at 2:15 a.m., and Uneducated_Cardb at 3 a.m. Eastern.",
+    "draftSource": "Three separate advancement notices appear in the December 5 SMP chat relay. The notices establish the order shown in chat. The award or payout result has yet to be verified.",
+    "target": "https://discord.com/channels/1410303324745371709/1412624691197378763/1578670510181457953"
+  },
+  {
+    "slug": "stonetown-raid-reports-20261207",
+    "draftEra": "phase2",
+    "title": "Players recall repeated raids on Stonetown",
+    "date": "2026-12-07T00:00:00.000Z",
+    "category": "guild",
+    "body": "La1x says Stonetown had been raided repeatedly. The settlement comes up again as players reminisce about it in SMP chat.",
+    "draftSource": "The December 7 in-game relay preserves La1x’s account and a reply from _Riasz. December 7 is the date of the discussion. The raids themselves are undated.",
+    "target": "https://discord.com/channels/1410303324745371709/1412624691197378763/1579541191626596526"
+  },
+  {
     "slug": "everlights-first-prestige-20261029",
     "title": "Everlights reaches Prestige I first",
     "date": "2026-10-29T00:00:00.000Z",
