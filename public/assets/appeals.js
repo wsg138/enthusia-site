@@ -490,7 +490,7 @@ function optionText(value) {
 }
 
 function punishmentName(value) {
-  const name = optionText(value).replaceAll("_", " ").toLowerCase() || "punishment";
+  const name = optionText(value).replace(/_/g, " ").toLowerCase() || "punishment";
   if (name === "warn") return "Warning";
   if (name === "ip ban") return "IP ban";
   return name[0].toUpperCase() + name.slice(1);
