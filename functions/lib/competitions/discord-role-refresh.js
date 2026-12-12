@@ -10,7 +10,7 @@ export async function refreshDiscordRoleSnapshot(session,env,fetchImpl=fetch,now
   let membership;
   try {
     const response=await fetchImpl(`https://discord.com/api/v10/guilds/${guild}/members/${user}`,{
-      headers:{authorization:`Bot ${token}`},redirect:'error',signal:controller.signal});
+      headers:{authorization:`Bot ${token}`,'user-agent':'DiscordBot (https://enthusia.info, 1.0)'},redirect:'error',signal:controller.signal});
     if(response.status===404)membership={member:false,roleIds:[]};
     else {
       if(!response.ok)throw new Error('Discord membership unavailable');
