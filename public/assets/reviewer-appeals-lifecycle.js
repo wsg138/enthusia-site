@@ -1,19 +1,10 @@
-const root = document.querySelector("#appeals");
-const statusFilter = document.querySelector("#status");
 const refreshButton = document.querySelector("#refresh");
-let refreshTimer = null;
-let loading = false;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
-}
-
-function cardCaseId(card) {
-  const value = card.querySelector(".card-kicker")?.textContent?.trim() ?? "";
-  return value.startsWith("Case ") ? value.slice(5).trim() : "";
 }
 
 function setDisabled(container, disabled) {
@@ -32,7 +23,8 @@ async function postLifecycle(appeal, action, body, container, status) {
   setDisabled(container, true);
   status.textContent = action === "claim" ? "Claiming appeal…" : "Reopening appeal…";
   try {
-    if (!validLifecycleRoute(appeal, action)) {
+    if (!validLifecycleRoute(appeal, action) || !Number.isSafeInteger(appeal.version)
+        || appeal.version < 1 || body.expectedVersion !== appeal.version) {
       throw new Error("Invalid appeal lifecycle route");
     }
     const response = await fetch(`/api/reviewer/appeals/${encodeURIComponent(appeal.id)}/${action}`, {
@@ -70,7 +62,7 @@ function claimControls(appeal) {
   button.addEventListener("click", () => postLifecycle(
     appeal,
     "claim",
-    { expectedVersion: Number(appeal.version), idempotencyKey: crypto.randomUUID() },
+    { expectedVersion: appeal.version, idempotencyKey: crypto.randomUUID() },
     section,
     status
   ));
@@ -121,7 +113,7 @@ function reopenControls(appeal) {
       appeal,
       "reopen",
       {
-        expectedVersion: Number(appeal.version),
+        expectedVersion: appeal.version,
         note: value,
         idempotencyKey: crypto.randomUUID()
       },
@@ -133,11 +125,8 @@ function reopenControls(appeal) {
   return section;
 }
 
-function decorateCard(card, appeal, canReopen) {
-  const signature = `${appeal.version}:${appeal.status}:${appeal.claimed}:${canReopen}`;
-  if (card.dataset.lifecycleSignature === signature) return;
-  card.dataset.lifecycleSignature = signature;
-  card.querySelectorAll("[data-review-lifecycle]").forEach((node) => node.remove());
+// Bind controls to the same validated record that produced the visible card.
+export function decorateCard(card, appeal, canReopen) {
   const content = card.querySelector(".reviewer-card-content");
   if (!content) return;
   const decision = content.querySelector(".reviewer-decision");
@@ -158,43 +147,4 @@ function decorateCard(card, appeal, canReopen) {
   if (canReopen && ["DENIED", "REJECTED"].includes(appeal.status)) {
     content.append(reopenControls(appeal));
   }
-}
-
-function applyPayload(payload) {
-  const appeals = Array.isArray(payload?.appeals) ? payload.appeals : [];
-  const byCase = new Map(appeals.map((appeal) => [String(appeal.caseId), appeal]));
-  for (const card of root?.querySelectorAll(".reviewer-appeal-card") ?? []) {
-    const appeal = byCase.get(cardCaseId(card));
-    if (appeal) decorateCard(card, appeal, payload.canReopen === true);
-  }
-}
-
-async function refreshLifecycle() {
-  if (!root || loading) return;
-  loading = true;
-  try {
-    const status = statusFilter?.value || "OPEN";
-    const response = await fetch(`/api/reviewer/appeals?status=${encodeURIComponent(status)}`, {
-      credentials: "same-origin",
-      headers: { accept: "application/json" }
-    });
-    if (!response.ok) return;
-    applyPayload(await response.json());
-  } catch {
-    // The primary reviewer UI owns its normal error state.
-  } finally {
-    loading = false;
-  }
-}
-
-function scheduleRefresh() {
-  window.clearTimeout(refreshTimer);
-  refreshTimer = window.setTimeout(refreshLifecycle, 80);
-}
-
-if (root) {
-  new MutationObserver(scheduleRefresh).observe(root, { childList: true, subtree: true });
-  statusFilter?.addEventListener("change", scheduleRefresh);
-  refreshButton?.addEventListener("click", scheduleRefresh);
-  scheduleRefresh();
 }

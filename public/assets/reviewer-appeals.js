@@ -7,6 +7,7 @@ function checkedAppealId(value) {
 }
 
 import { renderAppealMarkup } from "./appeal-markup.js";
+import { decorateCard } from "./reviewer-appeals-lifecycle.js?v=2";
 
 const root = document.querySelector("#appeals");
 const statusFilter = document.querySelector("#status");
@@ -14,6 +15,7 @@ const searchInput = document.querySelector("#review-search");
 const refreshButton = document.querySelector("#refresh");
 const queueStatus = document.querySelector("#reviewer-status");
 let loadedAppeals = [];
+let canReopen = false;
 
 const statusNames = Object.freeze({
   OPEN: "Open",
@@ -315,11 +317,29 @@ function appealHeaderAndMeta(appeal,status,header) {
   return meta;
 }
 
-function appealCard(appeal) {
+// Validate the entire response before filtering. A case or punishment can have
+// multiple appeals; a repeated appeal UUID is ambiguous even across versions.
+function actionRecords(appeals) {
+  const byId = new Map();
+  for (const appeal of appeals) {
+    if (typeof appeal?.id !== "string" || appeal.id.length !== 36 || !canonicalAppealId.test(appeal.id)) continue;
+    const id = appeal.id.toLowerCase();
+    const validVersion = Number.isSafeInteger(appeal.version) && appeal.version > 0;
+    byId.set(id, validVersion && !byId.has(id) ? appeal : null);
+  }
+  return new Set([...byId.values()].filter(Boolean));
+}
+
+function appealCard(appeal, actionable) {
   const article = element("article", "card reviewer-appeal-card");
   const status = text(appeal.status, "UNKNOWN").toUpperCase();
   const header = element("header", "reviewer-card-header");
   const meta = appealHeaderAndMeta(appeal,status,header);
+  if (!actionable) {
+    article.append(header, meta, element("p", "reviewer-details-warning",
+      "This appeal could not be identified reliably. Refresh the queue before reviewing it."));
+    return article;
+  }
 
   const response = appeal.structuredAnswers ? structuredResponse(appeal.structuredAnswers) : legacyResponse(appeal);
   const disclosure = element("details", "reviewer-card-disclosure");
@@ -344,6 +364,7 @@ function appealCard(appeal) {
   }
   disclosure.append(content);
   article.append(header, meta, disclosure);
+  decorateCard(article, appeal, canReopen);
   return article;
 }
 
@@ -362,7 +383,8 @@ function filteredAppeals() {
 
 function renderQueue() {
   const appeals = filteredAppeals();
-  root.replaceChildren(...appeals.map(appealCard));
+  const records = actionRecords(loadedAppeals);
+  root.replaceChildren(...appeals.map(appeal => appealCard(appeal, records.has(appeal))));
   if (searchInput.value.trim()) {
     queueStatus.textContent = `${appeals.length} of ${loadedAppeals.length} appeal${loadedAppeals.length === 1 ? "" : "s"}`;
   } else {
@@ -389,7 +411,9 @@ async function load() {
       return;
     }
     const payload = await response.json();
-    loadedAppeals = Array.isArray(payload) ? payload : payload.appeals ?? [];
+    const rows = Array.isArray(payload) ? payload : payload.appeals ?? [];
+    loadedAppeals = rows.filter(row => row && typeof row === "object");
+    canReopen = payload.canReopen === true;
     renderQueue();
   } catch {
     loadedAppeals = [];
