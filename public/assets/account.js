@@ -1,4 +1,5 @@
-import { renderExactAccount } from './exact-account.js?v=9';
+import { bindLinkCommand } from './account-link-copy.js?v=1';
+import { renderExactAccount } from './exact-account.js?v=10';
 const API = "/api/competitions/auth";
 const root = document.querySelector("#account-session");
 let pollTimer = null;
@@ -110,9 +111,10 @@ async function unlink(account, button) {
   }
 }
 
-async function pollLink(requestId, expiresAt, status, button) {
+async function pollLink(requestId, expiresAt, status, button, commandControl) {
   if (pollTimer) clearTimeout(pollTimer);
   if (Date.now() >= Date.parse(expiresAt)) {
+    commandControl.setCommand("");
     status.textContent = "The link code expired. Generate a new one when you are ready.";
     button.disabled = false;
     return;
@@ -127,35 +129,38 @@ async function pollLink(requestId, expiresAt, status, button) {
       return;
     }
     if (payload.status === "WAITING_FOR_MINECRAFT") {
-      pollTimer = setTimeout(() => pollLink(requestId, expiresAt, status, button), 1800);
+      pollTimer = setTimeout(() => pollLink(requestId, expiresAt, status, button, commandControl), 1800);
       return;
     }
+    commandControl.setCommand("");
     status.textContent = "The link code is no longer active.";
     button.disabled = false;
   } catch (error) {
     if (error.status === 410) {
+      commandControl.setCommand("");
       status.textContent = "The link code expired. Generate a new one when you are ready.";
       button.disabled = false;
       return;
     }
     status.textContent = "Waiting for the server…";
-    pollTimer = setTimeout(() => pollLink(requestId, expiresAt, status, button), 3000);
+    pollTimer = setTimeout(() => pollLink(requestId, expiresAt, status, button, commandControl), 3000);
   }
 }
 
-async function startLink(button, output, status) {
+async function startLink(button, commandControl, status) {
   try {
     button.disabled = true;
-    output.textContent = "";
+    commandControl.setCommand("");
     status.textContent = "Generating a link code…";
     const payload = await request(`${API}/link`, {
       method: "POST",
       body: JSON.stringify({ action: "START" })
     });
-    output.textContent = payload.command || `/competitionlink ${payload.code}`;
-    status.textContent = "Run this command in-game. This page will update when the account is linked.";
-    await pollLink(payload.requestId, payload.expiresAt, status, button);
+    commandControl.setCommand(payload.command || `/competitionlink ${payload.code}`);
+    status.textContent = "Run the full command in-game on the Minecraft account you want to add. This page updates automatically; there is no extra Discord step.";
+    await pollLink(payload.requestId, payload.expiresAt, status, button, commandControl);
   } catch (error) {
+    commandControl.setCommand("");
     status.textContent = "Account linking is unavailable right now.";
     button.disabled = false;
   }
@@ -358,13 +363,18 @@ function signedIn(session) {
     button.disabled = true;
     copy.textContent = "Minecraft account linking is temporarily unavailable. Please try again later.";
   }
-  const command = element("code", "account-link-command");
+  const command = element("button", "account-link-command account-link-copy");
+  command.type = "button";
+  command.append(element("code"), element("span", "", "Copy command"));
+  const copyFeedback = element("p", "account-link-copy-feedback");
+  copyFeedback.setAttribute("role", "status");
+  const commandControl = bindLinkCommand(command, copyFeedback);
   const status = element("p", "account-link-status");
   status.setAttribute("role", "status");
   button.addEventListener("click", () => {
-    void startLink(button, command, status);
+    void startLink(button, commandControl, status);
   });
-  linker.append(copy, button, command, status);
+  linker.append(copy, button, command, copyFeedback, status);
 
   root.append(header, links, linker);  if (session.linkedPunishmentAppeals) {    for (const [id, title] of [["account-active-punishments", "Active punishments"], ["account-expired-punishments", "Expired punishments"]]) {      const panel = element("section", "account-links");      panel.id = id;      panel.append(element("h3", "", title));      root.append(panel);    }    window.dispatchEvent(new Event("enthusia:account-rendered"));  } else root.append(punishmentClaimSection(session));
 }
@@ -373,7 +383,7 @@ async function render() {
   if (pollTimer) clearTimeout(pollTimer);
   try {
     const session = await request(`${API}/session?view=account`);
-    if(document.body.hasAttribute("data-exact-account")) renderExactAccount(root,session,{signInHref,signOut,unlink,startLink,punishmentClaimSection});
+    if(document.body.hasAttribute("data-exact-account")) renderExactAccount(root,session,{signInHref,signOut,unlink,startLink,bindLinkCommand,punishmentClaimSection});
     else if (session.authenticated) signedIn(session);
     else signedOut();
   } catch (error) {

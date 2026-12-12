@@ -17,10 +17,11 @@ export function renderExactAccount(root,session,actions){
     allDevices.textContent='Sign out all devices';allDevices.addEventListener('click',()=>actions.signOut(allDevices,true));
     logout.replaceWith(controls);controls.append(logout,allDevices);
     const panels=grid.children;linkedAccountRows(panels,session,actions);
-    const link=panels[1],button=link.querySelector('button'),code=link.querySelector('.swap'),command=code.querySelector('.cmd'),status=code.querySelector('p:last-child');code.hidden=true;
+    const link=panels[1],button=link.querySelector('button'),code=link.querySelector('.swap'),command=code.querySelector('.cmd'),copyFeedback=code.querySelector('.account-link-copy-feedback'),status=code.querySelector('p:last-child');code.hidden=true;
+    const commandControl=actions.bindLinkCommand?.(command,copyFeedback)??command;
     if(session.networkAccounts&&(session.linkedMinecraftAccounts??[]).length){const help=document.createElement('p');help.className='account-link-status';help.textContent='To unlink an account, run /unlink CONFIRM in-game using that account.';link.append(help);}
     if(session.networkAccountsUnavailable||session.networkAccountsPending){button.disabled=true;link.querySelector('p').textContent=session.networkAccountsUnavailable?'Minecraft account linking is temporarily unavailable. Please try again later.':'Linking will be available after the server connection is activated.';}
-    button.addEventListener('click',()=>{code.hidden=false;actions.startLink(button,command,status);});
+    button.addEventListener('click',()=>{code.hidden=false;actions.startLink(button,commandControl,status);});
     if(session.linkedPunishmentAppeals){
       for(const [index,id,title] of [[2,'account-active-punishments','Active punishments'],[3,'account-expired-punishments','Expired punishments']]){
         const panel=panels[index];panel.id=id;panel.replaceChildren();const heading=document.createElement('h3');heading.textContent=title;panel.append(heading);

@@ -76,5 +76,11 @@ export async function networkLinkRequest(env, discordUserId, input) {
     ...(input.action === "POLL" ? { requestId: input.requestId } : {})
   });
   if (!response.ok) throw new Error("Network account linking unavailable");
-  return response.json();
+  const payload = await response.json();
+  if (input.action !== "START" || payload?.status !== "WAITING_FOR_MINECRAFT") return payload;
+  if (typeof payload.code !== "string" || !/^[A-Z0-9]{10}$/.test(payload.code)) {
+    throw new Error("Invalid network link code");
+  }
+  // The unqualified /link can belong to the legacy Discord handler on Paper.
+  return { ...payload, command: `/enthusiastaff:link ${payload.code}` };
 }

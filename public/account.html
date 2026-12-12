@@ -124,6 +124,8 @@ a{color:#b3201a}a:hover{color:#7d120e}
 .linkbtn{min-height:44px;padding:0 8px;border:0;background:none;color:var(--link);font-family:inherit;font-size:16px;line-height:24px;text-decoration:underline;cursor:pointer}
 .linkbtn:hover{color:var(--link-hi)}
 .cmd{display:block;padding:12px 16px;background:#3a0d0a;color:#ffe9a8;overflow-wrap:anywhere}
+.account-link-copy{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;text-align:left;cursor:pointer;border:1px solid currentColor;border-radius:7px;font:inherit}
+.account-link-copy[hidden],.account-link-copy-feedback:empty{display:none}.account-link-copy code{overflow-wrap:anywhere;min-width:0;user-select:text}.account-link-copy span{font-size:.875em}.account-link-copy:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media (max-width:720px){.tabs{justify-content:center !important}.tab-head{flex-direction:column !important;align-items:center !important;text-align:center}.tab-head>div{align-items:center !important}}
 
 </style>
@@ -237,7 +239,8 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <p style="color: var(--muted)">Generate a code when you are ready to finish the link in-game.</p>
 <button class="btn btn-gold" type="button" data-on-click="genCode">Generate link code</button>
 <div class="swap" style="align-self: stretch; display: flex; flex-direction: column; gap: 8px" data-b-class="swap {{codeShow}}">
-<p class="cmd">/competitionlink [LINK CODE]</p>
+<button class="cmd account-link-copy" type="button" hidden><code></code><span>Copy command</span></button>
+<p class="account-link-copy-feedback" role="status"></p>
 <p style="color: var(--muted)">Run this command in-game. This page will update when the account is linked.</p>
 </div>
 </div>
@@ -342,5 +345,5 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 
-<script src="assets/site-config.js" defer></script><script src="assets/enthusia.js" defer></script><script type="module" src="assets/account.js?v=9"></script><script type="module" src="assets/account-punishments.js?v=3"></script><script type="module" src="assets/staff-navigation.js?v=review-appeals-473b23ee"></script></body>
+<script src="assets/site-config.js" defer></script><script src="assets/enthusia.js" defer></script><script type="module" src="assets/account.js?v=10"></script><script type="module" src="assets/account-punishments.js?v=3"></script><script type="module" src="assets/staff-navigation.js?v=review-appeals-473b23ee"></script></body>
 </html>

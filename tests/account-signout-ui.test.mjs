@@ -21,7 +21,7 @@ async function fixture(status=200) {
   const root=node(),controls=node(),button=node(),calls=[];let reloads=0;
   root.append(controls);controls.append(button);
   const source=(await readFile(new URL('../public/assets/account.js',import.meta.url),'utf8'))
-    .replace(/^import[^\n]+\n/,'').replace(/^render\(\)\.catch\(showAccountLoadError\);$/m,'');
+    .replace(/^import[^\n]+\n/gm,'').replace(/^render\(\)\.catch\(showAccountLoadError\);$/m,'');
   const context={document:{querySelector:()=>root,createElement:node},
     window:{location:{reload(){reloads++;}}},
     fetch:async(path,options)=>{calls.push({path,options});return Response.json({error:'session_revocation_unavailable'},{status});}};

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { d1, migratedDatabase } from "./support/d1-sqlite.mjs";
-import { normalizeNetworkAccounts, refreshNetworkAccounts } from "../functions/lib/competitions/network-accounts.js";
+import { networkLinkRequest, normalizeNetworkAccounts, refreshNetworkAccounts } from "../functions/lib/competitions/network-accounts.js";
 import { createIdentitySession } from "../functions/lib/competitions/identity.js";
 import { getCompetitionParticipantSession, linkedMinecraftAccount } from "../functions/lib/competitions/participant-auth.js";
 import { onRequestGet as sessionRoute } from "../functions/api/competitions/auth/session.js";
@@ -146,4 +146,24 @@ test("competition editor distinguishes a linked-account outage from missing staf
   const response = await onRequest({ request, env, next });
   assert.equal(response.status, 503);
   assert.match(await response.text(), /Minecraft account/i);
+});
+
+test("website link start selects Staff's namespaced Paper command without changing the bridge request", async t => {
+  const code = "ABCDEF2345";
+  const requestId = "a".repeat(64);
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(url, "https://staff-network-api.enthusia.info/v1/website/accounts/link");
+    const { action } = JSON.parse(new TextDecoder().decode(options.body));
+    if (action === "POLL") return Response.json({ status: "LINKED", minecraft: { uuid: A, name: "Player" } });
+    return Response.json({ status: "WAITING_FOR_MINECRAFT", code, requestId, expiresAt: NOW, command: "/link " + code });
+  });
+  const response = await networkLinkRequest(ENV, USER, { action: "START" });
+  assert.deepEqual(response, { status: "WAITING_FOR_MINECRAFT", code, requestId, expiresAt: NOW, command: "/enthusiastaff:link " + code });
+  const complete = await networkLinkRequest(ENV, USER, { action: "POLL", requestId });
+  assert.deepEqual(complete, { status: "LINKED", minecraft: { uuid: A, name: "Player" } });
+});
+
+test("website link start will not offer an invalid link token", async t => {
+  t.mock.method(globalThis, "fetch", async () => Response.json({ status: "WAITING_FOR_MINECRAFT", code: "invalid with spaces" }));
+  await assert.rejects(networkLinkRequest(ENV, USER, { action: "START" }), /Invalid network link code/);
 });
