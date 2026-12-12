@@ -31,6 +31,7 @@ test('stale founder roles refresh from Discord before staff authorization',async
   await withFetch(async(url,options)=>{
     calls++;assert.equal(url,`https://discord.com/api/v10/guilds/${guild}/members/${user}`);
     assert.equal(options.headers.authorization,`Bot ${context.env.ENTHUSIA_SITE_DISCORD_BOT_TOKEN}`);
+    assert.equal(new Headers(options.headers).get('user-agent'), 'DiscordBot (https://enthusia.info, 1.0)');
     assert.equal(options.redirect,'error');assert.ok(options.signal);
     return member();
   },async()=>{
