@@ -14,8 +14,10 @@ const statusFilter = document.querySelector("#status");
 const searchInput = document.querySelector("#review-search");
 const refreshButton = document.querySelector("#refresh");
 const queueStatus = document.querySelector("#reviewer-status");
-let loadedAppeals = [];
-let canReopen = false;
+const moreButton = document.querySelector("#load-more-appeals");
+const cards = new WeakMap();
+let queue = null;
+let pending = null;
 
 const statusNames = Object.freeze({
   OPEN: "Open",
@@ -330,7 +332,7 @@ function actionRecords(appeals) {
   return new Set([...byId.values()].filter(Boolean));
 }
 
-function appealCard(appeal, actionable) {
+function appealCard(appeal, actionable, canReopen) {
   const article = element("article", "card reviewer-appeal-card");
   const status = text(appeal.status, "UNKNOWN").toUpperCase();
   const header = element("header", "reviewer-card-header");
@@ -368,7 +370,7 @@ function appealCard(appeal, actionable) {
   return article;
 }
 
-function filteredAppeals() {
+function filteredAppeals(loadedAppeals) {
   const search = searchInput.value.trim().toLowerCase();
   if (!search) return loadedAppeals;
   return loadedAppeals.filter((appeal) => [
@@ -381,51 +383,128 @@ function filteredAppeals() {
   ].some((value) => String(value ?? "").toLowerCase().includes(search)));
 }
 
-function renderQueue() {
-  const appeals = filteredAppeals();
-  const records = actionRecords(loadedAppeals);
-  root.replaceChildren(...appeals.map(appeal => appealCard(appeal, records.has(appeal))));
-  if (searchInput.value.trim()) {
-    queueStatus.textContent = `${appeals.length} of ${loadedAppeals.length} appeal${loadedAppeals.length === 1 ? "" : "s"}`;
-  } else {
-    queueStatus.textContent = appeals.length === 1 ? "1 appeal" : `${appeals.length} appeals`;
-  }
-  if (!appeals.length) root.append(element("div", "card reviewer-empty", "No appeals match this filter."));
-}
-
-async function load() {
-  queueStatus.textContent = "Loading appeals…";
-  root.setAttribute("aria-busy", "true");
-  refreshButton.disabled = true;
-  try {
-    const response = await fetch(`/api/reviewer/appeals?status=${encodeURIComponent(statusFilter.value)}`, {
-      credentials: "same-origin",
-      headers: { accept: "application/json" }
-    });
-    if (!response.ok) {
-      loadedAppeals = [];
-      root.replaceChildren();
-      queueStatus.textContent = response.status === 401 || response.status === 403
-        ? "Your account is not authorized to review appeals."
-        : `Appeals could not be loaded (${response.status}).`;
-      return;
+// Preserve drafts on the original record only. A duplicate UUID invalidates
+// its controls; a permission downgrade removes just the reopen form.
+function queueCard(appeal, actionable, canReopen) {
+  const cached = cards.get(appeal);
+  if (cached?.actionable === actionable) {
+    if (!canReopen && cached.reopen) {
+      cached.reopen.remove();
+      cached.reopen = null;
     }
-    const payload = await response.json();
-    const rows = Array.isArray(payload) ? payload : payload.appeals ?? [];
-    loadedAppeals = rows.filter(row => row && typeof row === "object");
-    canReopen = payload.canReopen === true;
-    renderQueue();
+    return cached.card;
+  }
+  const card = appealCard(appeal, actionable, canReopen);
+  const lifecycle = card.querySelector(".reviewer-lifecycle");
+  const reopen = lifecycle?.dataset.reviewLifecycle === "reopen" ? lifecycle : null;
+  cards.set(appeal, { card, actionable, reopen });
+  return card;
+}
+
+function renderQueue(page) {
+  const visible = filteredAppeals(page.rows);
+  const records = actionRecords(page.rows);
+  const nodes = visible.map(row => queueCard(row, records.has(row), page.canReopen));
+  // Do not detach a focused editor if the page arrived while staff were typing.
+  const retained = Array.from(root.children).every((card, index) => card === nodes[index]);
+  if (retained) root.append(...nodes.slice(root.children.length));
+  else root.replaceChildren(...nodes);
+  const count = searchInput.value.trim() ? `${visible.length} of ${page.rows.length}` : page.rows.length;
+  queueStatus.textContent = `${count} loaded appeal${page.rows.length === 1 ? "" : "s"}.${page.cursor ? " More available." : ""}`;
+  if (!visible.length) root.append(element("div", "card reviewer-empty", "No loaded appeals match this filter."));
+}
+
+function checkedCursor(cursor, seen) {
+  if (cursor === undefined || cursor === null) return null;
+  if (typeof cursor !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(cursor) || seen.has(cursor)) {
+    throw new Error("Invalid appeal cursor");
+  }
+  seen.add(cursor);
+  return cursor;
+}
+
+function readPage(payload, previous) {
+  const rows = Array.isArray(payload) ? payload : payload?.appeals;
+  if (!Array.isArray(rows) || rows.some(row => !row || typeof row !== "object" || Array.isArray(row))) {
+    throw new Error("Invalid appeal list");
+  }
+  const seen = new Set(previous?.seen);
+  const cursor = checkedCursor(payload.nextCursor, seen);
+  return { rows: previous ? previous.rows.concat(rows) : rows, cursor, seen,
+    canReopen: payload.canReopen === true && previous?.canReopen !== false };
+}
+
+function clearQueue(message) {
+  queue = null;
+  root.replaceChildren();
+  moreButton.hidden = true;
+  queueStatus.textContent = message;
+}
+
+function displayPage(page, previous) {
+  renderQueue(page);
+  queue = page;
+  moreButton.textContent = "Load more appeals";
+  if (previous && document.activeElement === moreButton) {
+    const first = filteredAppeals(page.rows.slice(previous.rows.length))[0];
+    if (first || !page.cursor) {
+      const target = first ? cards.get(first).card : queueStatus;
+      target.tabIndex = -1;
+      target.focus();
+    }
+  }
+  moreButton.hidden = !page.cursor;
+}
+
+async function fetchPage(previous, signal) {
+  const query = new URLSearchParams({ status: statusFilter.value });
+  if (previous) query.set("cursor", previous.cursor);
+  const response = await fetch(`/api/reviewer/appeals?${query}`, {
+    credentials: "same-origin", headers: { accept: "application/json" }, signal
+  });
+  if (signal.aborted) return;
+  if (response.status === 401 || response.status === 403 || response.redirected) {
+    clearQueue("Your account is not authorized to review appeals.");
+    return;
+  }
+  if (!response.ok) throw new Error("Appeals unavailable");
+  const payload = await response.json();
+  if (!signal.aborted) displayPage(readPage(payload, previous), previous);
+}
+
+async function load(append = false) {
+  if (append && (pending || !queue?.cursor)) return;
+  const previous = append ? queue : null;
+  pending?.abort();
+  pending = new AbortController();
+  const { signal } = pending;
+  if (append) moreButton.textContent = "Loading more…";
+  else clearQueue("Loading appeals…");
+  root.setAttribute("aria-busy", "true");
+  moreButton.setAttribute("aria-disabled", "true");
+  refreshButton.disabled = !append;
+  try {
+    await fetchPage(previous, signal);
   } catch {
-    loadedAppeals = [];
-    root.replaceChildren();
-    queueStatus.textContent = "The appeal service is not responding. Use Refresh to try again.";
+    if (signal.aborted) return;
+    if (append) {
+      moreButton.textContent = "Retry loading more";
+      queueStatus.textContent = "More appeals could not be loaded. Try again.";
+    } else {
+      clearQueue("The appeal service is not responding. Use Refresh to try again.");
+    }
   } finally {
-    root.setAttribute("aria-busy", "false");
-    refreshButton.disabled = false;
+    if (!signal.aborted) {
+      pending = null;
+      root.setAttribute("aria-busy", "false");
+      moreButton.setAttribute("aria-disabled", "false");
+      refreshButton.disabled = false;
+    }
   }
 }
 
-refreshButton.addEventListener("click", load);
-statusFilter.addEventListener("change", load);
-searchInput.addEventListener("input", renderQueue);
+refreshButton.addEventListener("click", () => load());
+statusFilter.addEventListener("change", () => load());
+moreButton.addEventListener("click", () => load(true));
+searchInput.addEventListener("input", () => { if (queue) renderQueue(queue); });
 load();

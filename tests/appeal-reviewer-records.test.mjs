@@ -5,7 +5,10 @@ import test from "node:test";
 function node(tag = "") {
   return {
     tag, children: [], dataset: {}, value: "",
-    append(...items) { this.children.push(...items); },
+    append(...items) {
+      this.children.push(...items);
+      for (const item of items) item.remove = () => { this.children = this.children.filter(child => child !== item); };
+    },
     replaceChildren(...items) { this.children = items; },
     insertBefore(item, before) { this.children.splice(before ? this.children.indexOf(before) : this.children.length, 0, item); },
     setAttribute() {},
@@ -21,7 +24,7 @@ function node(tag = "") {
 
 test("claim and reopen use the displayed appeal's UUID and version, never the case", async t => {
   const queue = node(), search = node(), refresh = node(), status = node();
-  const controls = { "#appeals": queue, "#review-search": search, "#refresh": refresh, "#status": status, "#reviewer-status": node() };
+  const controls = { "#appeals": queue, "#review-search": search, "#refresh": refresh, "#status": status, "#reviewer-status": node(), "#load-more-appeals": node() };
   globalThis.document = { createElement: node, querySelector: selector => controls[selector] };
   t.after(() => { delete globalThis.document; });
   const a = { id: "123e4567-e89b-12d3-a456-426614174001", version: 3, caseId: "0123456789ABCDEF", player: "First", claimed: false };
@@ -69,4 +72,133 @@ test("claim and reopen use the displayed appeal's UUID and version, never the ca
   assert.equal(queue.querySelectorAll(".reviewer-lifecycle").length, 1);
   await queue.children[2].querySelector(".reviewer-lifecycle").querySelector("button").click();
   assert.deepEqual(writes, [[`/api/reviewer/appeals/${b.id}/claim`, b.version]]);
+});
+
+test("reviewer pages use a status-scoped cursor and keep exact record identity", async t => {
+  const queue = node(), search = node(), refresh = node(), status = node(), more = node(), notice = node();
+  const controls = { "#appeals": queue, "#review-search": search, "#refresh": refresh, "#status": status,
+    "#reviewer-status": notice, "#load-more-appeals": more };
+  globalThis.document = { createElement: node, querySelector: selector => controls[selector] };
+  t.after(() => { delete globalThis.document; });
+
+  const record = n => ({ id: "123e4567-e89b-42d3-a456-" + String(n).padStart(12, "0"), version: n + 3,
+    caseId: "0123456789ABCDEF", player: "Player" + n, claimed: false, status: "OPEN" });
+  const rows = Array.from({ length: 50 }, (_, i) => record(i + 1));
+  const page = (appeals, nextCursor = null, canReopen = true) => Response.json({ appeals, nextCursor, canReopen });
+  const replies = [page(rows, "next_A-1")], reads = [], writes = [];
+  t.mock.method(globalThis, "fetch", async (path, options) => {
+    if (options.method === "POST") {
+      writes.push([path, JSON.parse(options.body).expectedVersion]);
+      return { status: 409 };
+    }
+    reads.push([path, options.credentials, options.signal]);
+    return replies.shift();
+  });
+  status.value = "OPEN";
+  await import("../public/assets/reviewer-appeals.js?pagination");
+  await new Promise(resolve => setImmediate(resolve));
+  const route = "/api/reviewer/appeals?status=OPEN";
+  const next = route + "&cursor=next_A-1";
+  assert.equal(queue.children.length, 50);
+  assert.equal(more.hidden, false);
+  search.value = "Player51";
+  search.input();
+  assert.match(notice.textContent, /0 of 50/);
+  assert.equal(reads.length, 1);
+  assert.equal(reads[0][0], route);
+
+  await t.test("failed append is retryable without replacing cards or changing cursors", async () => {
+    search.value = "";
+    search.input();
+    const prior = queue.children[0];
+    for (const reply of [new Response(null, { status: 503 }), Response.json({}),
+      page([], "next_A-1"), page([], "?not-a-cursor")]) {
+      replies.push(reply);
+      await more.click();
+      assert.equal(queue.children[0], prior);
+      assert.equal(queue.children.length, 50);
+      assert.equal(more.hidden, false);
+      assert.match(more.textContent, /retry/i);
+      assert.equal(reads.at(-1)[0], next);
+    }
+    const later = record(51);
+    replies.push(page([later], "next_B"));
+    await more.click();
+    assert.equal(queue.children[0], prior);
+    assert.equal(queue.children.length, 51);
+    assert.equal(reads.at(-1)[0], next);
+    await queue.children[50].querySelector("button").click();
+    assert.deepEqual(writes.shift(), ["/api/reviewer/appeals/" + later.id + "/claim", later.version]);
+  });
+
+  await t.test("a second page must revoke controls on a duplicate even when search hides it", async () => {
+    search.value = "Player51";
+    search.input();
+    replies.push(page([{ ...record(51), id: record(51).id.toUpperCase(), version: 99, player: "Hidden" }]));
+    await more.click();
+    assert.equal(reads.at(-1)[0], route + "&cursor=next_B");
+    assert.equal(queue.children.length, 1);
+    assert.equal(queue.querySelectorAll("button, textarea").length, 0);
+    assert.equal(more.hidden, true);
+    search.value = "";
+    search.input();
+    assert.equal(queue.querySelectorAll(".reviewer-lifecycle").length, 50);
+    assert.equal(writes.length, 0);
+  });
+
+  await t.test("a status change wins over a pending append, even if the old body arrives later", async () => {
+    let finish;
+    replies.push(page(rows, "next_A-1"), { ok: true, json: () => new Promise(resolve => { finish = resolve; }) });
+    await refresh.click();
+    const slow = more.click();
+    await new Promise(resolve => setImmediate(resolve));
+    const [url, credentials, signal] = reads.at(-1);
+    assert.equal(url, next);
+    assert.equal(credentials, "same-origin");
+    const count = reads.length;
+    await more.click();
+    assert.equal(reads.length, count);
+    status.value = "ALL";
+    const denied = { ...record(70), status: "DENIED", detailsState: "COMPLETE" };
+    replies.push(page([denied], "next_A-1"));
+    await status.change();
+    assert.equal(signal.aborted, true);
+    assert.equal(reads.at(-1)[0], "/api/reviewer/appeals?status=ALL");
+    finish({ appeals: rows, canReopen: false });
+    await slow;
+    assert.equal(queue.children.length, 1);
+    assert.equal(more.hidden, false);
+    const reopen = queue.querySelector(".reviewer-lifecycle");
+    reopen.querySelector("textarea").value = "Synthetic reason";
+    await reopen.querySelector("button").click();
+    assert.deepEqual(writes.shift(), ["/api/reviewer/appeals/" + denied.id + "/reopen", denied.version]);
+    const original = queue.children[0];
+    const reply = original.querySelector(".reviewer-comment-form").querySelector("textarea");
+    reply.value = "Keep this reply";
+    replies.push(page([record(80)], "next_B", false));
+    await more.click();
+    assert.equal(reads.at(-1)[0], "/api/reviewer/appeals?status=ALL&cursor=next_A-1");
+    assert.equal(queue.children[0].querySelector(".reviewer-lifecycle"), undefined);
+    assert.equal(queue.children[1].querySelector(".reviewer-lifecycle").dataset.reviewLifecycle, "claim");
+    assert.equal(queue.children[0], original);
+    assert.equal(queue.children[0].querySelector("textarea").value, "Keep this reply");
+    replies.push(page([{ ...denied, id: record(81).id }]));
+    await more.click();
+    assert.equal(queue.children[2].querySelector(".reviewer-lifecycle"), undefined);
+  });
+
+  await t.test("expired or denied authorization clears every page and cannot be undone by search", async () => {
+    for (const code of [401, 403]) {
+      replies.push(page(rows, "next_A-1"), new Response(null, { status: code }));
+      await refresh.click();
+      await more.click();
+      const count = reads.length;
+      search.input();
+      await more.click();
+      assert.equal(queue.children.length, 0);
+      assert.equal(more.hidden, true);
+      assert.equal(reads.length, count);
+      assert.match(notice.textContent, /not authorized/);
+    }
+  });
 });
