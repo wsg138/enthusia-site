@@ -16,9 +16,10 @@ function form(pages, { account = player, id = target.id, linked = true, expired 
   const state = { session: { linkedPunishmentAppeals: linked } };
   const ui = {
     state, URLSearchParams, location: { search: new URLSearchParams({ minecraftUuid: account, punishmentId: id }).toString() },
-    accountSelect: { value: player }, punishmentSelect: { value: "", replaceChildren() { this.value = ""; } },
+    accountSelect: { value: player }, punishmentSelect: { value: "", replaceChildren(...options) { this.options = options; this.value = ""; } },
     includeExpired: { checked: expired }, punishmentStatus: {}, olderPunishments: {},
-    Option: class {}, punishmentLabel: item => item.id, showPunishment: item => { state.selected = item; },
+    Option: class { constructor(text, value) { this.text = text; this.value = value; } },
+    showPunishment: item => { state.selected = item; },
     eligibilityMessage: () => "Unavailable",
     fetch: async (url, options) => {
       calls.push({ url, credentials: options.credentials });
@@ -28,6 +29,7 @@ function form(pages, { account = player, id = target.id, linked = true, expired 
   // Run the browser's actual loader with a controlled fetch queue, without network or DOM packages.
   vm.runInNewContext(section("let punishmentRequest =", "const punishmentRoot =")
     + section("const canonicalUuid =", "const statusCopy =")
+    + section("function formatDate(", "function clearCooldownNotice(")
     + section("async function loadPunishments(", "function humanBytes("), ui);
   return { ...ui, calls, start: () => ui.loadPunishments(false, 3) };
 }
@@ -91,4 +93,40 @@ test("a late result cannot override an account switch", async () => {
   await initial;
   assert.equal(ui.state.selected, null);
   assert.equal(ui.state.punishments.length, 0);
+});
+
+test("picker leads with the punishment and public reason, keeping exact values across pages", async () => {
+  const row = { ...first, type: "NETWORK_BAN", reason: "Griefing", caseId: "0000000000000001",
+    active: true, createdAt: "2026-12-10T12:00:00Z", internalExplanation: "Not player-visible" };
+  const older = { ...row, ...target, caseId: "0000000000000002", reason: "Chat spam", active: false };
+  const ui = form([page([row], "page2"), page([row, older])], { expired: true });
+  await ui.start();
+  const date = new Date(row.createdAt).toLocaleDateString([], { dateStyle: "medium" });
+  assert.deepEqual(ui.punishmentSelect.options.map(option => [option.text, option.value]), [
+    ["Choose a punishment", ""],
+    ["Network ban: Griefing · " + date, row.id],
+    ["Network ban: Chat spam · Expired · " + date, older.id]
+  ]);
+  assert.equal(ui.punishmentSelect.value, older.id);
+  assert.equal(ui.state.selected, older);
+  assert.equal(ui.calls.length, 2);
+});
+
+test("picker keeps legacy reasons single-line, bounded and explicit when unavailable", async () => {
+  for (const [type, reason, expected] of [
+    ["WARNING", " Chat\n  spam\t\u0000\u202E<example>  ", "Warning: Chat spam <example>"],
+    ["WARN", "Imported legacy punishment", "Warning: No public reason provided"],
+    ["IP_BAN", null, "IP ban: No public reason provided"],
+    ["MUTE", "\t \u0007 ", "Mute: No public reason provided"],
+    ["PUBLIC_MUTE", "x".repeat(46) + "😀", "Public mute: " + "x".repeat(46) + "😀"],
+    ["NETWORK_IDENTITY_BAN", "x".repeat(46) + "😀" + "y".repeat(450), "Network identity ban: " + "x".repeat(46) + "😀…"]
+  ]) {
+    const row = { ...target, type, reason, createdAt: null, caseId: "0000000000000003", staffName: "Private" };
+    const ui = form([page([row])], { linked: false });
+    await ui.start();
+    assert.equal(ui.punishmentSelect.options[1].text, expected);
+    assert.equal(ui.punishmentSelect.value, row.id);
+    assert.equal(ui.state.selected.reason, reason);
+    assert.equal(ui.calls.length, 1);
+  }
 });
