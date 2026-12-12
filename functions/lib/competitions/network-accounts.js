@@ -81,6 +81,5 @@ export async function networkLinkRequest(env, discordUserId, input) {
   if (typeof payload.code !== "string" || !/^[A-Z0-9]{10}$/.test(payload.code)) {
     throw new Error("Invalid network link code");
   }
-  // The unqualified /link can belong to the legacy Discord handler on Paper.
-  return { ...payload, command: `/enthusiastaff:link ${payload.code}` };
+  return { ...payload, command: `/link ${payload.code}` };
 }

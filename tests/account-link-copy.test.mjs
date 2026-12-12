@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { bindLinkCommand } from "../public/assets/account-link-copy.js";
 
-const code = "/enthusiastaff:link ABCDEF2345";
+const code = "/link ABCDEF2345";
 function fixture(clipboard) {
   let click;
   const text = {}, label = {}, feedback = {};

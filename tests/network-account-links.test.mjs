@@ -148,17 +148,17 @@ test("competition editor distinguishes a linked-account outage from missing staf
   assert.match(await response.text(), /Minecraft account/i);
 });
 
-test("website link start selects Staff's namespaced Paper command without changing the bridge request", async t => {
+test("website link start offers the short /link command without changing the bridge request", async t => {
   const code = "ABCDEF2345";
   const requestId = "a".repeat(64);
   t.mock.method(globalThis, "fetch", async (url, options) => {
     assert.equal(url, "https://staff-network-api.enthusia.info/v1/website/accounts/link");
     const { action } = JSON.parse(new TextDecoder().decode(options.body));
     if (action === "POLL") return Response.json({ status: "LINKED", minecraft: { uuid: A, name: "Player" } });
-    return Response.json({ status: "WAITING_FOR_MINECRAFT", code, requestId, expiresAt: NOW, command: "/link " + code });
+    return Response.json({ status: "WAITING_FOR_MINECRAFT", code, requestId, expiresAt: NOW, command: "/enthusiastaff:link " + code });
   });
   const response = await networkLinkRequest(ENV, USER, { action: "START" });
-  assert.deepEqual(response, { status: "WAITING_FOR_MINECRAFT", code, requestId, expiresAt: NOW, command: "/enthusiastaff:link " + code });
+  assert.deepEqual(response, { status: "WAITING_FOR_MINECRAFT", code, requestId, expiresAt: NOW, command: "/link " + code });
   const complete = await networkLinkRequest(ENV, USER, { action: "POLL", requestId });
   assert.deepEqual(complete, { status: "LINKED", minecraft: { uuid: A, name: "Player" } });
 });
