@@ -91,7 +91,7 @@ test("reviewer pages use a status-scoped cursor and keep exact record identity",
       writes.push([path, JSON.parse(options.body).expectedVersion]);
       return { status: 409 };
     }
-    reads.push([path, options.credentials, options.signal]);
+    reads.push([path, options.credentials, options.signal, options.mode, options.redirect]);
     return replies.shift();
   });
   status.value = "OPEN";
@@ -112,7 +112,8 @@ test("reviewer pages use a status-scoped cursor and keep exact record identity",
     search.input();
     const prior = queue.children[0];
     for (const reply of [new Response(null, { status: 503 }), Response.json({}),
-      page([], "next_A-1"), page([], "?not-a-cursor")]) {
+      page([], "next_A-1"), page([], "?not-a-cursor"), page([], "a".repeat(129)),
+      page([], ""), page([], "x\n"), page([], "caf\u00e9")]) {
       replies.push(reply);
       await more.click();
       assert.equal(queue.children[0], prior);
@@ -187,9 +188,24 @@ test("reviewer pages use a status-scoped cursor and keep exact record identity",
     assert.equal(queue.children[2].querySelector(".reviewer-lifecycle"), undefined);
   });
 
+  await t.test("only known statuses and bounded URL-safe cursors reach the fixed endpoint", async () => {
+    const count = reads.length;
+    status.value = "UNRECOGNIZED";
+    await status.change();
+    assert.equal(reads.length, count);
+    status.value = "OPEN";
+    const cursor = "aZ-_0123".repeat(16);
+    replies.push(page(rows, cursor), page([]));
+    await status.change();
+    await more.click();
+    assert.equal(reads.at(-1)[0], route + "&cursor=" + cursor);
+    assert.ok(reads.every(([, , , mode, redirect]) => mode === "same-origin" && redirect === "manual"));
+  });
+
   await t.test("expired or denied authorization clears every page and cannot be undone by search", async () => {
-    for (const code of [401, 403]) {
-      replies.push(page(rows, "next_A-1"), new Response(null, { status: code }));
+    for (const response of [new Response(null, { status: 401 }), new Response(null, { status: 403 }),
+      { type: "opaqueredirect" }]) {
+      replies.push(page(rows, "next_A-1"), response);
       await refresh.click();
       await more.click();
       const count = reads.length;

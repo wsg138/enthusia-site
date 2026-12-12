@@ -414,9 +414,15 @@ function renderQueue(page) {
   if (!visible.length) root.append(element("div", "card reviewer-empty", "No loaded appeals match this filter."));
 }
 
+function validCursorToken(value) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
+  return typeof value === "string" && value.length > 0 && value.length <= 128
+    && [...value].every(character => alphabet.includes(character));
+}
+
 function checkedCursor(cursor, seen) {
   if (cursor === undefined || cursor === null) return null;
-  if (typeof cursor !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(cursor) || seen.has(cursor)) {
+  if (!validCursorToken(cursor) || seen.has(cursor)) {
     throw new Error("Invalid appeal cursor");
   }
   seen.add(cursor);
@@ -456,14 +462,23 @@ function displayPage(page, previous) {
   moreButton.hidden = !page.cursor;
 }
 
+function requestPage(previous, signal) {
+  const status = statusFilter.value;
+  if (status !== "ALL" && !Object.keys(statusNames).includes(status)) throw new Error("Invalid appeal status");
+  const options = {
+    mode: "same-origin", credentials: "same-origin", redirect: "manual",
+    headers: { accept: "application/json" }, signal
+  };
+  if (previous) {
+    return fetch(`/api/reviewer/appeals?status=${encodeURIComponent(status)}&cursor=${encodeURIComponent(previous.cursor)}`, options);
+  }
+  return fetch(`/api/reviewer/appeals?status=${encodeURIComponent(status)}`, options);
+}
+
 async function fetchPage(previous, signal) {
-  const query = new URLSearchParams({ status: statusFilter.value });
-  if (previous) query.set("cursor", previous.cursor);
-  const response = await fetch(`/api/reviewer/appeals?${query}`, {
-    credentials: "same-origin", headers: { accept: "application/json" }, signal
-  });
+  const response = await requestPage(previous, signal);
   if (signal.aborted) return;
-  if (response.status === 401 || response.status === 403 || response.redirected) {
+  if (response.status === 401 || response.status === 403 || response.type === "opaqueredirect" || response.redirected) {
     clearQueue("Your account is not authorized to review appeals.");
     return;
   }
@@ -472,22 +487,24 @@ async function fetchPage(previous, signal) {
   if (!signal.aborted) displayPage(readPage(payload, previous), previous);
 }
 
-async function load(append = false) {
-  if (append && (pending || !queue?.cursor)) return;
-  const previous = append ? queue : null;
+function startLoad(append) {
   pending?.abort();
   pending = new AbortController();
-  const { signal } = pending;
   if (append) moreButton.textContent = "Loading more…";
   else clearQueue("Loading appeals…");
   root.setAttribute("aria-busy", "true");
   moreButton.setAttribute("aria-disabled", "true");
   refreshButton.disabled = !append;
+  return pending.signal;
+}
+
+async function load(previous = null) {
+  const signal = startLoad(Boolean(previous));
   try {
     await fetchPage(previous, signal);
   } catch {
     if (signal.aborted) return;
-    if (append) {
+    if (previous) {
       moreButton.textContent = "Retry loading more";
       queueStatus.textContent = "More appeals could not be loaded. Try again.";
     } else {
@@ -505,6 +522,8 @@ async function load(append = false) {
 
 refreshButton.addEventListener("click", () => load());
 statusFilter.addEventListener("change", () => load());
-moreButton.addEventListener("click", () => load(true));
+moreButton.addEventListener("click", () => {
+  if (!pending && queue?.cursor) return load(queue);
+});
 searchInput.addEventListener("input", () => { if (queue) renderQueue(queue); });
 load();
