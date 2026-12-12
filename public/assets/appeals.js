@@ -10,11 +10,22 @@ const form = document.querySelector("#appeal-form");
 const accountSelect = document.querySelector("#appeal-account");
 const punishmentSelect = document.querySelector("#appeal-punishment");
 const punishmentStatus = document.querySelector("#punishment-result");
+// This notice must survive a list refresh even when the questions are hidden.
+const cooldownNotice = element("p", "appeal-guidance");
+cooldownNotice.id = "appeal-cooldown";
+cooldownNotice.hidden = true;
+cooldownNotice.setAttribute("role", "status");
+punishmentStatus.after(cooldownNotice);
+let cooldownTarget = null;
+// A notice can clear on selection change. The prepared draft still belongs to the original punishment.
+let cooldownDraft = null;
 const expiredControl = document.querySelector("#expired-punishments-control");
 const includeExpired = document.querySelector("#include-expired-punishments");
 const olderPunishments = document.querySelector("#load-older-punishments");
 let punishmentRequest = 0;
-const requestedPunishment = new URLSearchParams(location.search).get("punishmentId");
+const appealQuery = new URLSearchParams(location.search);
+const requestedPunishment = appealQuery.get("punishmentId");
+const LINKED_PAGE_LIMIT = 3;
 const punishmentRoot = document.querySelector("#selected-punishment");
 const questionsRoot = document.querySelector("#appeal-questions");
 const submitButton = document.querySelector("#submit-appeal");
@@ -370,6 +381,27 @@ function draftStorageKey() {
   return state.session?.discord?.id ? `enthusia.appeal-draft.v1.${state.session.discord.id}` : null;
 }
 
+function linkedDraftAccount(minecraftUuid) {
+  return state.session?.linkedPunishmentAppeals === true
+    && state.session.linkedMinecraftAccounts?.some(account => account.uuid === minecraftUuid);
+}
+
+function isolatedDraftTab() {
+  if (appealQuery.get("separate") !== "1") return true;
+  const key = draftStorageKey();
+  try {
+    // Never replace a pre-existing retry key, even if a browser copied the opener's storage.
+    if (window.opener !== null || !key || sessionStorage.getItem(key) !== null
+        || !canonicalUuid.test(requestedPunishment) || !linkedDraftAccount(appealQuery.get("minecraftUuid"))) return false;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("separate");
+    window.history.replaceState(null, "", url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function loadDraftId() {
   const key = draftStorageKey();
   let stored = null;
@@ -396,8 +428,13 @@ function answersValid() {
   return answerFields.every(validateAnswer);
 }
 
+function otherPunishment(punishment) {
+  return punishment && cooldownDraft?.draftId === state.draftId
+    && String(punishment.id).toLowerCase() !== cooldownDraft.punishmentId;
+}
+
 function updateSubmitState() {
-  submitButton.disabled = !state.selected || state.selected.appealable === false || !answersValid() || state.uploading || state.submitting;
+  submitButton.disabled = !state.selected || otherPunishment(state.selected) || state.selected.appealable === false || !answersValid() || state.uploading || state.submitting;
 }
 
 function updateAnswer(field) {
@@ -453,18 +490,67 @@ function punishmentLabel(punishment) {
   return [punishment.type, punishment.caseId ? `Case ${punishment.caseId}` : null, date].filter(Boolean).join(" · ");
 }
 
+function clearCooldownNotice() {
+  cooldownTarget = null;
+  cooldownNotice.hidden = true;
+  cooldownNotice.textContent = "";
+}
+
+function validCooldownTime(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(value)
+    && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 19) === value.slice(0, 19);
+}
+
+function showCooldownNotice(attempt, payload, status) {
+  const next = payload?.error?.nextAppealAt;
+  if (!state.session?.linkedPunishmentAppeals || status !== 409
+      || payload?.error?.code !== "APPEAL_COOLDOWN" || !validCooldownTime(next)) return false;
+
+  // Don't show a late reply on another selection. A notice never changes the draft or its retry key.
+  if (state.selected === attempt && accountSelect.value === attempt.minecraftUuid) {
+    const label = attempt.caseId ? `Case ${attempt.caseId}` : `Punishment ${attempt.id}`;
+    const when = new Date(next).toLocaleString([], { dateStyle: "medium", timeStyle: "long" });
+    cooldownTarget = attempt.id;
+    cooldownNotice.hidden = false;
+    cooldownNotice.textContent = `${label}: You can appeal again on ${when}. The wait is 14 days from the last appeal.`;
+  }
+  return true;
+}
+
+function uniqueOwnedPunishment(punishment, minecraftUuid) {
+  return canonicalUuid.test(minecraftUuid) && canonicalUuid.test(punishment.id)
+    && punishment.minecraftUuid === minecraftUuid && linkedDraftAccount(minecraftUuid)
+    && state.punishments.includes(punishment) && state.punishments.filter(item => item.id === punishment.id).length === 1;
+}
+
+function offerSeparateDraft(punishment) {
+  const minecraftUuid = accountSelect.value;
+  if (punishment.appealable !== true || !uniqueOwnedPunishment(punishment, minecraftUuid)
+      || !(punishment.active === true || (punishment.active === false && includeExpired.checked))) return;
+
+  const query = new URLSearchParams({ minecraftUuid, punishmentId: punishment.id, separate: "1" });
+  if (!punishment.active) query.set("includeExpired", "1");
+  const link = linkButton("Open a blank appeal in a new tab", `/appeal.html?${query}#new`);
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  punishmentRoot.append(element("p", "appeal-guidance",
+    "Your first draft stays in this tab. The new appeal won’t copy your answers or files."), link);
+}
+
 function showPunishment(punishment) {
   state.selected = punishment;
   punishmentRoot.hidden = !punishment;
   punishmentRoot.replaceChildren();
-  questionsRoot.hidden = !punishment;
+  questionsRoot.hidden = !punishment || otherPunishment(punishment);
   if (punishment) {
+    if (punishment.id !== cooldownTarget || punishment.appealable === false) clearCooldownNotice();
     const heading = element("div", "appeal-sanction-heading");
     heading.append(element("strong", "", punishment.type), element("span", "", punishment.caseId ? `Case ${punishment.caseId}` : "Appealable punishment"));
     const reason = element("p", "", punishment.reason);
     punishmentRoot.append(heading, reason);
     if (punishment.active === false) punishmentRoot.append(element("p", "", "This punishment has expired. You can still ask staff to review it."));
     if (punishment.appealable === false) punishmentRoot.append(element("p", "appeal-selection-status", `You can appeal this punishment again on ${new Date(punishment.nextAppealAt).toLocaleString()}. Each punishment can be appealed once every 14 days.`));
+    if (otherPunishment(punishment)) offerSeparateDraft(punishment);
     setStep("appeal", ["account", "punishment"]);
   } else if (state.session?.authenticated) {
     setStep("punishment", ["account"]);
@@ -479,18 +565,13 @@ function eligibilityMessage(payload, status) {
   return `Punishments could not be loaded (${status}).`;
 }
 
-async function loadPunishments(append = false) {
+async function loadPunishments(append = false, pagesLeft = 1) {
   const requestId = ++punishmentRequest;
   const minecraftUuid = accountSelect.value;
-  const previousSelection = append ? punishmentSelect.value : requestedPunishment;
-  if (!append) { showPunishment(null); state.punishments = []; state.nextCursor = null; }
-  punishmentSelect.disabled = true;
-  olderPunishments.hidden = true;
-  punishmentStatus.textContent = "Checking this account…";
-  if (!minecraftUuid) return;
-  const query = new URLSearchParams({ minecraftUuid });
-  if (state.session?.linkedPunishmentAppeals && includeExpired.checked) query.set("includeExpired", "1");
-  if (append && state.nextCursor) query.set("cursor", state.nextCursor);
+  const linked = state.session?.linkedPunishmentAppeals;
+  const selection = punishmentSelection(minecraftUuid, linked, append);
+  const query = preparePunishmentRequest(minecraftUuid, append);
+  if (!query) return;
   try {
     const response = await fetch(`/api/appeals/eligible?${query}`, {
       credentials: "same-origin", headers: { accept: "application/json" }
@@ -502,23 +583,62 @@ async function loadPunishments(append = false) {
       punishmentStatus.textContent = eligibilityMessage(payload, response.status);
       return;
     }
-    const incoming = Array.isArray(payload.punishments) ? payload.punishments : [];
-    state.punishments = append ? [...state.punishments, ...incoming.filter(item => !state.punishments.some(old => old.id === item.id))] : incoming;
-    state.nextCursor = payload.nextCursor || null;
-    olderPunishments.hidden = !state.nextCursor;
-    punishmentSelect.replaceChildren(new Option(state.punishments.length ? "Choose a punishment" : "No punishments available", ""),
-      ...state.punishments.map(punishment => new Option(punishmentLabel(punishment), punishment.id)));
-    punishmentSelect.disabled = !state.punishments.length;
-    punishmentStatus.textContent = state.punishments.length
-      ? `${state.punishments.length} punishment${state.punishments.length === 1 ? "" : "s"} found. Select one to check its appeal availability.`
-      : `There are no ${includeExpired.checked ? "active or expired" : "active"} punishments for this account.`;
-    const selected = state.punishments.find(item => item.id === previousSelection);
-    if (selected) { punishmentSelect.value = selected.id; showPunishment(selected); }
+    mergePunishmentPage(payload, minecraftUuid, linked, append);
+    return showPunishmentPage(selection, pagesLeft);
   } catch {
     if (requestId !== punishmentRequest) return;
     punishmentSelect.replaceChildren(new Option("Punishments unavailable", ""));
     punishmentStatus.textContent = "Punishments could not be loaded right now. Try again in a few minutes.";
   }
+}
+
+function punishmentSelection(minecraftUuid, linked, append) {
+  const target = linked && appealQuery.get("minecraftUuid") === minecraftUuid && canonicalUuid.test(requestedPunishment ?? "")
+    ? requestedPunishment.toLowerCase() : null;
+  if (append) return { target, previousSelection: punishmentSelect.value || target };
+  return { target, previousSelection: linked ? target : requestedPunishment };
+}
+
+function preparePunishmentRequest(minecraftUuid, append) {
+  if (!append) { showPunishment(null); state.punishments = []; state.nextCursor = null; }
+  punishmentSelect.disabled = true;
+  olderPunishments.hidden = true;
+  punishmentStatus.textContent = "Checking this account…";
+  if (!minecraftUuid) return null;
+  const query = new URLSearchParams({ minecraftUuid });
+  if (state.session?.linkedPunishmentAppeals && includeExpired.checked) query.set("includeExpired", "1");
+  if (append && state.nextCursor) query.set("cursor", state.nextCursor);
+  return query;
+}
+
+function mergePunishmentPage(payload, minecraftUuid, linked, append) {
+  const incoming = Array.isArray(payload.punishments) ? payload.punishments : [];
+  if (linked && incoming.some(item => item.minecraftUuid !== minecraftUuid)) throw new Error("Invalid punishment account");
+  state.punishments = append ? [...state.punishments, ...incoming.filter(item => !state.punishments.some(old => old.id === item.id))] : incoming;
+  state.nextCursor = payload.nextCursor && payload.nextCursor !== state.nextCursor ? payload.nextCursor : null;
+}
+
+function showPunishmentPage({ target, previousSelection }, pagesLeft) {
+  const selected = state.punishments.find(item => item.id === previousSelection);
+  // A profile link can point to a later page. Keep the same account and scope; never search public data.
+  if (target && !selected && state.nextCursor && pagesLeft > 1) return loadPunishments(true, pagesLeft - 1);
+  populatePunishmentOptions();
+  if (selected) { punishmentSelect.value = selected.id; showPunishment(selected); }
+  else if (target) {
+    punishmentStatus.textContent = state.nextCursor
+      ? "That punishment is not on the pages loaded yet. Load older punishments to keep looking."
+      : "That punishment is not available for this account and filter.";
+  }
+}
+
+function populatePunishmentOptions() {
+  olderPunishments.hidden = !state.nextCursor;
+  punishmentSelect.replaceChildren(new Option(state.punishments.length ? "Choose a punishment" : "No punishments available", ""),
+    ...state.punishments.map(punishment => new Option(punishmentLabel(punishment), punishment.id)));
+  punishmentSelect.disabled = !state.punishments.length;
+  punishmentStatus.textContent = state.punishments.length
+    ? `${state.punishments.length} punishment${state.punishments.length === 1 ? "" : "s"} found. Select one to check its appeal availability.`
+    : `There are no ${includeExpired.checked ? "active or expired" : "active"} punishments for this account.`;
 }
 
 function humanBytes(value) {
@@ -645,12 +765,52 @@ function populateAccounts() {
   accountSelect.replaceChildren(...state.session.linkedMinecraftAccounts.map((account) => (
     new Option(account.name, account.uuid)
   )));
-  const query = new URLSearchParams(location.search);
-  const requestedAccount = query.get("minecraftUuid");
+  const requestedAccount = appealQuery.get("minecraftUuid");
   accountSelect.value = state.session.linkedMinecraftAccounts.find(account => account.uuid === requestedAccount)?.uuid || state.session.linkedMinecraftAccounts[0].uuid;
   expiredControl.hidden = !state.session.linkedPunishmentAppeals;
-  includeExpired.checked = Boolean(state.session.linkedPunishmentAppeals && query.get("includeExpired") === "1");
-  loadPunishments();
+  includeExpired.checked = Boolean(state.session.linkedPunishmentAppeals && appealQuery.get("includeExpired") === "1");
+  loadPunishments(false, LINKED_PAGE_LIMIT);
+}
+
+function canRetryAccountCheck() {
+  return form.hidden && !state.session && !state.draftId;
+}
+
+function showAccountCheckFailure() {
+  const initial = canRetryAccountCheck();
+  let pending = false;
+  function retryButton() {
+    if (!initial) return null;
+    const button = element("button", "btn", "Try again");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      if (pending || !canRetryAccountCheck()) return;
+      pending = true;
+      historyAuthPanel("Checking your account…", "");
+      authPanel("Checking your account…", "");
+      return loadSession();
+    });
+    return button;
+  }
+  const copy = initial
+    ? "We couldn't check your sign-in or Minecraft links. Please try again in a few minutes."
+    : "Keep this tab open. Refreshing may discard unsaved answers or selected files.";
+  historyRoot.replaceChildren();
+  historyRoot.setAttribute("aria-busy", "false");
+  form.hidden = true;
+  historyAuthPanel("Account verification unavailable", copy, retryButton());
+  authPanel("Account verification unavailable", copy, retryButton());
+  setStep("account");
+}
+
+async function readAccountSession(response) {
+  const session = response.ok ? await response.json()
+    : [401, 403].includes(response.status) ? { authenticated: false } : null;
+  if (typeof session?.authenticated !== "boolean" || session.networkAccountsUnavailable === true
+      || (session.authenticated && !Array.isArray(session.linkedMinecraftAccounts))) {
+    throw new Error("Account verification unavailable");
+  }
+  return session;
 }
 
 async function loadSession() {
@@ -659,7 +819,7 @@ async function loadSession() {
       credentials: "same-origin",
       headers: { accept: "application/json" }
     });
-    const session = response.ok ? await response.json() : { authenticated: false };
+    const session = await readAccountSession(response);
     state.session = session;
     if (!session.authenticated) {
       historyRoot.replaceChildren();
@@ -699,40 +859,85 @@ async function loadSession() {
       `${session.linkedMinecraftAccounts.length} linked Minecraft account${session.linkedMinecraftAccounts.length === 1 ? "" : "s"}.`,
       linkButton("Manage links", "/account.html", "btn ghost")
     );
+    if (!isolatedDraftTab()) {
+      form.hidden = true;
+      authPanel("Separate draft unavailable", "Keep the original tab open. Check your linked account and open the separate appeal in a new tab.");
+      return;
+    }
     form.hidden = false;
     loadDraftId();
     await restoreAttachments();
     populateAccounts();
     setStep("punishment", ["account"]);
   } catch {
-    historyRoot.replaceChildren();
-    historyRoot.setAttribute("aria-busy", "false");
-    historyAuthPanel("Sign-in could not be checked", "Refresh the page to load your appeals.");
-    form.hidden = true;
-    authPanel("Sign-in could not be checked", "Refresh the page before trying to submit an appeal.");
-    setStep("account");
+    showAccountCheckFailure();
   }
 }
+
+const unconfirmedSubmission = "Submission not confirmed. Keep this page open and check Your appeals in a new tab. If it isn't listed, retry without changing anything.";
 
 function submissionMessage(payload, status) {  if (typeof payload?.error === "object") payload = { ...payload, error: payload.error?.code?.toLowerCase() };
   if (payload?.error === "invalid_appeal") return "Check each answer and make sure it meets the minimum length.";
   if (payload?.error === "punishment_not_appealable") return "That punishment is no longer available to appeal. The list will be refreshed.";
   if (payload?.error === "appeal_attachment_conflict") return "One of the files changed before submission. Refresh the page and check the evidence list.";
-  if (payload?.error === "appeal_draft_conflict") return "This draft was already sent with different answers. Refresh before starting another appeal.";
+  if (payload?.error === "appeal_draft_conflict") return "This draft differs from an earlier attempt. Check Your appeals in a new tab. If it isn't listed, retry with the original punishment, answers and files.";
   if (payload?.error === "appeal_cooldown") return "This punishment can be appealed once every 14 days. Check its next available date above.";
   if (status === 429) return "Please wait before submitting another appeal.";
-  if (status === 503) return "Your appeal could not be sent right now. Your answers and files are still here.";
+  if (status === 503) return unconfirmedSubmission;
   return `The appeal could not be sent (${status}).`;
+}
+
+// The site returns a 200 JSON appeal only after finalizing the submission.
+function directAppealReceipt(response, receipt) {
+  const [mediaType] = (response.headers.get("content-type") ?? "").split(";", 1);
+  return response.status === 200 && response.redirected === false && mediaType.trim().toLowerCase() === "application/json"
+    && receipt !== null && typeof receipt === "object" && !Array.isArray(receipt) && !Object.hasOwn(receipt, "error");
+}
+
+function matchesAppealIdentity(receipt, attempt, sent) {
+  return typeof receipt.id === "string" && canonicalUuid.test(receipt.id)
+    && typeof receipt.punishmentId === "string" && canonicalUuid.test(receipt.punishmentId)
+    && receipt.punishmentId.toLowerCase() === sent.punishmentId
+    && typeof receipt.caseId === "string" && /^[0-9A-HJKMNP-TV-Z]{16}$/.test(receipt.caseId) && receipt.caseId === attempt.caseId;
+}
+
+// A replay can reflect subsequent review, so do not require OPEN/version 1.
+function validAppealState(receipt) {
+  return Number.isSafeInteger(receipt.version) && receipt.version >= 1 && typeof receipt.replayed === "boolean"
+    && typeof receipt.status === "string" && Object.hasOwn(statusCopy, receipt.status);
+}
+
+// A late reply must not erase edits or files made while the request was pending.
+function unchangedDraft(attempt, sent) {
+  return state.selected === attempt && attempt.id === sent.punishmentId && attempt.minecraftUuid === sent.minecraftUuid
+    && state.draftId === sent.draftId && accountSelect.value === sent.minecraftUuid;
+}
+
+function unchangedAnswersAndFiles(sent) {
+  return !state.uploading && state.attachments.length === sent.attachmentIds.length
+    && state.attachments.every((file, index) => file.id === sent.attachmentIds[index])
+    && answerFields.every(field => field.input.value === sent[field.name]);
+}
+
+function confirmsLinkedSubmission(response, receipt, attempt, sent) {
+  return directAppealReceipt(response, receipt) && matchesAppealIdentity(receipt, attempt, sent)
+    && validAppealState(receipt) && unchangedDraft(attempt, sent) && unchangedAnswersAndFiles(sent);
 }
 
 async function submitAppeal(event) {
   event.preventDefault();
+  if (state.submitting || state.uploading || otherPunishment(state.selected)) return;
   if (!state.selected || state.selected.appealable === false || !answersValid()) {
     result.textContent = "Complete every required answer before sending the appeal.";
     form.reportValidity();
     updateSubmitState();
     return;
   }
+  const attempt = state.selected;
+  const session = state.session;
+  const listVersion = punishmentRequest;
+  cooldownDraft = null;
+  clearCooldownNotice();
   state.submitting = true;
   result.textContent = "Sending appeal…";
   updateSubmitState();
@@ -753,8 +958,21 @@ async function submitAppeal(event) {
     });
     const responsePayload = await response.json().catch(() => ({}));
     if (!response.ok) {
-      result.textContent = submissionMessage(responsePayload, response.status);
+      const cooldown = showCooldownNotice(attempt, responsePayload, response.status);
+      if (cooldown && state.selected === attempt && listVersion === punishmentRequest
+          && state.draftId === payload.draftId && canonicalUuid.test(payload.draftId)
+          && attempt.minecraftUuid === accountSelect.value && attempt.appealable === true
+          && canonicalUuid.test(payload.punishmentId) && state.punishments.includes(attempt)) {
+        cooldownDraft = { draftId: payload.draftId, punishmentId: payload.punishmentId.toLowerCase() };
+      }
+      result.textContent = cooldown ? "" : submissionMessage(responsePayload, response.status);
       const errorCode = typeof responsePayload.error === "string" ? responsePayload.error : responsePayload.error?.code?.toLowerCase();      if (["punishment_not_appealable", "appeal_cooldown"].includes(errorCode)) await loadPunishments();
+      if (!cooldownNotice.hidden) cooldownNotice.scrollIntoView({ block: "center", behavior: "instant" });
+      return;
+    }
+    if (session?.linkedPunishmentAppeals === true
+        && (session !== state.session || !confirmsLinkedSubmission(response, responsePayload, attempt, payload))) {
+      result.textContent = unconfirmedSubmission;
       return;
     }
     result.textContent = "Appeal sent. Staff can now review it.";
@@ -768,18 +986,23 @@ async function submitAppeal(event) {
     await loadAppealHistory();
     setView("history", true);
   } catch {
-    result.textContent = "Your appeal could not be sent right now. Your answers and files are still here.";
+    result.textContent = unconfirmedSubmission;
   } finally {
     state.submitting = false;
     updateSubmitState();
   }
 }
 
+for (const control of [accountSelect, includeExpired]) {
+  control.addEventListener("change", clearCooldownNotice);
+}
 accountSelect.addEventListener("change", () => loadPunishments());
 includeExpired.addEventListener("change", () => loadPunishments());
 olderPunishments.addEventListener("click", () => loadPunishments(true));
 punishmentSelect.addEventListener("change", () => {
   const selected = state.punishments.find((punishment) => punishment.id === punishmentSelect.value) ?? null;
+  if (selected && cooldownTarget && selected.id !== cooldownTarget) punishmentStatus.textContent = "";
+  if (!selected) clearCooldownNotice();
   showPunishment(selected);
 });
 fileInput.addEventListener("change", () => uploadFiles(fileInput.files));

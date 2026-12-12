@@ -18,9 +18,9 @@ test("player appeal page loads claim-aware lifecycle controls", () => {
 });
 
 test("reviewer appeal page requires claim before decisions and exposes senior reopen", () => {
-  const page = read("public/reviewer/appeals.html");
+  const queue = read("public/assets/reviewer-appeals.js");
   const script = read("public/assets/reviewer-appeals-lifecycle.js");
-  assert.match(page, /reviewer-appeals-lifecycle\.js\?v=1/);
+  assert.match(queue, /reviewer-appeals-lifecycle\.js\?v=2/);
   assert.match(script, /Claim appeal/);
   assert.match(script, /Reopen appeal/);
   assert.match(script, /decision\.hidden = true/);
@@ -28,9 +28,9 @@ test("reviewer appeal page requires claim before decisions and exposes senior re
   assert.match(script, /\/api\/reviewer\/appeals\/\$\{encodeURIComponent\(appeal\.id\)\}\/\$\{action\}/);
 });
 
-test("lifecycle decorators use versioned signatures to avoid mutation observer loops", () => {
+test("reviewer controls use the card response, not a second case-based lookup", () => {
   const player = read("public/assets/appeals-lifecycle.js");
   const reviewer = read("public/assets/reviewer-appeals-lifecycle.js");
   assert.match(player, /dataset\.lifecycleSignature/);
-  assert.match(reviewer, /dataset\.lifecycleSignature/);
+  assert.doesNotMatch(reviewer, /cardCaseId|MutationObserver|refreshLifecycle/);
 });
