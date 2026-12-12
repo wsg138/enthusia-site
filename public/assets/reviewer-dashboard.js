@@ -22,39 +22,55 @@ async function requestJson(path) {
   return { response, payload };
 }
 
-function appealsFrom(payload) {
-  return Array.isArray(payload?.appeals) ? payload.appeals : [];
+function appealsFrom(result, status) {
+  const rows = result?.payload?.appeals;
+  if (!result?.response.ok || !Array.isArray(rows)) return null;
+  return rows.every(appeal => appeal?.status === status) ? rows : null;
 }
 
-function playerReplied(appeal) {
-  const comments = Array.isArray(appeal?.comments) ? appeal.comments : [];
-  return comments.at(-1)?.authorType === "PLAYER";
+function conversationKnown({ detailsState, comments }) {
+  if (!Array.isArray(comments)) return false;
+  // LEGACY means a successful lookup without a site conversation. UNAVAILABLE
+  // uses the same empty array when the lookup failed.
+  if (detailsState === "LEGACY") return comments.length === 0;
+  return detailsState === "COMPLETE" && comments.every(note => ["PLAYER", "STAFF"].includes(note?.authorType));
+}
+
+function showReplyCounts(rows) {
+  if (!rows?.every(conversationKnown)) return false;
+  const replies = rows.filter(appeal => appeal.comments.at(-1)?.authorType === "PLAYER").length;
+  appealReplied.textContent = String(replies);
+  appealWaiting.textContent = String(rows.length - replies);
+  return true;
+}
+
+function queueNotice(openRows, repliesKnown, limited) {
+  const notices = [];
+  if (!openRows && !repliesKnown) return "The appeal queue could not be loaded. Refresh to try again.";
+  if (!repliesKnown) notices.push("Reply counts are unavailable. Refresh to try again.");
+  else if (!openRows?.every(conversationKnown)) notices.push("Some appeal details are unavailable. Refresh to try again.");
+  if (limited) notices.push("Counts show the first 50 appeals in each queue. Open the queue to continue.");
+  return notices.join(" ") || "Appeal queue is up to date.";
 }
 
 async function loadAppealQueue() {
   appealStatus.textContent = "Loading appeal queue…";
-  try {
-    const [open, informationRequested] = await Promise.all([
-      requestJson("/api/reviewer/appeals?status=OPEN"),
-      requestJson("/api/reviewer/appeals?status=INFORMATION_REQUESTED")
-    ]);
-    if (!open.response.ok || !informationRequested.response.ok) throw new Error("appeal_queue_unavailable");
-    const openAppeals = appealsFrom(open.payload);
-    const informationAppeals = appealsFrom(informationRequested.payload);
-    const replies = informationAppeals.filter(playerReplied).length;
-    appealOpen.textContent = String(openAppeals.length);
-    appealReplied.textContent = String(replies);
-    appealWaiting.textContent = String(informationAppeals.length - replies);
-    const limited = Boolean(open.payload.nextCursor || informationRequested.payload.nextCursor);
-    appealStatus.textContent = limited
-      ? "Counts show the first 50 appeals in each queue. Open the queue to continue."
-      : "Appeal queue is up to date.";
-  } catch {
-    appealOpen.textContent = "—";
-    appealReplied.textContent = "—";
-    appealWaiting.textContent = "—";
+  appealOpen.textContent = "—";
+  appealReplied.textContent = "—";
+  appealWaiting.textContent = "—";
+  const pages = await Promise.all([
+    requestJson("/api/reviewer/appeals?status=OPEN").catch(() => null),
+    requestJson("/api/reviewer/appeals?status=INFORMATION_REQUESTED").catch(() => null)
+  ]);
+  if (pages.some(page => page?.response.redirected || [401, 403].includes(page?.response.status))) {
     appealStatus.textContent = "The appeal queue could not be loaded. Refresh to try again.";
+    return;
   }
+  const openRows = appealsFrom(pages[0], "OPEN");
+  if (openRows) appealOpen.textContent = String(openRows.length);
+  const repliesKnown = showReplyCounts(appealsFrom(pages[1], "INFORMATION_REQUESTED"));
+  const limited = pages.some(page => page?.response.ok && page.payload?.nextCursor);
+  appealStatus.textContent = queueNotice(openRows, repliesKnown, limited);
 }
 
 async function loadCompetitionStatus() {
