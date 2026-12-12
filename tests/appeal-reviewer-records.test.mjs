@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+const origin = "https://reviewer.invalid:8443";
+
 // Import the real queue + lifecycle modules. Only DOM nodes and fetch are fake.
 function node(tag = "") {
   return {
@@ -25,7 +27,7 @@ function node(tag = "") {
 test("claim and reopen use the displayed appeal's UUID and version, never the case", async t => {
   const queue = node(), search = node(), refresh = node(), status = node();
   const controls = { "#appeals": queue, "#review-search": search, "#refresh": refresh, "#status": status, "#reviewer-status": node(), "#load-more-appeals": node() };
-  globalThis.document = { createElement: node, querySelector: selector => controls[selector] };
+  globalThis.document = { location: { origin }, createElement: node, querySelector: selector => controls[selector] };
   t.after(() => { delete globalThis.document; });
   const a = { id: "123e4567-e89b-12d3-a456-426614174001", version: 3, caseId: "0123456789ABCDEF", player: "First", claimed: false };
   const b = { ...a, id: "123e4567-e89b-12d3-a456-426614174002", version: 4, player: "Second" };
@@ -78,7 +80,7 @@ test("reviewer pages use a status-scoped cursor and keep exact record identity",
   const queue = node(), search = node(), refresh = node(), status = node(), more = node(), notice = node();
   const controls = { "#appeals": queue, "#review-search": search, "#refresh": refresh, "#status": status,
     "#reviewer-status": notice, "#load-more-appeals": more };
-  globalThis.document = { createElement: node, querySelector: selector => controls[selector] };
+  globalThis.document = { location: { origin }, createElement: node, querySelector: selector => controls[selector] };
   t.after(() => { delete globalThis.document; });
 
   const record = n => ({ id: "123e4567-e89b-42d3-a456-" + String(n).padStart(12, "0"), version: n + 3,
@@ -86,18 +88,20 @@ test("reviewer pages use a status-scoped cursor and keep exact record identity",
   const rows = Array.from({ length: 50 }, (_, i) => record(i + 1));
   const page = (appeals, nextCursor = null, canReopen = true) => Response.json({ appeals, nextCursor, canReopen });
   const replies = [page(rows, "next_A-1")], reads = [], writes = [];
+  const destinations = [];
   t.mock.method(globalThis, "fetch", async (path, options) => {
     if (options.method === "POST") {
       writes.push([path, JSON.parse(options.body).expectedVersion]);
       return { status: 409 };
     }
-    reads.push([path, options.credentials, options.signal, options.mode, options.redirect]);
+    destinations.push(path);
+    reads.push([String(path), options.credentials, options.signal, options.mode, options.redirect]);
     return replies.shift();
   });
   status.value = "OPEN";
   await import("../public/assets/reviewer-appeals.js?pagination");
   await new Promise(resolve => setImmediate(resolve));
-  const route = "/api/reviewer/appeals?status=OPEN";
+  const route = origin + "/api/reviewer/appeals?status=OPEN";
   const next = route + "&cursor=next_A-1";
   assert.equal(queue.children.length, 50);
   assert.equal(more.hidden, false);
@@ -113,7 +117,7 @@ test("reviewer pages use a status-scoped cursor and keep exact record identity",
     const prior = queue.children[0];
     for (const reply of [new Response(null, { status: 503 }), Response.json({}),
       page([], "next_A-1"), page([], "?not-a-cursor"), page([], "a".repeat(129)),
-      page([], ""), page([], "x\n"), page([], "caf\u00e9")]) {
+      page([], ""), page([], "x\n"), page([], "caf\u00e9"), page([], "wrong/path"), page([], "token#fragment")]) {
       replies.push(reply);
       await more.click();
       assert.equal(queue.children[0], prior);
@@ -164,7 +168,7 @@ test("reviewer pages use a status-scoped cursor and keep exact record identity",
     replies.push(page([denied], "next_A-1"));
     await status.change();
     assert.equal(signal.aborted, true);
-    assert.equal(reads.at(-1)[0], "/api/reviewer/appeals?status=ALL");
+    assert.equal(reads.at(-1)[0], origin + "/api/reviewer/appeals?status=ALL");
     finish({ appeals: rows, canReopen: false });
     await slow;
     assert.equal(queue.children.length, 1);
@@ -178,7 +182,7 @@ test("reviewer pages use a status-scoped cursor and keep exact record identity",
     reply.value = "Keep this reply";
     replies.push(page([record(80)], "next_B", false));
     await more.click();
-    assert.equal(reads.at(-1)[0], "/api/reviewer/appeals?status=ALL&cursor=next_A-1");
+    assert.equal(reads.at(-1)[0], origin + "/api/reviewer/appeals?status=ALL&cursor=next_A-1");
     assert.equal(queue.children[0].querySelector(".reviewer-lifecycle"), undefined);
     assert.equal(queue.children[1].querySelector(".reviewer-lifecycle").dataset.reviewLifecycle, "claim");
     assert.equal(queue.children[0], original);
@@ -199,6 +203,12 @@ test("reviewer pages use a status-scoped cursor and keep exact record identity",
     await status.change();
     await more.click();
     assert.equal(reads.at(-1)[0], route + "&cursor=" + cursor);
+    for (const url of destinations) {
+      assert.ok(url instanceof URL);
+      assert.equal(url.origin, origin);
+      assert.equal(url.pathname, "/api/reviewer/appeals");
+      assert.equal(url.hash, "");
+    }
     assert.ok(reads.every(([, , , mode, redirect]) => mode === "same-origin" && redirect === "manual"));
   });
 

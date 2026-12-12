@@ -465,14 +465,17 @@ function displayPage(page, previous) {
 function requestPage(previous, signal) {
   const status = statusFilter.value;
   if (status !== "ALL" && !Object.keys(statusNames).includes(status)) throw new Error("Invalid appeal status");
-  const options = {
+  const origin = document.location.origin;
+  const url = new URL("/api/reviewer/appeals", origin);
+  url.searchParams.set("status", status);
+  if (previous) url.searchParams.set("cursor", previous.cursor);
+  if (url.origin !== origin || url.pathname !== "/api/reviewer/appeals") {
+    throw new Error("Unexpected appeal endpoint");
+  }
+  return fetch(url, {
     mode: "same-origin", credentials: "same-origin", redirect: "manual",
     headers: { accept: "application/json" }, signal
-  };
-  if (previous) {
-    return fetch(`/api/reviewer/appeals?status=${encodeURIComponent(status)}&cursor=${encodeURIComponent(previous.cursor)}`, options);
-  }
-  return fetch(`/api/reviewer/appeals?status=${encodeURIComponent(status)}`, options);
+  });
 }
 
 async function fetchPage(previous, signal) {
