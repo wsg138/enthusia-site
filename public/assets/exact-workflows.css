@@ -26,6 +26,19 @@ body[data-exact-workflow=compadmin] textarea[name=summary]{min-height:72px;heigh
 body[data-exact-workflow=compadmin] .competition-player-preview{padding:20px 24px;background:#a51b16;color:#fff6e0;border:4px solid #4a0b08;box-shadow:inset 0 0 0 4px #ffcf1f}body[data-exact-workflow=compadmin] .competition-player-preview h3,body[data-exact-workflow=compadmin] .competition-player-preview .admin-eyebrow{color:#ffdb2e}
 
 .exact-admin-extras{padding:24px 0;display:flex;flex-direction:column;gap:16px}.exact-admin-extras[hidden]{display:none!important}
+/* Keep the punishment picker inside the five-pixel inset frame. */
+body[data-exact-workflow=appeal] #appeal-fields{padding:clamp(16px,3vw,28px)}
+body[data-exact-workflow=appeal] .appeal-form-heading h2{text-align:start}
+body[data-exact-workflow=appeal] .appeal-field{min-width:0}
+body[data-exact-workflow=appeal] .appeal-field select{text-overflow:ellipsis}
+body[data-exact-workflow=appeal] #expired-punishments-control{flex-direction:row;align-items:center;justify-self:start;min-height:44px;cursor:pointer}
+body[data-exact-workflow=appeal] #include-expired-punishments{flex:none;margin:0}
+body[data-exact-workflow=appeal] .appeal-sanction{overflow-wrap:anywhere}
+body[data-exact-workflow=appeal] .appeal-sanction-heading{flex-wrap:wrap;row-gap:4px}
+body[data-exact-workflow=appeal] .appeal-sanction-heading strong{color:inherit}
+body[data-exact-workflow=appeal] .appeal-editor-toolbar{flex-wrap:wrap}
+@media(max-width:680px){body[data-exact-workflow=appeal] .appeal-editor-toolbar button{min-width:44px;padding-inline:8px}}
+@media(max-width:360px){body[data-exact-workflow=appeal] .appeal-field select{padding-inline:6px}}
 body[data-exact-workflow=appeal] .appeal-history-card-header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}body[data-exact-workflow=appeal] .appeal-history-state{padding:2px 8px;border:4px solid #4a0b08;background:#ffcf1f;color:#3a0d0a}
 body[data-exact-workflow=appeal] .appeal-thread-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}body[data-exact-workflow=appeal] .appeal-thread-message{padding:12px 16px;background:#ffe7b0;border-left:8px solid #b3201a}body[data-exact-workflow=appeal] .appeal-thread-player{border-left-color:#e08f00}body[data-exact-workflow=appeal] .appeal-thread-meta{display:flex;flex-wrap:wrap;gap:12px;color:#6b3a2a}
 body[data-exact-review] .reviewer-deny{background:#d12c22;color:#fff6e0;box-shadow:inset 4px 4px 0 #f0766b,inset -4px -4px 0 #8f1611}
