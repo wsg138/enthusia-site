@@ -125,23 +125,24 @@ function reopenControls(appeal) {
   return section;
 }
 
+function showClaimState(content, decision, appeal) {
+  if (appeal.claimed === true) {
+    content.insertBefore(claimedNotice(), decision);
+    if (decision) decision.hidden = false;
+    return;
+  }
+  const controls = appeal.claimed === false ? claimControls(appeal) : unavailableNotice();
+  content.insertBefore(controls, decision);
+  if (decision) decision.hidden = true;
+}
+
 // Bind controls to the same validated record that produced the visible card.
 export function decorateCard(card, appeal, canReopen) {
   const content = card.querySelector(".reviewer-card-content");
   if (!content) return;
-  const decision = content.querySelector(".reviewer-decision");
 
   if (["OPEN", "INFORMATION_REQUESTED"].includes(appeal.status)) {
-    if (appeal.claimed === true) {
-      content.insertBefore(claimedNotice(), decision ?? null);
-      if (decision) decision.hidden = false;
-    } else if (appeal.claimed === false) {
-      content.insertBefore(claimControls(appeal), decision ?? null);
-      if (decision) decision.hidden = true;
-    } else {
-      content.insertBefore(unavailableNotice(), decision ?? null);
-      if (decision) decision.hidden = true;
-    }
+    showClaimState(content, content.querySelector(".reviewer-decision") ?? null, appeal);
   }
 
   if (canReopen && ["DENIED", "REJECTED"].includes(appeal.status)) {
