@@ -42,3 +42,10 @@ test("every shared World & Community menu links to the Hall of Prestige", async 
   }
   assert.ok(checked > 30);
 });
+
+test("Rule 2.5 directs punishment appeals to the player page and keeps tickets for other decisions", async () => {
+  const html = await readFile(new URL("../public/rules.html", import.meta.url), "utf8");
+  const rule = html.split('id="rule-2-5"')[1]?.split("</li>")[0];
+  assert.match(rule, /<a href="\/appeal\.html"[^>]*>Appeal a punishment<\/a>/);
+  assert.match(rule, /For other staff decisions, open a ticket\./);
+});
