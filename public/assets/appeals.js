@@ -485,9 +485,28 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString([], { dateStyle: "medium" });
 }
 
+function optionText(value) {
+  return typeof value === "string" ? value.replace(/[\s\p{Cc}\p{Bidi_Control}\u200B]+/gu, " ").trim() : "";
+}
+
+function punishmentName(value) {
+  const name = optionText(value).replace(/_/g, " ").toLowerCase() || "punishment";
+  if (name === "warn") return "Warning";
+  if (name === "ip ban") return "IP ban";
+  return name[0].toUpperCase() + name.slice(1);
+}
+
+function reasonExcerpt(value) {
+  const reason = optionText(value);
+  if (!reason || reason === "Imported legacy punishment") return "No public reason provided";
+  const characters = [...reason];
+  return characters.length > 48 ? `${characters.slice(0, 47).join("").trimEnd()}…` : reason;
+}
+
 function punishmentLabel(punishment) {
-  const date = formatDate(punishment.createdAt);
-  return [punishment.type, punishment.caseId ? `Case ${punishment.caseId}` : null, date].filter(Boolean).join(" · ");
+  const label = `${punishmentName(punishment.type)}: ${reasonExcerpt(punishment.reason)}`;
+  const date = punishment.createdAt ? formatDate(punishment.createdAt) : null;
+  return [label, punishment.active === false ? "Expired" : null, date].filter(Boolean).join(" · ");
 }
 
 function clearCooldownNotice() {
@@ -545,7 +564,7 @@ function showPunishment(punishment) {
   if (punishment) {
     if (punishment.id !== cooldownTarget || punishment.appealable === false) clearCooldownNotice();
     const heading = element("div", "appeal-sanction-heading");
-    heading.append(element("strong", "", punishment.type), element("span", "", punishment.caseId ? `Case ${punishment.caseId}` : "Appealable punishment"));
+    heading.append(element("strong", "", punishmentName(punishment.type)), element("span", "", punishment.caseId ? `Case ${punishment.caseId}` : "Appealable punishment"));
     const reason = element("p", "", punishment.reason);
     punishmentRoot.append(heading, reason);
     if (punishment.active === false) punishmentRoot.append(element("p", "", "This punishment has expired. You can still ask staff to review it."));
