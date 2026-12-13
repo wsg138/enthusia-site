@@ -143,6 +143,7 @@ async function ingest(db,request,env){
     'monthly-votes': verifyVoteMirror,
     'guild-rosters': verifyGuildMirror,
     guildquests: verifyCommunityMirror.bind(null, 'guildquests'),
+    koth: verifyCommunityMirror.bind(null, 'koth'),
     bounties: verifyCommunityMirror.bind(null, 'bounties'),
   };
   const verifier = Object.hasOwn(mirrorVerifiers, input.kind) ? mirrorVerifiers[input.kind] : null;

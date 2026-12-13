@@ -1,4 +1,4 @@
-import { nextKothSlots, kothEntries } from './koth-calendar.js?v=sync1';
+import { nextKothSlots, kothEntries } from './koth-calendar.js?v=bloom1';
 import { el } from './community-dom.js';
 
 const periods = { upcoming:'Upcoming', active:'Active', past:'Past' };

@@ -30,7 +30,7 @@ export function nextKothSlots(now) {
   return [...next.values()];
 }
 
-const labels = {active:'In progress', won:'Result', cancelled:'Cancelled', 'no-winner':'Ended without a winner'};
+const labels = {active:'In progress', won:'Win', unranked:'Unranked finish', cancelled:'Cancelled', 'no-winner':'Ended without a winner'};
 export function kothEntries(matches, now) {
   const rows = [];
   for (const match of matches) {
@@ -41,7 +41,7 @@ export function kothEntries(matches, now) {
     if (live && now-date > 5*60000) continue;
     rows.push({id:'koth-'+match.id, date, timed:true, period:live?'active':'past',
       title:'King of the Hill · WinterFell', label:labels[match.status],
-      summary:match.status==='won' ? 'Captured by '+match.winner : ''});
+      summary:match.status==='won' && match.winner ? 'Captured by '+match.winner : ''});
   }
   return rows;
 }

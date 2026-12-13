@@ -34,7 +34,7 @@ export function verifyVoteMirror(request, fetchKeys, now, onFailure) {
 }
 
 export function communityMirrorAudience(kind) {
-  return ['guildquests', 'bounties'].includes(kind) ? 'https://enthusia.info/api/community/ingest/' + kind : null;
+  return ['guildquests', 'bounties', 'koth'].includes(kind) ? 'https://enthusia.info/api/community/ingest/' + kind : null;
 }
 
 export function verifyCommunityMirror(kind, request, fetchKeys, now, onFailure) {

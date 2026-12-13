@@ -171,7 +171,26 @@ function projectMonthlyVotes(input) {
   return {schemaVersion:1,generatedAt,month:input.month,items:projectVoteStandings(input.items),
     history:projectVoteHistory(input.history??[],input.month)};
 }
+function kothRecord(row, ids, generatedAt) {
+  const id=identifier(row.id), at=timestamp(row.at);
+  if (!at || at>generatedAt || ids.has(id)) throw new Error('invalid_match');
+  ids.add(id);
+  const status=row.status;
+  if (!['won','cancelled','no-winner','unranked'].includes(status)) throw new Error('invalid_outcome');
+  const result={id,at,status};
+  if(status==='won' && row.winner) result.winner=text(row.winner,80,true);
+  return result;
+}
+function kothSnapshot(input) {
+  const generatedAt=timestamp(input.generatedAt);
+  if (!generatedAt || Date.parse(generatedAt)>Date.now()+60000) throw new Error('invalid_date');
+  if (!Array.isArray(input.items) || input.items.length>100) throw new Error('invalid_snapshot');
+  const ids=new Set();
+  const items=input.items.map(row=>kothRecord(row,ids,generatedAt));
+  return {schemaVersion:1,generatedAt,items};
+}
 export function projectSnapshot(kind,input) {
+  if(kind==='koth')return kothSnapshot(input);
   if(kind==='monthly-votes')return projectMonthlyVotes(input);
   if (kind==='prestige') {
     const snapshot={...input};
@@ -207,7 +226,7 @@ export async function verifyProducer(request,env,body,now=Date.now()) {
   const message=encoder.encode(`${time}\n${nonce}\n${new URL(request.url).pathname}\n${body}`);
   let kind;
   try { kind=JSON.parse(body)?.kind; } catch { /* The caller reports malformed JSON after authentication. */ }
-  if(kind==='monthly-votes')return false;
+  if(kind==='monthly-votes'||kind==='koth')return false;
   if(kind==='guild-rosters')return validHmac(env.GUILD_ROSTER_INGEST_SECRET,bytes,message);
   if(await validHmac(env.COMMUNITY_INGEST_SECRET,bytes,message))return true;
   return kind==='warzone'&&await validHmac(env.WARZONE_INGEST_SECRET,bytes,message);

@@ -192,6 +192,10 @@ def main(kind):
             progression, = stable_files(sftp, "plugins/LumaGuilds/progression.yml")
             config = yaml.safe_load(progression)["quests"]
             data = mirror.collect_view(sftp, GUILD_DB, lambda db: quest_snapshot(db, config))
+        elif kind == "koth":
+            import koth_mirror
+            data = koth_mirror.capture(sftp, mirror, stable_files, GUILD_DB)
+            started = datetime.now(timezone.utc).isoformat()
         elif kind == "bounties":
             data = bounty_feed(sftp, yaml)
         else:
