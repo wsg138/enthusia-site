@@ -36,6 +36,26 @@ function installLiveLoaders(){
   };
   window.EnthusiaMarketDesignLoadHistory=loadHistory;
 }
+async function loadGuildBanners() {
+  const { items } = await api('guilds', { signal: AbortSignal.timeout(5000) });
+  const banners = new Map();
+  for (const guild of items) {
+    if (guild?.banner && typeof guild.name === 'string') banners.set(guild.name.toLowerCase(), guild.banner);
+  }
+  return banners;
+}
+
+function guildBannerLookup() {
+  let directory;
+  return async name => {
+    directory ??= loadGuildBanners().catch(() => {
+      directory = undefined;
+      return new Map();
+    });
+    return (await directory).get(name.toLowerCase());
+  };
+}
+
 async function start(){
   try{
     let model;
@@ -70,10 +90,8 @@ async function start(){
       if(legacyNote?.textContent.includes('Stand-in numbers'))legacyNote.textContent='Recorded sales only. Missing history stays unavailable.';
     }
     window.EnthusiaMarketDesignModel=model;
-    // Standings may omit banners; join only public guild profiles, without blocking sales data.
-    const guilds=await api('guilds').catch(()=>({items:[]}));
-    model.guildBanners=new Map(guilds.items.filter(guild=>guild.banner).map(guild=>[guild.name.toLowerCase(),guild.banner]));
-    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','inventory-26');script.src=view.href;document.body.append(script);
+    model.guildBanner = guildBannerLookup();
+    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','lazy-banners');script.src=view.href;document.body.append(script);
   }catch(error){for(const id of ['mi-strip','mi-winner','mi-week','mi-rows','mi-detail'])document.getElementById(id)?.replaceChildren(el('p',{class:'mi-empty',role:'status',text:error.message}));}
 }
 start();

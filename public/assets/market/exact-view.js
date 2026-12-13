@@ -446,10 +446,17 @@
     }));
   }
   function guildSlot(guild) {
-    var design = guild.banner || model.guildBanners?.get(guild.name.toLowerCase());
-    var renderer = window.EnthusiaGuildBannerRenderer;
-    var banner = design ? renderer.create(design, guild.name + " banner", "mi-guild-banner") : renderer.createPlaceholder(guild.name, "mi-guild-banner");
-    return h("span", { class: "slot mi-guild-slot" }, [banner]);
+    const renderer = window.EnthusiaGuildBannerRenderer;
+    const create = design => renderer.create(design, guild.name + " banner", "mi-guild-banner");
+    const slot = h("span", { class: "slot mi-guild-slot" }, [
+      guild.banner ? create(guild.banner) : renderer.createPlaceholder(guild.name, "mi-guild-banner")
+    ]);
+    if (!guild.banner && model.guildBanner) {
+      model.guildBanner(guild.name).then(design => {
+        if (design && slot.isConnected) slot.replaceChildren(create(design));
+      });
+    }
+    return slot;
   }
 
   function renderRows() {
