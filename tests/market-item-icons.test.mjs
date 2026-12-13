@@ -88,6 +88,6 @@ test('Price tracker canvases fit the slot outside the shop CSS scope', async () 
   const css = await readFile(new URL('exact-insights.css', assets), 'utf8');
   const rule = css.split('.mi-item-slot .item-raster')[1]?.split('}')[0] || '';
   for (const property of ['width:100%', 'height:100%', 'image-rendering:pixelated']) {
-    assert.ok(rule.replaceAll(' ', '').includes(property), property);
+    assert.ok(rule.replace(/\s/g, '').includes(property), property);
   }
 });
