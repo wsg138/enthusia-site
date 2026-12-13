@@ -1,5 +1,5 @@
 import {mirrorRow,hasMirror} from '../koth-storage.js';
-import {newsFeed,invalidateNews,failureType} from './news-cache.js';
+import {newsFeed,invalidateNews,failureType,cachedCollection} from './news-cache.js';
 import {ingest} from './ingest.js';
 import { authenticateRequest } from '../auth.js';
 import { getCompetitionIdentitySession } from '../competitions/identity.js';
@@ -109,7 +109,7 @@ async function writeRecord(env,record,actor,revision,announce){
   const db=env.COMMUNITY_DB, now=new Date().toISOString();
   const statements=recordStatements(db,record,actor,revision,now);
   if(announce) statements.push(queueAnnouncement(db,record,actor,now));
-  if(record.kind==='news')await invalidateNews(env.EVENTS_DATA);
+  await invalidateNews(env.EVENTS_DATA,record.kind);
   const result=await db.batch(statements);
   if(!result[0].meta.changes)return json({error:'revision_conflict'},409);
   const discordDelivery=announce ? await submitAnnouncement(env,record.slug) : undefined;
@@ -435,7 +435,7 @@ async function publicRoute(context, parts) {
   const db = context.env.COMMUNITY_DB, kind = parts[0];
   if(kind==='guild-rosters')return notFound();
   if(kind==='monthly-votes')return monthlyVotes(db,context.env);
-  if(kind==='news')return newsFeed(context.env.EVENTS_DATA,()=>recordList(db,kind,false));
+  if(cachedCollection(kind))return newsFeed(context.env.EVENTS_DATA,kind,()=>recordList(db,kind,false));
   return publicCollection(db,kind,context.env);
 }
 function publicCollection(db,kind,env){
@@ -510,5 +510,5 @@ export async function handleCommunity(context,dependencies={editor,identity}) {
 }
 
 function standalone(env,kind){
-  return kind==='ingest'||Boolean(env.EVENTS_DATA && (kind==='news'||hasMirror(kind)));
+  return kind==='ingest'||Boolean(env.EVENTS_DATA && (cachedCollection(kind)||hasMirror(kind)));
 }

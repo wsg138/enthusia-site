@@ -1,6 +1,8 @@
 import {json} from '../responses.js';
 
-const key='community/published-news.json';
+const types=new Set(['news','changelog','roadmap']);
+export const cachedCollection=kind=>types.has(kind);
+const storageKey=kind=>'community/published-'+kind+'.json';
 const minute=60000;
 
 export function failureType(error) {
@@ -10,12 +12,12 @@ export function failureType(error) {
   return 'unavailable';
 }
 
-export async function invalidateNews(bucket) {
+export async function invalidateNews(bucket,kind) {
   // A tombstone changes the ETag so an older concurrent read cannot refill the cache.
-  if (bucket) await bucket.put(key,JSON.stringify({invalidated:Date.now()}));
+  if (bucket && cachedCollection(kind)) await bucket.put(storageKey(kind),JSON.stringify({invalidated:Date.now()}));
 }
 
-async function previous(bucket) {
+async function previous(bucket,key) {
   try {
     const object=await bucket.get(key);
     if (!object) return {};
@@ -26,13 +28,14 @@ async function previous(bucket) {
   }
 }
 
-export async function newsFeed(bucket,load) {
+export async function newsFeed(bucket,kind,load) {
   if (!bucket) return load();
-  const cache=await previous(bucket);
+  const key=storageKey(kind);
+  const cache=await previous(bucket,key);
   if (cache.items && cache.age<minute) return json({items:cache.items});
-  return refreshNews(bucket,load,cache);
+  return refreshNews(bucket,load,cache,key);
 }
-async function refreshNews(bucket,load,cache){
+async function refreshNews(bucket,load,cache,key){
   let response;
   try {
     response=await load();
@@ -45,4 +48,11 @@ async function refreshNews(bucket,load,cache){
   const onlyIf=cache.etag ? {etagMatches:cache.etag} : {etagDoesNotMatch:'*'};
   await bucket.put(key,JSON.stringify({items,saved:Date.now()}),{onlyIf}).catch(()=>null);
   return response;
+}
+
+export async function publishedImage(bucket,url) {
+  if (!bucket) return false;
+  const cache=await previous(bucket,storageKey('news'));
+  if (!Array.isArray(cache.items) || !(cache.age<=24*60*minute)) return false;
+  return cache.items.some(post=>post.kind==='news' && (post.image===url || post.body?.includes(url)));
 }

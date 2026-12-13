@@ -1,3 +1,4 @@
+import {publishedImage} from './news-cache.js';
 import { inspectCompetitionImage, competitionImageLimits } from '../competitions/media-policy.js';
 import { json } from '../responses.js';
 
@@ -26,6 +27,7 @@ export async function uploadNewsMedia(request,env,actor){
 }
 
 async function mayRead(request,env,url,editor){
+  if (await publishedImage(env.EVENTS_DATA,url)) return true;
   const published=await env.COMMUNITY_DB.prepare("SELECT 1 AS present FROM community_records WHERE kind='news' AND status='published' AND (json_extract(payload,'$.image')=? OR instr(json_extract(payload,'$.body'),?)>0) LIMIT 1").bind(url,url).first();
   if(published)return true;
   try{return Boolean(await editor(request,env));}catch{return false;}

@@ -50,3 +50,13 @@ test('Bloom snapshots are isolated by kind and served without D1 or replay metad
     assert.doesNotMatch(await response.text(),/hidden/);
   }
 });
+test('a public cover survives a database outage while unknown and withdrawn images stay protected',async()=>{
+  const id='a'.repeat(32),image='/api/community/news-media/'+id;
+  const env={EVENTS_DATA:bucket(),COMMUNITY_DB:offline,COMPETITIONS_MEDIA:{get:async()=>({body:'image',httpMetadata:{contentType:'image/png'}})}};
+  const key='community/published-news.json';
+  await env.EVENTS_DATA.put(key,JSON.stringify({saved:Date.now(),items:[{kind:'news',image}]}));
+  assert.equal((await read(env,'news-media/'+id)).status,200);
+  assert.notEqual((await read(env,'news-media/'+'b'.repeat(32))).status,200);
+  await env.EVENTS_DATA.put(key,JSON.stringify({invalidated:Date.now()}));
+  assert.notEqual((await read(env,'news-media/'+id)).status,200);
+});
