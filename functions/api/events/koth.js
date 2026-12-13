@@ -1,10 +1,10 @@
-import { projectSnapshot } from '../../lib/community/contracts.js';
+import { readKoth } from '../../lib/koth-storage.js';
 import { snapshot } from '../../lib/koth.js';
 
 async function calendar(env) {
-  const row=await env.COMMUNITY_DB?.prepare("SELECT payload FROM community_snapshots WHERE kind='koth'").first();
+  const row=await readKoth(env.EVENTS_DATA);
   if (!row) return snapshot(env);
-  const {generatedAt,items}=projectSnapshot('koth',JSON.parse(row.payload));
+  const {generatedAt,items}=row;
   return {source:'server',matches:items,updatedAt:generatedAt,stale:Date.now()-Date.parse(generatedAt)>30*60000};
 }
 

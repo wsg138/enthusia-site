@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {storeKoth} from '../functions/lib/koth-storage.js';
 import {projectSnapshot} from '../functions/lib/community/contracts.js';
 import {communityMirrorAudience} from '../functions/lib/community/guild-mirror-identity.js';
 import {onRequestGet} from '../functions/api/events/koth.js';
@@ -14,9 +15,20 @@ test('Bloom KOTH exports have a dedicated audience and only public fields',()=>{
     assert.throws(()=>projectSnapshot('koth',{generatedAt,items}));
   }
 });
-test('calendar uses direct server results even without Discord credentials or R2',async()=>{
-  const db={prepare:()=>({first:async()=>({payload:JSON.stringify(input)})})};
-  const response=await onRequestGet({env:{COMMUNITY_DB:db}});
+test('calendar uses direct server results even without Discord credentials or D1',async()=>{
+  let stored;
+  const bucket={
+    get:async()=>stored,
+    put:async(key,body,{onlyIf})=>{
+      assert.equal(onlyIf.etagDoesNotMatch,'*');
+      stored={etag:'etag',json:async()=>JSON.parse(body)};
+      return stored;
+    }
+  };
+  assert.equal(await storeKoth(bucket,input,'first'),true);
+  assert.equal(await storeKoth(bucket,input,'second'),false);
+  assert.equal(await storeKoth(bucket,{...input,generatedAt:new Date(Date.now()+5000).toISOString()},'first'),false);
+  const response=await onRequestGet({env:{EVENTS_DATA:bucket}});
   const data=await response.json();
   assert.equal(data.stale,false);
   assert.deepEqual(data.matches,[match]);

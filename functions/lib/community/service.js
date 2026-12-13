@@ -1,3 +1,4 @@
+import {storeKoth} from '../koth-storage.js';
 import { authenticateRequest } from '../auth.js';
 import { getCompetitionIdentitySession } from '../competitions/identity.js';
 import { requireSameOrigin } from '../security.js';
@@ -137,13 +138,22 @@ async function castVote(db,slug,request,actor,row,now){
 }
 async function ingest(db,request,env){
   const raw=await body(request);
-  let mirrorError;
   const input=JSON.parse(raw);
+  if(input.kind==='koth'){
+    const receipt=await verifyCommunityMirror('koth',request);
+    if(!receipt)return json({error:'invalid_producer_signature'},401);
+    const saved=await storeKoth(env.EVENTS_DATA,input,receipt);
+    return saved ? json({ok:true,received:input.items.length}) : json({error:'stale_snapshot'},409);
+  }
+  if(!db)return unavailable();
+  return ingestCommunity(db,request,env,raw,input);
+}
+async function ingestCommunity(db,request,env,raw,input){
+  let mirrorError;
   const mirrorVerifiers = {
     'monthly-votes': verifyVoteMirror,
     'guild-rosters': verifyGuildMirror,
     guildquests: verifyCommunityMirror.bind(null, 'guildquests'),
-    koth: verifyCommunityMirror.bind(null, 'koth'),
     bounties: verifyCommunityMirror.bind(null, 'bounties'),
   };
   const verifier = Object.hasOwn(mirrorVerifiers, input.kind) ? mirrorVerifiers[input.kind] : null;
@@ -530,7 +540,7 @@ export async function handleCommunity(context,dependencies={editor,identity}) {
   if (request.method==='GET' && parts.length===1 && parts[0]==='achievements') {
     return achievementResponse(db,env);
   }
-  if (!db) return unavailable();
+  if (!db && parts[0]!=='ingest') return unavailable();
   try { return await routeCommunity(context,parts,dependencies); }
   catch (error) { return requestError(error); }
 }
