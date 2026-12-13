@@ -690,3 +690,35 @@ test('monthly vote board returns current and previous UTC standings without priv
     assert.deepEqual(rollover.history,[{month:prior.slice(0,7),items:[{name:'*Bedrock Player',votes:17}]}]);
   } finally {sql.close();}
 });
+
+test('Market charts read only one item and default summaries reuse recorded previous standings during outages',async()=>{
+  const {db,sql}=database();
+  let reads=0, stored;
+  const bucket={
+    async get(){return stored && {json:async()=>stored,etag:'v1'};},
+    async put(key,value){stored=JSON.parse(value);},
+  };
+  const get=async(query='')=>handleCommunity({
+    request:new Request('https://site.example/api/community/insights'+query),
+    params:{path:'insights'},env:{COMMUNITY_DB:db,EVENTS_DATA:bucket},
+  },dependencies);
+  try {
+    const date=new Date(Date.now()-7*86400000).toISOString();
+    sql.prepare('INSERT INTO market_sales VALUES (?,?,?,?,?,?,?)').run('trade','stall2','Guild','stone',2,80,date);
+    const prepare=db.prepare;
+    db.prepare=q=>{reads++;return prepare(q);};
+    const chart=await (await get('?view=history&item=stone')).json();
+    assert.equal(chart.history[0].price,40);
+    assert.equal(reads,1);
+    assert.equal(stored,undefined);
+    const summary=await (await get()).json();
+    assert.equal(summary.previousLeaders[0].name,'stall2');
+    db.prepare=()=>{throw new Error('D1 daily limit');};
+    assert.deepEqual(await (await get()).json(),summary);
+    assert.equal((await get('?view=history&item=dirt')).status,503);
+    stored.saved-=3600000;
+    assert.equal((await (await get()).json()).stale,true);
+    stored.saved-=86400000;
+    assert.equal((await get()).status,503);
+  } finally {sql.close();}
+});

@@ -1,3 +1,4 @@
+import {marketSummary} from './market-cache.js';
 import {mirrorRow,hasMirror} from '../koth-storage.js';
 import {newsFeed,invalidateNews,failureType,cachedCollection} from './news-cache.js';
 import {ingest} from './ingest.js';
@@ -189,6 +190,10 @@ async function stallOfTheWeek(db, category) {
     200, {'cache-control':'no-store'});
 }
 
+async function priceHistory(db,url,priceStart,priceEnd){
+  if(!url.searchParams.get('item'))return {results:[]};
+  return db.prepare(`SELECT substr(occurred_at,1,10) AS day,item,SUM(gold)/SUM(quantity) AS price,SUM(quantity) AS quantity FROM market_sales WHERE occurred_at>=? AND occurred_at<=? AND item=? GROUP BY day,item ORDER BY day`).bind(priceStart,priceEnd,url.searchParams.get('item')??'').all();
+}
 async function insights(db,url){
   const view = url.searchParams.get('view');
   if (view === 'stall-hall') return json(await reviewedMarketAwards(db));
@@ -200,6 +205,7 @@ async function insights(db,url){
   const mode=url.searchParams.get('mode')==='guild'?'guild':'stall';
   const now=Date.now(), before=days=>new Date(now-days*86400000).toISOString();
   const priceStart=before(30), priceEnd=new Date(now).toISOString();
+  if(view==='history')return json({history:(await priceHistory(db,url,priceStart,priceEnd)).results});
   const leaders=await db.prepare(`SELECT ${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM market_sales WHERE occurred_at>=? AND occurred_at<? AND ${mode}<>'' GROUP BY ${mode} ORDER BY gold DESC,${mode} ASC LIMIT 50`).bind(start,end).all();
   const prices=await db.prepare(`SELECT item,SUM(gold)/SUM(quantity) AS price,SUM(quantity) AS quantity,COUNT(*) AS trades,MAX(occurred_at) AS lastSale,
     COUNT(DISTINCT substr(occurred_at,1,10)) AS recordedDays,
@@ -209,11 +215,11 @@ async function insights(db,url){
     FROM market_sales WHERE occurred_at>=?1 AND occurred_at<=?2 GROUP BY item ORDER BY trades DESC LIMIT 500`).bind(priceStart,priceEnd,before(1),before(2)).all();
   const previous=await db.prepare(`SELECT item,SUM(gold)/SUM(quantity) AS price FROM market_sales WHERE occurred_at>=? AND occurred_at<? GROUP BY item`).bind(before(60),priceStart).all();
   const older=new Map(previous.results.map(v=>[v.item,v.price]));
-  const history=await db.prepare(`SELECT substr(occurred_at,1,10) AS day,item,SUM(gold)/SUM(quantity) AS price,SUM(quantity) AS quantity FROM market_sales WHERE occurred_at>=? AND occurred_at<=? AND item=? GROUP BY day,item ORDER BY day`).bind(priceStart,priceEnd,url.searchParams.get('item')??'').all();
+  const history=await priceHistory(db,url,priceStart,priceEnd);
   const weeks=await db.prepare(`SELECT DISTINCT ${easternWeekSql} AS week FROM market_sales ORDER BY week DESC LIMIT 52`).all();
   const recent=await db.prepare('SELECT MAX(occurred_at) AS updatedAt,COUNT(*) AS sales FROM market_sales').first();
   const coverageComplete=salesCoverageComplete;
-  const hall=await db.prepare(`SELECT ${easternWeekSql} AS week,${mode} AS name,SUM(gold) AS gold FROM market_sales WHERE ${mode}<>'' GROUP BY week,${mode} ORDER BY week DESC,gold DESC,${mode} ASC LIMIT 1000`).all();
+  const hall=await db.prepare(`SELECT ${easternWeekSql} AS week,${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM market_sales WHERE ${mode}<>'' GROUP BY week,${mode} ORDER BY week DESC,gold DESC,${mode} ASC LIMIT 1000`).all();
   const topWeeks=topFiveByWeek(hall.results);
   const selected=start.slice(0,10),streaks=consecutiveTopWeeks(leaders.results,topWeeks,start);
   const stallTotals=await db.prepare('SELECT stall,SUM(gold) AS gold FROM market_sales WHERE occurred_at>=? AND occurred_at<? GROUP BY stall').bind(start,end).all();
@@ -221,7 +227,9 @@ async function insights(db,url){
     price24h:latestDay,
     change:older.has(record.item)?(record.price/older.get(record.item)-1)*100:null,
     change24h:latestDay!=null&&previousDay>0?(latestDay/previousDay-1)*100:null}));
-  return json({week:start,mode,coverageComplete,leaders:leaders.results.map(v=>({...v,streak:streaks.get(v.name)??0})),hallOfFame:[...topWeeks.entries()].filter(([week])=>week<=selected).map(([week,rows])=>({week,winner:rows[0]})),stallTotals:stallTotals.results,prices:priceChanges,history:history.results,weeks:weeks.results.map(v=>v.week),updatedAt:recent.updatedAt,sales:recent.sales});
+  const lastWeek=marketWeekKey(selected,-1);
+  const previousLeaders=hall.results.filter(row=>row.week===lastWeek).slice(0,50);
+  return json({week:start,mode,coverageComplete,previousLeaders,leaders:leaders.results.map(v=>({...v,streak:streaks.get(v.name)??0})),hallOfFame:[...topWeeks.entries()].filter(([week])=>week<=selected).map(([week,rows])=>({week,winner:rows[0]})),stallTotals:stallTotals.results,prices:priceChanges,history:history.results,weeks:weeks.results.map(v=>v.week),updatedAt:recent.updatedAt,sales:recent.sales});
 }
 async function guildFallback(context, db) {
   let snapshot = null;
@@ -457,7 +465,7 @@ async function routeCommunity(context, parts, dependencies) {
     case 'polls': return pollRoute(context,parts,dependencies);
     case 'alerts': return alertsRoute(context,parts,dependencies);
     case 'insights':
-      return context.request.method==='GET' ? insights(context.env.COMMUNITY_DB,new URL(context.request.url)) : notFound();
+      return context.request.method==='GET' ? marketSummary(context.env.EVENTS_DATA,context.request,()=>insights(context.env.COMMUNITY_DB,new URL(context.request.url))) : notFound();
     default: return publicRoute(context,parts);
   }
 }

@@ -15,7 +15,6 @@ window.EnthusiaMarketFindItem=findMarketItem;
 window.EnthusiaMarketHistory={marketMovers,marketMoverField,marketHall,historyPosition,nearestHistoryIndex,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel,marketDayKey,marketWeekKey,marketWeekStart};
 window.EnthusiaMarketDrawShareCard=drawMarketShareCard;
 window.EnthusiaMarketDrawHistoryChart=drawHistoryChart;
-function week(offset=0){return marketWeekKey(new Date(),offset);}
 function optionalMarketFeed(id,view){
   if(!document.getElementById(id))return null;
   return api('insights?view='+view,{signal:AbortSignal.timeout(5000)}).catch(()=>null);
@@ -23,7 +22,7 @@ function optionalMarketFeed(id,view){
 async function loadHistory(item){
   if(item.loading||item.loaded)return;item.loading=true;
   try{
-    const data=await api('insights?item='+encodeURIComponent(item.key));
+    const data=await api('insights?view=history&item='+encodeURIComponent(item.key));
     applyMarketHistory(item,data.history);window.EnthusiaMarketDesignRefresh();
   }catch(error){window.EnthusiaMarketDesignHistoryError?.(item,error.message);}
   finally{item.loading=false;}
@@ -74,11 +73,15 @@ async function start(){
       }
     }
     else {
-      const [current,previous,weeklyAward,weeklyHall]=await Promise.all([
-        api('insights'),api('insights?week='+week(-1)),
+      const [current,weeklyAward,weeklyHall]=await Promise.all([
+        api('insights'),
         optionalMarketFeed('mi-winner','stall-week'),optionalMarketFeed('mi-hall','stall-hall')
       ]);
-      model=marketHistoryModel(current,previous);
+      model=marketHistoryModel(current,{
+        leaders:current.previousLeaders??[],
+        hallOfFame:current.hallOfFame.filter(row=>row.week<current.week.slice(0,10)),
+      });
+      if(current.stale)document.getElementById('mi-title')?.after(el('p',{role:'status',text:'Showing sales and prices saved on '+new Date(current.asOf).toLocaleString()+'.'}));
       model.weeklyAward=weeklyAward;
       model.weeklyHall=weeklyHall;
       installLiveLoaders();
