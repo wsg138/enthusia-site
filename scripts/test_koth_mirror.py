@@ -16,17 +16,17 @@ class MirrorTest(unittest.TestCase):
         CREATE TABLE koth_matches(id,at,winner,arena,origin,detail);
         CREATE TABLE koth_win_history(event_id,arena,entity_key);
         CREATE TABLE koth_entity_names(entity_key,display_name);
-        INSERT INTO koth_matches VALUES ('a',1797185706545,'guild:secret','koth2','SCHEDULED','private'),
+        INSERT INTO koth_matches VALUES ('a',1797185706545,'guild:guild-id-1','koth2','SCHEDULED','private'),
         ('b',1797185706544,NULL,'koth2','ADMIN','UNRANKED:'),
         ('c',1797185706543,NULL,'koth2','SCHEDULED',''),
         ('d',1797185706542,NULL,'koth2','PRIVATE_TEST',''),
         ('e',1797185706541,'guild:unknown','koth2','ADMIN','');
-        INSERT INTO koth_win_history VALUES ('a','koth2','guild:secret');
+        INSERT INTO koth_win_history VALUES ('a','koth2','guild:guild-id-1');
         """)
-        rows = list(results(db, {"secret":"Example"}))
+        rows = list(results(db, {"guild-id-1":"Example"}))
         self.assertEqual([r["status"] for r in rows], ["won","unranked","no-winner"])
         self.assertEqual(rows[0]["winner"], "Example")
-        self.assertNotIn("secret", str(rows))
+        self.assertNotIn("guild-id-1", str(rows))
         db.close()
 
 

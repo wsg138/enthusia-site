@@ -59,6 +59,14 @@ def stops(sftp, today):
             yield from cancellations(read_log(sftp, item), day)
 
 
+def victory(key, when, winner, guilds, name):
+    row = record(key, when, "won")
+    label = guilds.get(winner[6:]) if winner.startswith("guild:") else name
+    if label and len(label) <= 80:
+        row["winner"] = label
+    return row
+
+
 def results(db, guilds):
     # Challenge eligibility is independent of the published win ledger.
     rows = db.execute("""SELECT m.id,m.at,m.winner,h.entity_key,n.display_name,
@@ -70,11 +78,7 @@ def results(db, guilds):
     for key, stamp, winner, confirmed, name, unranked in rows:
         when = datetime.fromtimestamp(stamp/1000, timezone.utc)
         if winner and winner == confirmed:
-            row = record(key, when, "won")
-            label = guilds.get(winner[6:]) if winner.startswith("guild:") else name
-            if label and len(label) <= 80:
-                row["winner"] = label
-            yield row
+            yield victory(key, when, winner, guilds, name)
         elif not winner and not confirmed:
             yield record(key, when, "unranked" if unranked else "no-winner")
 
