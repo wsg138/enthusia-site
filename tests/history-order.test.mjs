@@ -51,3 +51,27 @@ test('timeline sorts both eras and their existing entries by date', () => {
   assert.equal(newList.children[0], newest);
   assert.equal(unknownList.children[0], missing);
 });
+
+test('a later Frontier follow-up does not move the beta after Phase 2', () => {
+  const chapter = { id: 'chapter' };
+  const frontier = { id: 'frontier', dataset: { historyDate: '2026-11-23' } };
+  const phase = { id: 'phase', dataset: { historyDate: '2026-12-04' } };
+  const timeline = parent([chapter, frontier, phase]);
+  const rows = [{}, {}, {}, {}];
+  parent([rows[0]]);
+  const frontierList = parent([rows[1], rows[2]]);
+  parent([rows[3]]);
+  const order = createHistoryOrder([
+    { node: rows[0], era: chapter, date: '2026-10-02' },
+    { node: rows[1], era: frontier, date: '2026-11-23' },
+    { node: rows[2], era: frontier, date: '2026-12-09' },
+    { node: rows[3], era: phase, date: '2026-12-04' }
+  ], [chapter, frontier, phase]);
+
+  order('newest');
+  assert.deepEqual(timeline.children, [phase, frontier, chapter]);
+  assert.equal(frontierList.children[0], rows[2]);
+  order('oldest');
+  assert.deepEqual(timeline.children, [chapter, frontier, phase]);
+  assert.equal(frontierList.children[0], rows[1]);
+});
