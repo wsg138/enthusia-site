@@ -460,15 +460,19 @@
   const iconKeys = new Map();
   const glintMaterials = new Set(["ENCHANTED_GOLDEN_APPLE", "ENCHANTED_BOOK", "NETHER_STAR", "END_CRYSTAL", "EXPERIENCE_BOTTLE"]);
   const hasGlint = item => item.metadata?.glintOverride !== false && (item.metadata?.glintOverride === true || glintMaterials.has(item.material) || item.metadata?.enchantments?.length || item.metadata?.storedEnchantments?.length);
-  function createItemIcon(item, extraClass = "") {
-    const definitions = iconDefinition(item);
-    const enchanted = hasGlint(item), signature = canonicalRasterKey(item);
+  function registerIcon(item) {
+    const signature = canonicalRasterKey(item);
     let key = iconKeys.get(signature);
     if (!key) {
       key = `icon-${iconKeys.size + 1}`;
       iconKeys.set(signature, key);
       iconItemRegistry.set(key, item);
     }
+    return key;
+  }
+  function createItemIcon(item, extraClass = "") {
+    const definitions = iconDefinition(item);
+    const enchanted = hasGlint(item), key = registerIcon(item);
     const icon = document.createElement("span");
     icon.className = `minecraft-item-icon${enchanted ? " enchanted" : ""}${extraClass ? ` ${extraClass}` : ""}`;
     icon.dataset.iconKey = key;
