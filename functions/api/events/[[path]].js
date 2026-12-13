@@ -58,10 +58,9 @@
 // The page renders only text nodes from these files, so no HTML is required.
 //
 // ---------------------------------------------------------------------------
-// TODO: no publisher exists yet. The EnthusiaEvents plugin (or a scheduled
-// worker) must periodically upload these JSON files to the EVENTS_DATA R2
-// bucket. Until then, /api/events/* returns 404 "not found" and the page
-// shows the static schedule plus an "event stats coming soon" placeholder.
+// Schedule and stats are optional exports. An unpublished board has no
+// timestamp or event dates. Never infer future matches from sample cadences.
+// Binding and storage failures remain distinct from missing objects.
 // ---------------------------------------------------------------------------
 
 const EVENTS_DATA_BINDING = "EVENTS_DATA";
@@ -175,6 +174,16 @@ function getR2Bucket(env, bindingName) {
   return false;
 }
 
+function unpublishedBoard(config) {
+  const state = { ok: true, status: "unpublished", updatedAt: null };
+  if (config === R2_BOARDS.schedule) {
+    return json({ ...state, physicalEvents: { nextEventAt: null, nextVoteAt: null },
+      chatEvents: { nextChatEventAt: null } });
+  }
+  if (config === R2_BOARDS.stats) return json({ ...state, recentEvents: [], topWins: [] });
+  return json({ ok: false, error: "Events board not found.", key: config.key }, 404);
+}
+
 async function readR2EventsBoard(env, config) {
   const bucket = getR2Bucket(env, config.binding);
   if (!bucket || typeof bucket.get !== "function") {
@@ -185,14 +194,13 @@ async function readR2EventsBoard(env, config) {
     }, 500);
   }
 
-  const object = await bucket.get(config.key);
-  if (!object) {
-    return json({
-      ok: false,
-      error: "Events board not found.",
-      key: config.key
-    }, 404);
+  let object;
+  try {
+    object = await bucket.get(config.key);
+  } catch {
+    return json({ ok: false, error: "Event data is temporarily unavailable." }, 503);
   }
+  if (!object) return unpublishedBoard(config);
 
   const contentType = object.httpMetadata && object.httpMetadata.contentType
     ? object.httpMetadata.contentType
