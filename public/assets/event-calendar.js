@@ -1,3 +1,4 @@
+import { nextKothSlots } from './koth-calendar.js';
 import { el } from './community-dom.js';
 
 const periods = { upcoming:'Upcoming', active:'Active', past:'Past' };
@@ -22,7 +23,7 @@ const missing = [];
 function feedStatus() {
   const notices = [];
   if (period === 'upcoming' && unpublished.has('Event schedule')) {
-    notices.push('No server event times have been posted yet.');
+    notices.push('Other server event times haven’t been posted yet.');
   }
   if (period === 'past' && unpublished.has('Event results')) {
     notices.push('Recent server results haven’t been posted yet.');
@@ -59,7 +60,9 @@ function renderMonth(rows) {
   }
 }
 function render(selectMonth=false) {
-  const rows = entries.filter(row=>row.period===period).sort((a,b)=>{
+  const rows = entries.filter(row=>row.period===period);
+  if (period === 'upcoming') rows.push(...nextKothSlots(new Date()));
+  rows.sort((a,b)=>{
     if (!a.date || !b.date) return Number(!!b.date)-Number(!!a.date);
     return period==='past'?b.date-a.date:a.date-b.date;
   });
@@ -122,5 +125,8 @@ for(const button of document.querySelectorAll('[data-period]')) button.addEventL
 });
 for(const button of document.querySelectorAll('[data-month]')) button.addEventListener('click',()=>{
   month.setMonth(month.getMonth()+Number(button.dataset.month));render();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && period === 'upcoming') render();
 });
 load();
