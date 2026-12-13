@@ -146,7 +146,7 @@ function createAppearanceControl({ purpose, configField, label, description, but
   field.className = "admin-static-field admin-banner-field";
   field.dataset.appearanceMediaPurpose = purpose;
 
-  const heading = document.createElement("span");
+  const heading = document.createElement("label");
   heading.textContent = label;
   const copy = document.createElement("p");
   copy.textContent = description;
@@ -161,7 +161,8 @@ function createAppearanceControl({ purpose, configField, label, description, but
   actions.className = "admin-banner-actions";
   const input = document.createElement("input");
   input.type = "file";
-  input.setAttribute("aria-label", label);
+  input.id = `competition-${purpose}-file`;
+  heading.htmlFor = input.id;
   input.accept = "image/png,image/jpeg";
   const button = document.createElement("button");
   button.type = "button";
@@ -275,9 +276,7 @@ function bindControls() {
   for (const control of mediaControls.values()) {
     if (control.button.dataset.appearanceMediaBound === "true") continue;
     control.button.dataset.appearanceMediaBound = "true";
-    if(document.body.dataset.exactWorkflow==='compadmin')control.input.hidden=true;
     control.button.addEventListener("click", () => {
-      if(document.body.dataset.exactWorkflow==='compadmin'&&!control.input.files?.length){control.input.click();return;}
       uploadAppearance(control);
     });
     control.input.addEventListener("change", () => {

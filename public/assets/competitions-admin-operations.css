@@ -118,6 +118,8 @@
   max-height:260px;
   object-fit:cover;
 }
+.admin-banner-field > label{display:block;font-weight:900;cursor:pointer}
+.admin-banner-actions input[type="file"]:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .admin-banner-actions{
   display:flex;
   align-items:center;
