@@ -333,13 +333,13 @@ a{color:#b3201a}a:hover{color:#7d120e}
                     <input name="accent" type="text" pattern="#[a-fA-F0-9]{6}" value="#7d5cff">
                   </label>
                   <div class="admin-static-field admin-banner-field" id="bannerMediaField">
-                    <span>Banner / cover image</span>
+                    <span id="bannerMediaLabel">Banner / cover image</span>
                     <p>PNG or JPEG. The browser removes normal embedded metadata, then the server validates the bytes and runs the free OpenAI moderation pass before private R2 storage.</p>
                     <div class="admin-banner-preview" id="bannerMediaPreview" hidden>
                       <img id="bannerMediaPreviewImage" alt="Current competition banner preview">
                     </div>
                     <div class="admin-banner-actions">
-                      <input id="bannerMediaInput" type="file" accept="image/png,image/jpeg">
+                      <input id="bannerMediaInput" aria-labelledby="bannerMediaLabel" type="file" accept="image/png,image/jpeg">
                       <button class="button-secondary" id="uploadBannerMedia" type="button">Upload & attach banner</button>
                     </div>
                     <p class="admin-form-result" id="bannerMediaResult" role="status"></p>
@@ -598,7 +598,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 </footer>
 
   <script type="module" src="../../assets/competitions-admin.js?v=1"></script>
-  <script type="module" src="../../assets/competitions-admin-media.js?v=1"></script>
+  <script type="module" src="../../assets/competitions-admin-media.js?v=2"></script>
   <script type="module" src="../../assets/site-account.js?v=8"></script>
 <script src="../../assets/enthusia.js?v=integration1" defer></script>
 <script type="module" src="../../assets/exact-admin-layout.js"></script><script type="module" src="../../assets/staff-navigation.js"></script></body>

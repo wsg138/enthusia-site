@@ -161,6 +161,7 @@ function createAppearanceControl({ purpose, configField, label, description, but
   actions.className = "admin-banner-actions";
   const input = document.createElement("input");
   input.type = "file";
+  input.setAttribute("aria-label", label);
   input.accept = "image/png,image/jpeg";
   const button = document.createElement("button");
   button.type = "button";

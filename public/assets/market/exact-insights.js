@@ -1,3 +1,4 @@
+import { connectOwnerLinks } from './deep-link.js?v=profile-links';
 import { priceVerdict,describeMapPrices } from './exact-prices.js?v=map-prices';
 import { findMarketItem } from './exact-items.js';
 import { api,el } from '../community-dom.js?v=stall-hall';
@@ -6,6 +7,7 @@ import { drawMarketShareCard } from './share-card.js';
 import { drawHistoryChart } from './history-chart.js';
 import { marketDayKey,marketWeekKey,marketWeekStart } from './eastern-week.js?v=market-periods';
 const preview=document.documentElement.hasAttribute('data-preview-root');
+if (!preview && window.EnthusiaMarketMap) connectOwnerLinks(window.EnthusiaMarketMap, window);
 window.EnthusiaMarketDesignApi=api;
 window.EnthusiaMarketPriceVerdict=priceVerdict;
 window.EnthusiaMarketDescribePrices=describeMapPrices;

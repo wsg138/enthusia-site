@@ -71,7 +71,24 @@
       target.replaceChildren(ownerVisual(owner));
       hydrateOwnerVisuals(target);
     },
-    showStall: stallId => { const stall = adapter.getStall(stallId); if (!stall) return false; el.viewport.scrollIntoView({ behavior: "smooth", block: "center" }); focusBuilding(stall.buildingId); openStall(stall, null); return true; },
+    showOwnerStalls(name, matches) {
+      closeDrawer();
+      el.viewport.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.kicker.textContent = "Market stalls";
+      el.title.textContent = name;
+      el.back.hidden = true;
+      el.summary.textContent = matches.length ? matches.length + " owned stalls" : "No stalls currently owned by this player.";
+      const list = part("div", "stall-card-list");
+      for (const match of matches) {
+        const button = stallCard(adapter.getStall(match.id));
+        button.onclick = () => window.EnthusiaMarketMap.showStall(match.id);
+        list.append(button);
+      }
+      el.content.replaceChildren(list);
+      hydrateOwnerVisuals(el.content);
+      showDrawer();
+    },
+    showStall: stallId => { const stall = adapter.getStall(stallId); if (!stall) return false; el.viewport.scrollIntoView({ behavior: "smooth", block: "center" }); requestAnimationFrame(() => focusBuilding(stall.buildingId)); openStall(stall, null); return true; },
     subscribe: callback => { mapSubscribers.add(callback); return () => mapSubscribers.delete(callback); }
   };
   const px = point => ({ x: (point.x - t.originX) * t.pixelsPerBlock, y: (point.z - t.originZ) * t.pixelsPerBlock });
@@ -1456,7 +1473,7 @@
     ownerVisual, ownerHeadUrl, hydrateOwnerVisuals, drawGuildBanner,
     get snapshot() { return snapshot; }, get state() { return state; }, counts: { buildings: layout.buildings.length, stalls: layout.stalls.length }, drawerMode: () => state.drawerMode
   };
-  initMap(); applyFilters(); updateViewportMetrics(); requestAnimationFrame(fit);
+  initMap(); updateViewportMetrics(); requestAnimationFrame(fit); applyFilters();
   marketClient.startLive();
   (window.requestIdleCallback || (callback => setTimeout(callback, 800)))(prefetchSnapshotAssets, {timeout: 4000});
 })();
