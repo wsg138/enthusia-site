@@ -711,7 +711,12 @@ test('Market charts read only one item and default summaries reuse recorded prev
     assert.equal(chart.history[0].price,40);
     assert.equal(reads,1);
     assert.equal(stored,undefined);
+    const add=sql.prepare('INSERT INTO market_sales VALUES (?,?,?,?,?,?,?)');
+    add.run('ranked','stall1','Guild','stone',1,5,new Date(Date.now()-1).toISOString());
+    add.run('unknown','','Guild','stone',1,5,new Date(Date.now()-1).toISOString());
     const summary=await (await get()).json();
+    assert.equal(summary.recordedSales,2);
+    assert.equal(summary.attributedSales,1);
     assert.equal(summary.previousLeaders[0].name,'stall2');
     db.prepare=()=>{throw new Error('D1 daily limit');};
     assert.deepEqual(await (await get()).json(),summary);

@@ -27,8 +27,12 @@ async function loadHistory(item){
   }catch(error){window.EnthusiaMarketDesignHistoryError?.(item,error.message);}
   finally{item.loading=false;}
 }
-function installLiveLoaders(){
+function installLiveLoaders(current){
   window.EnthusiaMarketDesignLoadLeaderboard=(period,date,mode)=>{
+    if(period==='week' && mode==='stall' && date===current.week.slice(0,10) && Number.isInteger(current.recordedSales)){
+      return Promise.resolve({period,mode,leaders:current.leaders,coverageComplete:false,
+        recordedSales:current.recordedSales,attributedSales:current.attributedSales});
+    }
     const params=new URLSearchParams({view:'leaderboard',period,mode});
     if(date)params.set('date',date);
     return api('insights?'+params);
@@ -84,7 +88,7 @@ async function start(){
       if(current.stale)document.getElementById('mi-title')?.after(el('p',{role:'status',text:'Showing sales and prices saved on '+new Date(current.asOf).toLocaleString()+'.'}));
       model.weeklyAward=weeklyAward;
       model.weeklyHall=weeklyHall;
-      installLiveLoaders();
+      installLiveLoaders(current);
       for(const label of document.querySelectorAll('.mi-head .h7'))label.textContent='30d change';
       for(const label of document.querySelectorAll('.mi-head .hs'))label.textContent='Recorded days';
       const notes=document.querySelectorAll('#price-tracker .mi-note');

@@ -222,14 +222,16 @@ async function insights(db,url){
   const hall=await db.prepare(`SELECT ${easternWeekSql} AS week,${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM market_sales WHERE ${mode}<>'' GROUP BY week,${mode} ORDER BY week DESC,gold DESC,${mode} ASC LIMIT 1000`).all();
   const topWeeks=topFiveByWeek(hall.results);
   const selected=start.slice(0,10),streaks=consecutiveTopWeeks(leaders.results,topWeeks,start);
-  const stallTotals=await db.prepare('SELECT stall,SUM(gold) AS gold FROM market_sales WHERE occurred_at>=? AND occurred_at<? GROUP BY stall').bind(start,end).all();
+  const stallTotals=await db.prepare(`SELECT stall,SUM(gold) AS gold,COUNT(*) AS recorded,COUNT(NULLIF(${mode},'')) AS attributed FROM market_sales WHERE occurred_at>=? AND occurred_at<? GROUP BY stall`).bind(start,end).all();
+  const recordedSales=stallTotals.results.reduce((sum,row)=>sum+row.recorded,0);
+  const attributedSales=stallTotals.results.reduce((sum,row)=>sum+row.attributed,0);
   const priceChanges=prices.results.map(({latestDay,previousDay,...record})=>({...record,
     price24h:latestDay,
     change:older.has(record.item)?(record.price/older.get(record.item)-1)*100:null,
     change24h:latestDay!=null&&previousDay>0?(latestDay/previousDay-1)*100:null}));
   const lastWeek=marketWeekKey(selected,-1);
   const previousLeaders=hall.results.filter(row=>row.week===lastWeek).slice(0,50);
-  return json({week:start,mode,coverageComplete,previousLeaders,leaders:leaders.results.map(v=>({...v,streak:streaks.get(v.name)??0})),hallOfFame:[...topWeeks.entries()].filter(([week])=>week<=selected).map(([week,rows])=>({week,winner:rows[0]})),stallTotals:stallTotals.results,prices:priceChanges,history:history.results,weeks:weeks.results.map(v=>v.week),updatedAt:recent.updatedAt,sales:recent.sales});
+  return json({week:start,mode,coverageComplete,previousLeaders,leaders:leaders.results.map(v=>({...v,streak:streaks.get(v.name)??0})),hallOfFame:[...topWeeks.entries()].filter(([week])=>week<=selected).map(([week,rows])=>({week,winner:rows[0]})),recordedSales,attributedSales,stallTotals:stallTotals.results.map(({stall,gold})=>({stall,gold})),prices:priceChanges,history:history.results,weeks:weeks.results.map(v=>v.week),updatedAt:recent.updatedAt,sales:recent.sales});
 }
 async function guildFallback(context, db) {
   let snapshot = null;
