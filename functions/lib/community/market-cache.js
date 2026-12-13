@@ -2,6 +2,8 @@ import {marketWeekKey} from '../../../public/assets/market/eastern-week.js';
 import {json} from '../responses.js';
 import {failureType} from './news-cache.js';
 
+const minute=60000;
+const day=24*60*minute;
 const key='community/market-summary-v1.json';
 
 async function readSummary(bucket){
@@ -20,14 +22,18 @@ async function readSummary(bucket){
 export async function marketSummary(bucket,request,load){
   if(!bucket || new URL(request.url).search)return load();
   const cache=await readSummary(bucket);
-  if(cache.age<600000)return json(cache.data);
+  if(cache.age<10*minute)return json(cache.data);
   let response;
   try {
     response=await load();
   } catch(error){
-    if(!(cache.age<=86400000))throw error;
+    if(!(cache.age<=day))throw error;
     return json({...cache.data,stale:true,asOf:new Date(cache.saved).toISOString()},200,{'x-feed-status':failureType(error)});
   }
+  return saveSummary(bucket,cache,response);
+}
+
+async function saveSummary(bucket,cache,response){
   if(cache.skip || !response.ok)return response;
   const data=await response.clone().json();
   const onlyIf=cache.etag ? {etagMatches:cache.etag} : {etagDoesNotMatch:'*'};
