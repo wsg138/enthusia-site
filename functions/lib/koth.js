@@ -8,8 +8,15 @@ const statuses = new Map([
   ['🎉 KOTH Captured!', 'won'], ['🛑 KOTH Cancelled', 'cancelled'],
   ['⌛ KOTH Ended — No Winner', 'no-winner']
 ]);
+function validId(value) {
+  return typeof value === 'string' && value.length >= 17 && value.length <= 20 &&
+    [...value].every(char => char >= '0' && char <= '9');
+}
+function official(message, webhook) {
+  return message.channel_id === channel && message.webhook_id === webhook && validId(message.id);
+}
 function project(message, webhook) {
-  if (message.channel_id !== channel || message.webhook_id !== webhook || !/^\d{17,20}$/.test(message.id)) return null;
+  if (!official(message,webhook)) return null;
   const embed = message.embeds?.[0];
   const field = name => embed?.fields?.find(item => item.name === name)?.value;
   const status = statuses.get(embed?.title);
@@ -17,12 +24,11 @@ function project(message, webhook) {
   const time = Date.parse(message.edited_timestamp || message.timestamp);
   if (!Number.isFinite(time)) return null;
   const match = {id:message.id, status, at:new Date(time).toISOString()};
-  if (status === 'won') {
-    const winner = field('Captured By');
-    if (typeof winner !== 'string' || !/^[\p{L}\p{N} ._'()[\],-]{1,80}$/u.test(winner)) return null;
-    match.winner = winner;
-  }
-  return match;
+  return status === 'won' ? capture(match,field('Captured By')) : match;
+}
+function capture(match,winner) {
+  if (typeof winner !== 'string' || !/^[\p{L}\p{N} ._'()[\],-]{1,80}$/u.test(winner)) return null;
+  return {...match,winner};
 }
 
 async function readPosts(token, fetchImpl, previous) {
@@ -38,7 +44,7 @@ async function readPosts(token, fetchImpl, previous) {
   let webhook = previous.webhook;
   if (!webhook) {
     const post = await get('/'+anchor);
-    if (post.id !== anchor || post.channel_id !== channel || !/^\d{17,20}$/.test(post.webhook_id)) throw new Error('source');
+    if (post.id !== anchor || post.channel_id !== channel || !validId(post.webhook_id)) throw new Error('source');
     webhook = post.webhook_id;
   }
   const posts = await get('?limit=100');
@@ -63,6 +69,12 @@ export async function snapshot(env, fetchImpl=fetch, now=Date.now()) {
     onlyIf:stored ? {etagMatches:stored.etag} : {etagDoesNotMatch:'*'}
   });
   if (!lease) return view(state);
+  await refresh(state,env,fetchImpl,now);
+  await bucket.put(key,JSON.stringify(state),{onlyIf:{etagMatches:lease.etag}});
+  return view(state);
+}
+
+async function refresh(state,env,fetchImpl,now) {
   try {
     const token = env.ENTHUSIA_SITE_DISCORD_BOT_TOKEN || env.COMPETITIONS_DISCORD_BOT_TOKEN;
     Object.assign(state, await readPosts(token,fetchImpl,state), {updatedAt:new Date(now).toISOString(),failure:false});
@@ -70,6 +82,4 @@ export async function snapshot(env, fetchImpl=fetch, now=Date.now()) {
     const reason = /^(configuration|source|embeds|discord-\d{3})$/.test(error.message) ? error.message : 'connection';
     state.failure = reason;
   }
-  await bucket.put(key,JSON.stringify(state),{onlyIf:{etagMatches:lease.etag}});
-  return view(state);
 }
