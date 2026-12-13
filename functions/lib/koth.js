@@ -31,6 +31,16 @@ function capture(match,winner) {
   return {...match,winner};
 }
 
+function outcomes(posts,webhook,anchorPost) {
+  const trusted = posts.filter(item=>official(item,webhook));
+  if (anchorPost && !trusted.some(item=>item.id===anchor)) trusted.push(anchorPost);
+  if (!trusted.length) throw new Error('history');
+  if (!trusted.some(item=>item.embeds?.length)) throw new Error('empty-embeds');
+  const rows = trusted.map(item=>project(item,webhook)).filter(Boolean);
+  if (!rows.length) throw new Error('format');
+  return rows;
+}
+
 async function readPosts(token, fetchImpl, previous) {
   if (!token) throw new Error('configuration');
   async function get(suffix) {
@@ -42,14 +52,14 @@ async function readPosts(token, fetchImpl, previous) {
     return response.json();
   }
   let webhook = previous.webhook;
+  let post;
   if (!webhook) {
-    const post = await get('/'+anchor);
+    post = await get('/'+anchor);
     if (post.id !== anchor || post.channel_id !== channel || !validId(post.webhook_id)) throw new Error('source');
     webhook = post.webhook_id;
   }
   const posts = await get('?limit=100');
-  const updates = posts.map(post=>project(post,webhook)).filter(Boolean);
-  if (!updates.length) throw new Error('embeds');
+  const updates = outcomes(posts,webhook,post);
   const matches = new Map(previous.matches.map(match=>[match.id,match]));
   for (const match of updates) matches.set(match.id,match);
   return {webhook, matches:[...matches.values()].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,100)};
@@ -79,7 +89,7 @@ async function refresh(state,env,fetchImpl,now) {
     const token = env.ENTHUSIA_SITE_DISCORD_BOT_TOKEN || env.COMPETITIONS_DISCORD_BOT_TOKEN;
     Object.assign(state, await readPosts(token,fetchImpl,state), {updatedAt:new Date(now).toISOString(),failure:false});
   } catch (error) {
-    const reason = /^(configuration|source|embeds|discord-\d{3})$/.test(error.message) ? error.message : 'connection';
+    const reason = /^(configuration|source|empty-embeds|history|format|discord-\d{3})$/.test(error.message) ? error.message : 'connection';
     state.failure = reason;
   }
 }

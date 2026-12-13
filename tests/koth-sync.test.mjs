@@ -52,3 +52,9 @@ test('distinct cancellations and no-winner outcomes survive refresh without inve
 test('old live notices expire without a fabricated result',()=>{
   assert.deepEqual(kothEntries([{id,status:'active',at:'2026-12-13T15:00:00Z'}],new Date(now)),[]);
 });
+test('backfill the linked match outside the latest page and distinguish missing embeds from schema drift',async()=>{
+  const read=fixture();
+  assert.equal((await read([])).matches[0]?.id,id);
+  assert.equal((await read([message('',{embeds:[]})],now+65000)).issue,'empty-embeds');
+  assert.equal((await read([message('Changed template')],now+130000)).issue,'format');
+});
