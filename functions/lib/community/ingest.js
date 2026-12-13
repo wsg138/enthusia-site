@@ -1,4 +1,4 @@
-import {storeKoth} from '../koth-storage.js';
+import {storeKoth,storeMirror,hasMirror} from '../koth-storage.js';
 import {json} from '../responses.js';
 import {verifyGuildMirror,verifyVoteMirror,verifyCommunityMirror} from './guild-mirror-identity.js';
 import {projectSnapshot,verifyProducer} from './contracts.js';
@@ -13,7 +13,6 @@ export async function ingest(db,request,env,raw){
     const saved=await storeKoth(env.EVENTS_DATA,input,receipt);
     return saved ? json({ok:true,received:input.items.length}) : json({error:'stale_snapshot'},409);
   }
-  if(!db)return json({error:'community_service_unavailable'},503);
   return ingestCommunity(db,request,env,raw,input);
 }
 async function mirrorIdentity(request,input){
@@ -33,6 +32,17 @@ async function ingestCommunity(db,request,env,raw,input){
   const {mirrorNonce,mirrorError}=await mirrorIdentity(request,input);
   if(!mirrorNonce&&!await verifyProducer(request,env,raw))
     return json({error:'invalid_producer_signature',...(mirrorError?{identityError:mirrorError}:{})},401);
+  return saveVerified(db,request,env,input,mirrorNonce);
+}
+async function saveVerified(db,request,env,input,mirrorNonce){
+  if(mirrorNonce && env.EVENTS_DATA && hasMirror(input.kind)){
+    const saved=await storeMirror(env.EVENTS_DATA,input.kind,input,mirrorNonce);
+    return saved ? json({ok:true,received:input.items.length}) : stale(input.kind);
+  }
+  if(!db)return json({error:'community_service_unavailable'},503);
+  return writeCommunity(db,request,env,input,mirrorNonce);
+}
+async function writeCommunity(db,request,env,input,mirrorNonce){
   const now=new Date().toISOString(),nonce=mirrorNonce??request.headers.get('x-enthusia-nonce');
   // Do not let the legacy signed writer bypass the v2 generation hold.
   if(input.kind==='sales'&&env.COMMUNITY_SALES_PROTOCOL==='2')return json({error:'sales_generation_unavailable'},503,{'cache-control':'no-store'});

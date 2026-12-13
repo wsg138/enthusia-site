@@ -1,3 +1,5 @@
+import {mirrorRow,hasMirror} from '../koth-storage.js';
+import {newsFeed,invalidateNews,failureType} from './news-cache.js';
 import {ingest} from './ingest.js';
 import { authenticateRequest } from '../auth.js';
 import { getCompetitionIdentitySession } from '../competitions/identity.js';
@@ -107,6 +109,7 @@ async function writeRecord(env,record,actor,revision,announce){
   const db=env.COMMUNITY_DB, now=new Date().toISOString();
   const statements=recordStatements(db,record,actor,revision,now);
   if(announce) statements.push(queueAnnouncement(db,record,actor,now));
+  if(record.kind==='news')await invalidateNews(env.EVENTS_DATA);
   const result=await db.batch(statements);
   if(!result[0].meta.changes)return json({error:'revision_conflict'},409);
   const discordDelivery=announce ? await submitAnnouncement(env,record.slug) : undefined;
@@ -377,7 +380,7 @@ async function achievementResponse(db, env) {
     customUpdatedAt: custom.generatedAt ?? custom.updatedAt, items: [...definitions, ...vanilla.items] });
 }
 async function snapshotRoute(db, kind, env) {
-  const row = await db.prepare('SELECT payload,updated_at FROM community_snapshots WHERE kind=?').bind(kind).first();
+  const row = await mirrorRow(env.EVENTS_DATA,kind) ?? await db.prepare('SELECT payload,updated_at FROM community_snapshots WHERE kind=?').bind(kind).first();
   if (row) return storedSnapshot(row,kind,env);
   if (kind==='players') return playerDirectoryResponse(env);
   const upstream=await readCommunityUpstream(kind,env);
@@ -413,8 +416,8 @@ async function resolvePrestigeCredits(snapshot,db) {
   for (const h of history) h.credited=h.credited.map(uuid=>({uuid,name:names.get(uuid)??null}));
 }
 
-async function monthlyVotes(db) {
-  const row=await db.prepare("SELECT payload FROM community_snapshots WHERE kind='monthly-votes'").first();
+async function monthlyVotes(db,env) {
+  const row=await mirrorRow(env.EVENTS_DATA,'monthly-votes') ?? await db.prepare("SELECT payload FROM community_snapshots WHERE kind='monthly-votes'").first();
   if (!row) return unavailable();
   const snapshot=projectSnapshot('monthly-votes',JSON.parse(row.payload));
   const now=new Date();
@@ -431,8 +434,12 @@ async function publicRoute(context, parts) {
   if (context.request.method!=='GET' || parts.length!==1) return notFound();
   const db = context.env.COMMUNITY_DB, kind = parts[0];
   if(kind==='guild-rosters')return notFound();
-  if(kind==='monthly-votes')return monthlyVotes(db);
-  if (SNAPSHOT_KINDS.has(kind)) return snapshotRoute(db,kind,context.env);
+  if(kind==='monthly-votes')return monthlyVotes(db,context.env);
+  if(kind==='news')return newsFeed(context.env.EVENTS_DATA,()=>recordList(db,kind,false));
+  return publicCollection(db,kind,context.env);
+}
+function publicCollection(db,kind,env){
+  if (SNAPSHOT_KINDS.has(kind)) return snapshotRoute(db,kind,env);
   return CONTENT_KINDS.has(kind) ? recordList(db,kind,false) : notFound();
 }
 
@@ -458,7 +465,7 @@ async function routeCommunity(context, parts, dependencies) {
 function requestError(error) {
   if (error instanceof SyntaxError) return json({error:'invalid_json'},400);
   if (/^(invalid_|missing_|body_too_large|duplicate_)/.test(error.message)) return json({error:error.message},400);
-  return unavailable();
+  return json({error:'community_service_unavailable'},503,{'x-feed-status':failureType(error)});
 }
 
 function requestBoundary(request, parts) {
@@ -497,7 +504,11 @@ export async function handleCommunity(context,dependencies={editor,identity}) {
   if (request.method==='GET' && parts.length===1 && parts[0]==='achievements') {
     return achievementResponse(db,env);
   }
-  if (!db && parts[0]!=='ingest') return unavailable();
+  if (!db && !standalone(env,parts[0])) return unavailable();
   try { return await routeCommunity(context,parts,dependencies); }
   catch (error) { return requestError(error); }
+}
+
+function standalone(env,kind){
+  return kind==='ingest'||Boolean(env.EVENTS_DATA && (kind==='news'||hasMirror(kind)));
 }
