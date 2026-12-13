@@ -13,9 +13,9 @@ test('Market uses its dedicated log, chest, Heavy Core and Wither Skeleton Skull
   const manifest = JSON.parse(await readFile(new URL(manifestPath + '.json', assets), 'utf8'));
 
   const textures = {
-    POPLAR_LOG: 'block/poplar_log.png',
-    ENDER_CHEST: 'generated/item/ender_chest.png',
-    HEAVY_CORE: 'generated/item/heavy_core_gui.png',
+    POPLAR_LOG: 'generated/inventory/poplar_log.png',
+    ENDER_CHEST: 'generated/inventory/ender_chest.png',
+    HEAVY_CORE: 'generated/inventory/heavy_core.png',
     WITHER_SKELETON_SKULL: 'generated/item/wither_skeleton_skull_gui.png',
   };
   assert.equal(manifest.materials.POPLAR_LOG.resolution, manifest.materials.OAK_LOG.resolution);
@@ -24,7 +24,7 @@ test('Market uses its dedicated log, chest, Heavy Core and Wither Skeleton Skull
     assert.equal(browser.window.ENTHUSIA_MINECRAFT_ASSETS.materials[material]?.layers[0].src, path);
     assert.equal(manifest.materials[material]?.layers[0].src, path);
     const png = await readFile(new URL(path, assets));
-    const size = texture.endsWith('_gui.png') ? 64 : 16;
+    const size = 64;
     assert.equal(browser.window.ENTHUSIA_MINECRAFT_ASSETS.materials[material].layers[0].rasterSize ?? 16, size);
     assert.equal(png.readUInt32BE(16), size);
     assert.equal(png.readUInt32BE(20), size);
@@ -57,13 +57,29 @@ test('Every Java 26.x addition has an inventory icon and a public catalog entry'
     const layer = manifest.materials[id.toUpperCase()]?.layers[0];
     assert.ok(layer, id + ' is missing its Market icon');
     const png = await readFile(new URL(layer.src, assets));
-    const size = id === 'poplar_log' ? 16 : 64;
+    const size = 64;
     assert.equal(png.subarray(1, 4).toString(), 'PNG', id);
     assert.equal(png.readUInt32BE(16), size, id);
     assert.equal(png.readUInt32BE(20), size, id);
-    if (id === 'poplar_log') continue;
     const file = provenance.get(layer.src.replace(/^minecraft\//, ''));
     assert.equal(file?.sourceVersion, clientVersion, id);
     assert.equal(file?.sha256, createHash('sha256').update(png).digest('hex'), id);
+  }
+});
+
+test('Every catalog material has a square inventory sprite without placeholder substitutions', async () => {
+  const manifest = JSON.parse(await readFile(new URL(manifestPath + '.json', assets), 'utf8'));
+  const catalog = JSON.parse(await readFile(new URL('minecraft/item-catalog.json', assets), 'utf8'));
+  for (const item of catalog.items) {
+    const key = item.id.replace(/^minecraft:/, '').toUpperCase();
+    const definition = manifest.materials[key];
+    assert.ok(definition?.layers.length, key);
+    for (const layer of definition.layers) {
+      if (key !== 'PAPER') assert.doesNotMatch(layer.src, /\/paper\.png$/, key);
+      if (key !== 'BARRIER') assert.doesNotMatch(layer.src, /\/barrier\.png$/, key);
+      if (key.endsWith('_BED') || key.endsWith('_BANNER')) assert.doesNotMatch(layer.src, /_wool\.png$/, key);
+      const png = await readFile(new URL(layer.src, assets));
+      assert.equal(png.readUInt32BE(16), png.readUInt32BE(20), key);
+    }
   }
 });

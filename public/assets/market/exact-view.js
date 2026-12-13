@@ -435,6 +435,10 @@
 
   function itemSlot(item) {
     var material = (item.key || item.name).replace(/^minecraft:/, "").replace(/ /g, "_").toUpperCase();
+    if (window.EnthusiaMarketMap?.createItemIcon) {
+      var icon = window.EnthusiaMarketMap.createItemIcon({material: material, displayName: item.name});
+      return h("span", { class: "slot mi-item-slot", "aria-hidden": "true" }, [icon]);
+    }
     var assets = window.ENTHUSIA_MINECRAFT_ASSETS;
     var definition = assets.materials[material] || assets.fallback;
     return h("span", { class: "slot mi-item-slot", "aria-hidden": "true" }, definition.layers.map(function (layer) {

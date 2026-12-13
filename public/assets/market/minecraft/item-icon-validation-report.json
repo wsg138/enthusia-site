@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "minecraftVersion": "1.21.11",
-  "publicCatalogItems": 1487,
-  "successfullyResolvedIcons": 1487,
-  "directOfficialTextures": 586,
+  "minecraftVersion": "26.4",
+  "publicCatalogItems": 1668,
+  "successfullyResolvedIcons": 1668,
+  "directOfficialTextures": 550,
   "directOfficialModelLayers": 21,
-  "stableBlockTextures": 609,
-  "stableDerivedBlockIcons": 237,
-  "temporaryIntentionalBedWoolIcons": 16,
-  "officialPotionComposites": 0,
+  "stableBlockTextures": 0,
+  "stableDerivedBlockIcons": 0,
+  "temporaryIntentionalBedWoolIcons": 0,
+  "officialPotionComposites": 184,
   "officialArmorTrimTextures": 18,
   "unresolvedIcons": 0,
   "unrelatedFallbackIcons": 0,
@@ -126,109 +126,107 @@
     }
   ],
   "resolutions": {
-    "DIRECT_OFFICIAL_TEXTURE": 586,
-    "DIRECT_OFFICIAL_MODEL_LAYER": 21,
-    "STABLE_BLOCK_TEXTURE": 609,
-    "STABLE_DERIVED_BLOCK_ICON": 237,
-    "TEMPORARY_INTENTIONAL_BED_WOOL_ICON": 16,
-    "OFFICIAL_POTION_COMPOSITE": 0,
-    "OFFICIAL_ARMOR_TRIM_TEXTURE": 18
+    "DIRECT_OFFICIAL_TEXTURE": 550,
+    "OFFICIAL_ARMOR_TRIM_TEXTURE": 18,
+    "OFFICIAL_GUI_MODEL": 1082,
+    "DIRECT_OFFICIAL_MODEL_LAYER": 18
   },
   "validatedModelItems": [
     {
       "material": "STONE",
-      "resolution": "STABLE_BLOCK_TEXTURE",
-      "sourceTexture": null
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/stone.png"
     },
     {
       "material": "OAK_LOG",
-      "resolution": "STABLE_BLOCK_TEXTURE",
-      "sourceTexture": null
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/oak_log.png"
     },
     {
       "material": "OAK_STAIRS",
-      "resolution": "STABLE_DERIVED_BLOCK_ICON",
-      "sourceTexture": null
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/oak_stairs.png"
     },
     {
       "material": "BARREL",
-      "resolution": "STABLE_DERIVED_BLOCK_ICON",
-      "sourceTexture": null
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/barrel.png"
     },
     {
       "material": "CHEST",
-      "resolution": "DIRECT_OFFICIAL_TEXTURE",
-      "sourceTexture": "item/paper"
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/chest.png"
     },
     {
       "material": "FURNACE",
-      "resolution": "STABLE_DERIVED_BLOCK_ICON",
-      "sourceTexture": null
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/furnace.png"
     },
     {
       "material": "CRAFTING_TABLE",
-      "resolution": "STABLE_DERIVED_BLOCK_ICON",
-      "sourceTexture": null
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/crafting_table.png"
     },
     {
       "material": "ANVIL",
-      "resolution": "STABLE_BLOCK_TEXTURE",
-      "sourceTexture": null
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/anvil.png"
     },
     {
       "material": "HOPPER",
       "resolution": "DIRECT_OFFICIAL_TEXTURE",
-      "sourceTexture": null
+      "sourceTexture": "minecraft/vanilla/textures/item/hopper.png"
     },
     {
       "material": "BEACON",
-      "resolution": "STABLE_BLOCK_TEXTURE",
-      "sourceTexture": null
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/beacon.png"
     },
     {
       "material": "OAK_FENCE",
-      "resolution": "STABLE_BLOCK_TEXTURE",
-      "sourceTexture": "block/oak_planks"
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/oak_fence.png"
     },
     {
       "material": "OAK_DOOR",
       "resolution": "DIRECT_OFFICIAL_TEXTURE",
-      "sourceTexture": null
+      "sourceTexture": "minecraft/vanilla/textures/item/oak_door.png"
     },
     {
       "material": "OAK_HANGING_SIGN",
       "resolution": "DIRECT_OFFICIAL_TEXTURE",
-      "sourceTexture": null
+      "sourceTexture": "minecraft/vanilla/textures/item/oak_hanging_sign.png"
     },
     {
       "material": "OAK_LEAVES",
-      "resolution": "STABLE_BLOCK_TEXTURE",
-      "sourceTexture": null
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/oak_leaves.png"
     },
     {
       "material": "OAK_PLANKS",
-      "resolution": "STABLE_BLOCK_TEXTURE",
-      "sourceTexture": null
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/oak_planks.png"
     },
     {
       "material": "OAK_PRESSURE_PLATE",
-      "resolution": "STABLE_BLOCK_TEXTURE",
-      "sourceTexture": "block/oak_planks"
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/oak_pressure_plate.png"
     },
     {
       "material": "RED_BED",
-      "resolution": "TEMPORARY_INTENTIONAL_BED_WOOL_ICON",
-      "sourceTexture": "block/red_wool"
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/red_bed.png"
     },
     {
       "material": "BLUE_BED",
-      "resolution": "TEMPORARY_INTENTIONAL_BED_WOOL_ICON",
-      "sourceTexture": "block/blue_wool"
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/blue_bed.png"
     },
     {
       "material": "LIGHT_BLUE_BED",
-      "resolution": "TEMPORARY_INTENTIONAL_BED_WOOL_ICON",
-      "sourceTexture": "block/light_blue_wool"
+      "resolution": "OFFICIAL_GUI_MODEL",
+      "sourceTexture": "minecraft/vanilla/textures/generated/inventory/light_blue_bed.png"
     }
-  ]
+  ],
+  "officialGuiModels": 1082
 }

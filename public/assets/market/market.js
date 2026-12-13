@@ -62,7 +62,7 @@
   const renderedStallOwners = new WeakMap();
   window.EnthusiaMarketMap = {
     layout, svg: el.svg, buildingElements, stallElements, tooltipLine: null,
-    shopBadge: null, getSnapshot: () => snapshot,
+    shopBadge: null, getSnapshot: () => snapshot, createItemIcon,
     renderStallOwnerVisual(target, stallId) {
       const owner = adapter.getStall(stallId)?.owner;
       if (!owner) return;
@@ -457,12 +457,18 @@
     return layers;
   }
   const iconItemRegistry = new Map();
-  let iconItemSequence = 0;
-  const hasGlint = item => item.metadata?.glintOverride !== false && (item.metadata?.glintOverride === true || item.metadata?.enchantments?.length || item.metadata?.storedEnchantments?.length);
+  const iconKeys = new Map();
+  const glintMaterials = new Set(["ENCHANTED_GOLDEN_APPLE", "ENCHANTED_BOOK", "NETHER_STAR", "END_CRYSTAL", "EXPERIENCE_BOTTLE"]);
+  const hasGlint = item => item.metadata?.glintOverride !== false && (item.metadata?.glintOverride === true || glintMaterials.has(item.material) || item.metadata?.enchantments?.length || item.metadata?.storedEnchantments?.length);
   function createItemIcon(item, extraClass = "") {
     const definitions = iconDefinition(item);
-    const enchanted = hasGlint(item), key = `icon-${++iconItemSequence}`;
-    iconItemRegistry.set(key, item);
+    const enchanted = hasGlint(item), signature = canonicalRasterKey(item);
+    let key = iconKeys.get(signature);
+    if (!key) {
+      key = `icon-${iconKeys.size + 1}`;
+      iconKeys.set(signature, key);
+      iconItemRegistry.set(key, item);
+    }
     const icon = document.createElement("span");
     icon.className = `minecraft-item-icon${enchanted ? " enchanted" : ""}${extraClass ? ` ${extraClass}` : ""}`;
     icon.dataset.iconKey = key;
@@ -860,6 +866,7 @@
       }
       return icon;
     })();
+    promise.catch(() => canonicalRasterCache.delete(key));
     canonicalRasterCache.set(key, promise);
     return promise;
   }
@@ -867,7 +874,14 @@
     if (node.dataset.rasterRendered === "true") return;
     const item = iconItemRegistry.get(node.dataset.iconKey), canvas = node.querySelector(".item-raster");
     if (!item || !canvas) return;
-    const raster = await canonicalItemRaster(item, false);
+    let raster;
+    try {
+      raster = await canonicalItemRaster(item, false);
+    } catch {
+      // A failed network request should not leave an empty slot.
+      if (!node.isConnected) return;
+      raster = await canonicalItemRaster(item, false);
+    }
     canvas.width = raster.width;
     canvas.height = raster.height;
     const context = canvas.getContext("2d");
@@ -878,7 +892,7 @@
   }
   const itemRasterObserver = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
     if (!(node instanceof Element)) return;
-    if (node.matches?.(".minecraft-item-icon[data-icon-key]")) renderItemIconNode(node);
+    if (node.matches?.(".minecraft-item-icon[data-icon-key]")) renderItemIconNode(node).catch(error => { node.dataset.rasterError = error.message; });
     hydrateItemRasters(node);
   })));
   itemRasterObserver.observe(document.body, {childList: true, subtree: true});
