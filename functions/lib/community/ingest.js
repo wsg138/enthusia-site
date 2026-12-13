@@ -22,7 +22,7 @@ async function mirrorIdentity(request,input){
     'monthly-votes': verifyVoteMirror,
     'guild-rosters': verifyGuildMirror,
     guildquests: verifyCommunityMirror.bind(null, 'guildquests'),
-    bounties: verifyCommunityMirror.bind(null, 'bounties'),
+    bounties: verifyCommunityMirror.bind(null, 'bounties')
   };
   const verifier = Object.hasOwn(mirrorVerifiers, input.kind) ? mirrorVerifiers[input.kind] : null;
   const mirrorNonce=request.headers.has('authorization')
@@ -40,7 +40,7 @@ async function ingestCommunity(db,request,env,raw,input){
 }
 async function persist(db,input,nonce,now){
   const first=db.prepare('INSERT INTO community_nonces(nonce,occurred_at) VALUES (?,?)').bind(nonce,now);
-  const cleanup=db.prepare('DELETE FROM community_nonces WHERE occurred_at<?').bind(new Date(Date.now()-86400000).toISOString());
+  const cleanup=db.prepare('DELETE FROM community_nonces WHERE occurred_at<?').bind(new Date(Date.now()-24*60*60*1000).toISOString());
   let statements;
   if(input.kind==='sales'){
     statements=salesStatements(db,input);
