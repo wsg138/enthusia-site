@@ -59,7 +59,7 @@
   }
 
   function storageGet() {
-    try { return window.localStorage ? localStorage.getItem(THEME_KEY) : null; } catch (e) { return null; }
+    try { return window.localStorage ? localStorage.getItem(THEME_KEY) : null; } catch { return null; }
   }
 
   function storageSet(value) {

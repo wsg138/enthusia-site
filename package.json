@@ -20,7 +20,9 @@
     "prebuild": "npm run preview:build"
   },
   "devDependencies": {
-    "eslint": "8.57.1"
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.0"
   },
   "dependencies": {
     "@cfworker/json-schema": "4.1.1"

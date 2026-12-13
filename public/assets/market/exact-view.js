@@ -177,8 +177,8 @@
     panel.appendChild(h("p", { class: "mi-sub", text: "Making the picture..." }));
     drawCard(w).then(function (canvas) {
       clear(panel);
-      var url = "";
-      try { url = canvas.toDataURL("image/png"); } catch (e) { url = ""; }
+      var url;
+      try { url = canvas.toDataURL("image/png"); } catch { url = ""; }
       if (!url) { panel.appendChild(h("p", { class: "mi-sub", text: "The picture could not be made in this browser." })); return; }
       var img = h("img", { class: "mi-share-img", alt: "Stall of the Week card for " + w.name + ": " + gold(w.gold) + " raw gold earned", width: "1200", height: "630" });
       img.src = url;

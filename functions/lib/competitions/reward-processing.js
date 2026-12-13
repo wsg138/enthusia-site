@@ -86,7 +86,7 @@ function errorDetail(delivery, error) {
 }
 
 async function finishBridgeError(database, delivery, expectedAttempt, error, now) {
-  let finished = false;
+  let finished;
   try {
     finished = await finishRewardDelivery(database, {
       deliveryId: delivery.id,

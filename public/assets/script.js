@@ -1649,7 +1649,7 @@ function initWorldEffects() {
     const testProgress = Number.parseFloat(document.body.dataset.celestialProgress || "");
     currentProgress = Number.isFinite(testProgress) ? clamp(testProgress, 0, 1) : clamp(window.scrollY / maximum, 0, 1);
     let nightLevel = 0;
-    let phaseBlend = { from: "day", to: "day", amount: 0 };
+    let phaseBlend;
     if (currentProgress < 0.28) {
       const amount = smooth(clamp((currentProgress - 0.06) / 0.22, 0, 1));
       setTransition(scenes, "day", "sunset", amount);

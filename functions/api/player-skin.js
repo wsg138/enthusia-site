@@ -1,4 +1,3 @@
-/* global AbortSignal */
 import roster from '../lib/player-roster-capture.js';
 import textures from '../lib/player-skin-capture.js';
 

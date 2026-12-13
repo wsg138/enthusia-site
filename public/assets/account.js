@@ -105,7 +105,7 @@ async function unlink(account, button) {
       body: JSON.stringify({ action: "UNLINK", minecraftUuid: account.uuid })
     });
     await render();
-  } catch (error) {
+  } catch {
     button.disabled = false;
     window.alert("That Minecraft account could not be unlinked.");
   }
@@ -159,7 +159,7 @@ async function startLink(button, commandControl, status) {
     commandControl.setCommand(payload.command || `/competitionlink ${payload.code}`);
     status.textContent = "Run the full command in-game on the Minecraft account you want to add. This page updates automatically; there is no extra Discord step.";
     await pollLink(payload.requestId, payload.expiresAt, status, button, commandControl);
-  } catch (error) {
+  } catch {
     commandControl.setCommand("");
     status.textContent = "Account linking is unavailable right now.";
     button.disabled = false;
@@ -386,7 +386,7 @@ async function render() {
     if(document.body.hasAttribute("data-exact-account")) renderExactAccount(root,session,{signInHref,signOut,unlink,startLink,bindLinkCommand,punishmentClaimSection});
     else if (session.authenticated) signedIn(session);
     else signedOut();
-  } catch (error) {
+  } catch {
     showAccountLoadError();
   }
 }

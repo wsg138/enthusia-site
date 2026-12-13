@@ -98,7 +98,7 @@ export async function onRequestGet(context) {
     return json({ error: "competition_database_unavailable" }, 503);
   }
 
-  let schemaReady = false;
+  let schemaReady;
   try {
     schemaReady = await currentCompetitionSchemaReady(context.env.COMPETITIONS_DB);
   } catch {

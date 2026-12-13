@@ -157,7 +157,7 @@
       cursor = payload.nextCursor || null;
       moreBtn.hidden = !cursor;
       setStatus(items.length === 0 && reset ? "No punishments found." : "");
-    } catch (error) {
+    } catch {
       setStatus("Unable to load punishments right now. Please try again later.");
     } finally {
       loading = false;
