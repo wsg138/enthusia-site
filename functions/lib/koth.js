@@ -36,7 +36,7 @@ async function readPosts(token, fetchImpl, previous) {
   async function get(suffix) {
     const response = await fetchImpl('https://discord.com/api/v10/channels/'+channel+'/messages'+suffix, {
       headers:{authorization:'Bot '+token, 'user-agent':'DiscordBot (https://enthusia.info, 1.0)'},
-      redirect:'error', signal:AbortSignal.timeout(4500)
+      redirect:'manual', signal:AbortSignal.timeout(4500)
     });
     if (!response.ok) throw new Error('discord-'+response.status);
     return response.json();

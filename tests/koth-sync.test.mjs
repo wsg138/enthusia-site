@@ -23,7 +23,7 @@ function fixture() {
     }
   }};
   return (rows,time=now)=>snapshot(env,async(url,options)=>{
-    assert.equal(options.redirect,'error');
+    assert.equal(options.redirect,'manual');
     assert.ok(url.startsWith('https://discord.com/api/v10/channels/'+channel+'/messages'));
     if(!rows)return new Response('unavailable',{status:403});
     return Response.json(url.endsWith('/'+id)?message('🔥 KOTH Started!'):rows);
