@@ -53,6 +53,6 @@ test('uses only recent public leaderboard identities and sends no private creden
   const id='12345678-1234-1234-1234-123456789abc';let seen;
   const fetcher=async(url,options)=>{seen={url,options};return Response.json({generatedAt:new Date().toISOString(),players:[{uuid:id,username:'Player',private:'omit'}]});};
   assert.deepEqual(await readPublicLeaderboardPlayers(fetcher),[{id,name:'Player'}]);
-  assert.equal(seen.options.headers.Authorization,undefined);assert.equal(seen.options.redirect,'error');
+  assert.equal(seen.options.headers.Authorization,undefined);assert.equal(seen.options.redirect,'manual');
   assert.deepEqual(await readPublicLeaderboardPlayers(async()=>Response.json({generatedAt:'2020-01-01T00:00:00Z',players:[{uuid:id,username:'Player'}]})),[]);
 });

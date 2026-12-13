@@ -21,7 +21,7 @@ test('weekly quests use the configured Guilds host and its existing service cred
       Accept: 'application/json', Authorization: 'Bearer guild-bearer',
       'CF-Access-Client-Id': 'service-id', 'CF-Access-Client-Secret': 'service-secret',
     },
-    redirect: 'error',
+    redirect: 'manual',
   }]);
   await readCommunityUpstream('guildquests', {
     ...env, COMMUNITY_GUILDQUESTS_API_URL: 'https://quests.example/public',
@@ -30,7 +30,7 @@ test('weekly quests use the configured Guilds host and its existing service cred
   assert.deepEqual(calls[1], {
     url: 'https://quests.example/public',
     headers: { accept: 'application/json', authorization: 'Bearer separate-bearer' },
-    redirect: 'error',
+    redirect: 'manual',
   });
 });
 test('configured real feeds are bounded and projected without private fields',async()=>{
@@ -40,7 +40,7 @@ test('configured real feeds are bounded and projected without private fields',as
   const result=await readCommunityUpstream('players',env,fetchImpl);
   assert.equal(result.items[0].balance,4);assert.equal(result.source,'configured_upstream');
   assert.equal(JSON.stringify(result).includes('private'),false);assert.equal(calls[0].options.headers.authorization,'Bearer test-token');
-  assert.equal(calls[0].options.redirect,'error');assert.equal(calls[0].options.method,'GET');
+  assert.equal(calls[0].options.redirect,'manual');assert.equal(calls[0].options.method,'GET');
 });
 test('missing configuration and unsafe destinations are rejected before fetch',async()=>{
   let calls=0;const fetchImpl=()=>{calls++;throw new Error('not expected');};

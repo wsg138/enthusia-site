@@ -27,7 +27,7 @@ export async function publicMarketBanners(payload,fetcher=fetch){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3000);
   try{
     // Separate public request: never forward guild API bearer or Access credentials.
-    const response=await fetcher('https://market-api.enthusia.info/v1/market',{headers:{Accept:'application/json'},redirect:'error',signal:controller.signal});
+    const response=await fetcher('https://market-api.enthusia.info/v1/market',{headers:{Accept:'application/json'},redirect:'manual',signal:controller.signal});
     if(!response.ok)return payload;
     return enrichGuildBanners(payload,await response.json());
   }catch{return payload;}finally{clearTimeout(timeout);}

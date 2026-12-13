@@ -38,7 +38,7 @@ export async function readCommunityUpstream(kind,env,fetchImpl=fetch,now=Date.no
   if(!config)return null;
   try {
     const response=await fetchImpl(config.url,{method:'GET',headers:config.headers,
-      redirect:'error',signal:globalThis.AbortSignal.timeout(5000)});
+      redirect:'manual',signal:globalThis.AbortSignal.timeout(5000)});
     const input=await boundedJson(response);if(!input)return null;
     const generated=Date.parse(input.generatedAt);
     if(!Number.isFinite(generated)||generated>now+60000)return null;
@@ -52,7 +52,7 @@ export async function readPlayerGuildMemberships(ids,env,fetchImpl=fetch,now=Dat
   try {
     if(ids.length<1||ids.length>50)return null;
     config.url.searchParams.set('players',ids.join(','));
-    const response=await fetchImpl(config.url,{headers:config.headers,redirect:'error',signal:globalThis.AbortSignal.timeout(5000)});
+    const response=await fetchImpl(config.url,{headers:config.headers,redirect:'manual',signal:globalThis.AbortSignal.timeout(5000)});
     const input=await boundedJson(response),time=Date.parse(input?.generatedAt);
     if(!Number.isFinite(time)||time>now+60000||!Array.isArray(input.items)||input.items.length>50)return null;
     if(input.items.some(row=>!ids.includes(row.id)))return null;
@@ -68,7 +68,7 @@ export async function readCommunitySales(env,fetchImpl=fetch,now=Date.now(),curs
       config.url.searchParams.set('after',cursor);
     }
     const response=await fetchImpl(config.url,{method:'GET',headers:config.headers,
-      redirect:'error',signal:globalThis.AbortSignal.timeout(5000)});
+      redirect:'manual',signal:globalThis.AbortSignal.timeout(5000)});
     const input=await boundedJson(response);
     if(!Array.isArray(input?.items)||input.items.length>250)return null;
     if(input.nextCursor!==null&&(typeof input.nextCursor!=='string'||!/^[A-Za-z0-9_.:-]{1,80}$/.test(input.nextCursor)))return null;

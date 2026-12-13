@@ -83,7 +83,7 @@ function validPublicPlayer(player){
 export async function readPublicLeaderboardPlayers(fetchImpl=fetch){
   try {
     const response=await fetchImpl('https://enthusia.info/api/leaderboards/playtime-active-all',{
-      headers:{Accept:'application/json'},redirect:'error',signal:globalThis.AbortSignal.timeout(3000)
+      headers:{Accept:'application/json'},redirect:'manual',signal:globalThis.AbortSignal.timeout(3000)
     });
     if(!response.ok)return [];
     const data=await response.json();

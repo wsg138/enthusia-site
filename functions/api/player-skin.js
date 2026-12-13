@@ -25,7 +25,7 @@ for(const [id,name] of roster.players) {
 
 async function geyserJson(path,fetchImpl) {
   try {
-    const response=await fetchImpl('https://api.geysermc.org/v2/'+path,{signal:AbortSignal.timeout(2000),redirect:'error'});
+    const response=await fetchImpl('https://api.geysermc.org/v2/'+path,{signal:AbortSignal.timeout(2000),redirect:'manual'});
     return response.ok?await response.json():null;
   } catch { return null; }
 }
