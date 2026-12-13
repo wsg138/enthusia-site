@@ -1,4 +1,4 @@
-import {storeKoth} from '../koth-storage.js';
+import {ingest} from './ingest.js';
 import { authenticateRequest } from '../auth.js';
 import { getCompetitionIdentitySession } from '../competitions/identity.js';
 import { requireSameOrigin } from '../security.js';
@@ -6,7 +6,6 @@ import { json } from '../responses.js';
 import { vanillaAchievementCatalogue } from '../vanilla-achievement-catalogue.js';
 import customAchievementCapture from '../custom-achievement-capture.js';
 import { addPublishedGuildRosters, publicGuildDetails } from '../public-guild-details.js';
-import { verifyGuildMirror, verifyVoteMirror, verifyCommunityMirror } from './guild-mirror-identity.js';
 import { readGuildDirectory } from '../../api/leaderboards/[[path]].js';
 import { readLiveGuildDirectory, readPublicLeaderboardPlayers, resolvePublicGuildMembers } from '../live-guild-directory.js';
 import { publicMarketBanners, restoreBackupGuildBanners } from '../guild-banner-source.js';
@@ -15,13 +14,12 @@ import { projectGuildDirectory } from '../guild-directory-source.js';
 import { readPublicPlayerDirectory, enrichStoredPlayerGuilds, mergePublicPlayerRoster } from '../player-directory-source.js';
 import { readCommunityUpstream } from './upstream.js';
 import { receiveMarketSales } from './sales-push.js';
-import { salesStatements,snapshotStatement } from './persistence.js';
-import { writeLegacySalesBatch, hasMarketAwardStorage } from './sales-generation-fence.js';
+import { hasMarketAwardStorage } from './sales-generation-fence.js';
 import { topFiveByWeek,consecutiveTopWeeks,easternSaleDaySql } from './market-history.js';
 import { readLifetimeSales } from './market-lifetime-sales.js';
 import { readMarketLeaderboard } from './market-leaderboard.js';
 import { marketWeekKey, marketWeekRange } from '../../../public/assets/market/eastern-week.js';
-import { CONTENT_KINDS, SNAPSHOT_KINDS, identifier, text, validateRecord, decodeRow, publicRecord, projectSnapshot, verifyProducer } from './contracts.js';
+import { CONTENT_KINDS, SNAPSHOT_KINDS, identifier, text, validateRecord, decodeRow, publicRecord, projectSnapshot } from './contracts.js';
 import { uploadNewsMedia, readNewsMedia } from './news-media.js';
 
 import { queueAnnouncement, deliveryStatus, deliverAnnouncement } from './discord-delivery.js';
@@ -135,47 +133,6 @@ async function castVote(db,slug,request,actor,row,now){
       ON CONFLICT(poll,voter) DO UPDATE SET choice=excluded.choice,updated_at=excluded.updated_at`)
       .bind(actor.id,choice,now,slug,now,choice,row.revision).run();
   return result.meta.changes?null:json({error:'poll_closed_or_changed'},409);
-}
-async function ingest(db,request,env){
-  const raw=await body(request);
-  const input=JSON.parse(raw);
-  if(input.kind==='koth'){
-    const receipt=await verifyCommunityMirror('koth',request);
-    if(!receipt)return json({error:'invalid_producer_signature'},401);
-    const saved=await storeKoth(env.EVENTS_DATA,input,receipt);
-    return saved ? json({ok:true,received:input.items.length}) : json({error:'stale_snapshot'},409);
-  }
-  if(!db)return unavailable();
-  return ingestCommunity(db,request,env,raw,input);
-}
-async function ingestCommunity(db,request,env,raw,input){
-  let mirrorError;
-  const mirrorVerifiers = {
-    'monthly-votes': verifyVoteMirror,
-    'guild-rosters': verifyGuildMirror,
-    guildquests: verifyCommunityMirror.bind(null, 'guildquests'),
-    bounties: verifyCommunityMirror.bind(null, 'bounties'),
-  };
-  const verifier = Object.hasOwn(mirrorVerifiers, input.kind) ? mirrorVerifiers[input.kind] : null;
-  const mirrorNonce=request.headers.has('authorization')
-    ? await verifier?.(request,undefined,undefined,error=>{mirrorError=error;}) : null;
-  if(!mirrorNonce&&!await verifyProducer(request,env,raw))
-    return json({error:'invalid_producer_signature',...(mirrorError?{identityError:mirrorError}:{})},401);
-  const now=new Date().toISOString(),nonce=mirrorNonce??request.headers.get('x-enthusia-nonce');
-  // Do not let the legacy signed writer bypass the v2 generation hold.
-  if(input.kind==='sales'&&env.COMMUNITY_SALES_PROTOCOL==='2')return json({error:'sales_generation_unavailable'},503,{'cache-control':'no-store'});
-  const first=db.prepare('INSERT INTO community_nonces(nonce,occurred_at) VALUES (?,?)').bind(nonce,now);
-  const cleanup=db.prepare('DELETE FROM community_nonces WHERE occurred_at<?').bind(new Date(Date.now()-86400000).toISOString());
-  let statements;
-  if(input.kind==='sales'){
-    statements=salesStatements(db,input);
-  }else{
-    const snapshot=projectSnapshot(input.kind,input);
-    statements=[snapshotStatement(db,input.kind,snapshot,now)];
-  }
-  try{const batch=[first,...statements,cleanup];const result=input.kind==='sales'
-    ?await writeLegacySalesBatch(db,batch):await db.batch(batch);if(input.kind!=='sales'&&!result[1].meta.changes)return json({error:input.kind==='guildquests'?'stale_quest_snapshot':'stale_snapshot'},409);}catch(error){if(String(error).includes('UNIQUE'))return json({error:'producer_replay'},409);throw error;}
-  return json({ok:true,received:input.kind==='prestige'?input.guilds.length:input.items.length});
 }
 const easternWeekSql=`date(${easternSaleDaySql},'weekday 0','-6 days')`;
 // A producer flag alone cannot establish historical coverage or continuity after a restore.
@@ -488,7 +445,7 @@ async function routeCommunity(context, parts, dependencies) {
         ? receiveMarketSales(context.env,context.request,await body(context.request)) : notFound();
     case 'ingest':
       return parts.length===1 && context.request.method==='POST'
-        ? ingest(context.env.COMMUNITY_DB,context.request,context.env) : notFound();
+        ? ingest(context.env.COMMUNITY_DB,context.request,context.env,await body(context.request)) : notFound();
     case 'admin': return adminRoute(context,parts,dependencies);
     case 'polls': return pollRoute(context,parts,dependencies);
     case 'alerts': return alertsRoute(context,parts,dependencies);
