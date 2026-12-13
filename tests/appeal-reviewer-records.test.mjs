@@ -28,7 +28,8 @@ test("claim and reopen use the displayed appeal's UUID and version, never the ca
   const queue = node(), search = node(), refresh = node(), status = node();
   const controls = { "#appeals": queue, "#review-search": search, "#refresh": refresh, "#status": status, "#reviewer-status": node(), "#load-more-appeals": node() };
   globalThis.document = { location: { origin }, createElement: node, querySelector: selector => controls[selector] };
-  t.after(() => { delete globalThis.document; });
+  globalThis.window = node();
+  t.after(() => { delete globalThis.window; delete globalThis.document; });
   const a = { id: "123e4567-e89b-12d3-a456-426614174001", version: 3, caseId: "0123456789ABCDEF", player: "First", claimed: false };
   const b = { ...a, id: "123e4567-e89b-12d3-a456-426614174002", version: 4, player: "Second" };
   let rows = [a, b], reads = 0;
@@ -81,7 +82,8 @@ test("reviewer pages use a status-scoped cursor and keep exact record identity",
   const controls = { "#appeals": queue, "#review-search": search, "#refresh": refresh, "#status": status,
     "#reviewer-status": notice, "#load-more-appeals": more };
   globalThis.document = { location: { origin }, createElement: node, querySelector: selector => controls[selector] };
-  t.after(() => { delete globalThis.document; });
+  globalThis.window = node();
+  t.after(() => { delete globalThis.window; delete globalThis.document; });
 
   const record = n => ({ id: "123e4567-e89b-42d3-a456-" + String(n).padStart(12, "0"), version: n + 3,
     caseId: "0123456789ABCDEF", player: "Player" + n, claimed: false, status: "OPEN" });
@@ -227,4 +229,64 @@ test("reviewer pages use a status-scoped cursor and keep exact record identity",
       assert.match(notice.textContent, /not authorized/);
     }
   });
+
+  await t.test("Back discards the old reviewer's drafts even when the next account has access", async () => {
+    assert.equal(typeof globalThis.window.pageshow, "function");
+    const old = { ...record(1), detailsState: "COMPLETE" };
+    replies.push(page([old], "next_A-1"));
+    await refresh.click();
+    const prior = queue.children[0];
+    prior.querySelector("textarea").value = "Unsent reply";
+    search.value = "Player1";
+    search.input();
+    const count = reads.length;
+    globalThis.window.pageshow({ persisted: false });
+    assert.equal(reads.length, count);
+    assert.equal(queue.children[0].querySelector("textarea").value, "Unsent reply");
+
+    let finish;
+    replies.push(new Promise(resolve => { finish = resolve; }));
+    const restore = globalThis.window.pageshow({ persisted: true });
+    assert.equal(queue.children.length, 0);
+    assert.equal(more.hidden, true);
+    assert.equal(search.value, "");
+    assert.equal(reads.at(-1)[0], route);
+    finish(page([old]));
+    await restore;
+    assert.equal(queue.children.length, 1);
+    assert.notEqual(queue.children[0], prior);
+    assert.equal(queue.children[0].querySelector("textarea").value, "");
+    assert.equal(more.hidden, true);
+  });
+
+  for (const late of [false, true]) {
+    await t.test(`old page resolves ${late ? "after" : "before"} a restored denial`, async () => {
+      assert.equal(typeof globalThis.window.pagehide, "function");
+      let finishOld, finishAccess;
+      replies.push(page([record(1)], "next_A-1"),
+        { ok: true, json: () => new Promise(resolve => { finishOld = resolve; }) },
+        new Promise(resolve => { finishAccess = resolve; }));
+      await refresh.click();
+      const append = more.click();
+      await new Promise(resolve => setImmediate(resolve));
+      const oldSignal = reads.at(-1)[2];
+      globalThis.window.pagehide({ persisted: true });
+      assert.equal(oldSignal.aborted, true);
+      assert.equal(queue.children.length, 0);
+      assert.equal(more.hidden, true);
+      const restore = globalThis.window.pageshow({ persisted: true });
+      assert.equal(reads.at(-1)[0], route);
+      const finish = () => finishOld({ appeals: [record(51)], nextCursor: "next_B" });
+      if (!late) { finish(); await append; }
+      assert.equal(queue.children.length, 0);
+      finishAccess(new Response(null, { status: 403 }));
+      await restore;
+      if (late) { finish(); await append; }
+      search.input();
+      assert.equal(queue.children.length, 0);
+      assert.equal(more.hidden, true);
+      assert.match(notice.textContent, /not authorized/);
+      assert.equal(refresh.disabled, false);
+    });
+  }
 });

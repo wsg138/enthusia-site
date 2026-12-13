@@ -18,6 +18,7 @@ const moreButton = document.querySelector("#load-more-appeals");
 const cards = new WeakMap();
 let queue = null;
 let pending = null;
+let parked = false;
 
 const statusNames = Object.freeze({
   OPEN: "Open",
@@ -473,7 +474,7 @@ function requestPage(previous, signal) {
     throw new Error("Unexpected appeal endpoint");
   }
   return fetch(url, {
-    mode: "same-origin", credentials: "same-origin", redirect: "manual",
+    mode: "same-origin", credentials: "same-origin", redirect: "manual", cache: "no-store",
     headers: { accept: "application/json" }, signal
   });
 }
@@ -502,6 +503,7 @@ function startLoad(append) {
 }
 
 async function load(previous = null) {
+  if (parked) return;
   const signal = startLoad(Boolean(previous));
   try {
     await fetchPage(previous, signal);
@@ -529,4 +531,22 @@ moreButton.addEventListener("click", () => {
   if (!pending && queue?.cursor) return load(queue);
 });
 searchInput.addEventListener("input", () => { if (queue) renderQueue(queue); });
+
+window.addEventListener("pagehide", event => {
+  if (!event.persisted) return;
+  parked = true;
+  pending?.abort();
+  pending = null;
+  searchInput.value = "";
+  clearQueue("Checking staff access…");
+});
+
+window.addEventListener("pageshow", event => {
+  if (!event.persisted) return;
+  // A restored tab can now belong to a different reviewer. Never replay its
+  // cards, cursor, search, or drafts, even if the next account also has access.
+  parked = false;
+  searchInput.value = "";
+  return load();
+});
 load();
