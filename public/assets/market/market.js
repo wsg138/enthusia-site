@@ -66,17 +66,30 @@
     renderStallOwnerVisual(target, stallId) {
       const owner = adapter.getStall(stallId)?.owner;
       if (!owner) return;
-      const markup = ownerVisual(owner);
-      if (renderedStallOwners.get(target) === markup) return;
-      renderedStallOwners.set(target, markup);
-      target.innerHTML = markup;
+      if (renderedStallOwners.get(target) === owner && target.firstChild) return;
+      renderedStallOwners.set(target, owner);
+      target.replaceChildren(ownerVisual(owner));
       hydrateOwnerVisuals(target);
     },
     showStall: stallId => { const stall = adapter.getStall(stallId); if (!stall) return false; el.viewport.scrollIntoView({ behavior: "smooth", block: "center" }); focusBuilding(stall.buildingId); openStall(stall, null); return true; },
     subscribe: callback => { mapSubscribers.add(callback); return () => mapSubscribers.delete(callback); }
   };
   const px = point => ({ x: (point.x - t.originX) * t.pixelsPerBlock, y: (point.z - t.originZ) * t.pixelsPerBlock });
-  const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+  // Callers supply literal tags. Text from the API is appended as text, never markup.
+  function part(tag, className, ...children) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.append(...children.filter(child => child != null && child !== false));
+    return node;
+  }
+  function labelled(node, label) {
+    node.setAttribute("aria-label", label);
+    return node;
+  }
+  function decorative(node) {
+    node.setAttribute("aria-hidden", "true");
+    return node;
+  }
   function numberedLabel(id, prefix, label) {
     const value = String(id ?? ""), suffix = value.startsWith(prefix) ? value.slice(prefix.length) : "";
     if (!suffix.length) return `Unknown ${label.toLowerCase()}`;
@@ -289,23 +302,42 @@
 
   const ownerHeadUrl = window.EnthusiaMarketOwnerUrl.ownerHeadUrl;
   const playerSkinUrl = window.EnthusiaMarketOwnerUrl.playerSkinUrl;
+  const bannerDesigns = new WeakMap();
+  function ownerImage(file, alt, className = "") {
+    const image = part("img", className);
+    Object.assign(image, {src: assetBase + file, alt, width: 82, height: 82, decoding: "async"});
+    return image;
+  }
   function genericPlayer(owner, size, headUrl = null) {
     const fallbackUrl = playerSkinUrl(owner);
     const captured = headUrl?.startsWith("https://market-api.enthusia.info/v1/player-heads/");
     const source = captured ? headUrl : fallbackUrl;
-    const data = source ? ` data-owner-head-url="${esc(source)}" data-owner-head-fallback="${esc(captured ? fallbackUrl || "" : "")}" data-owner-head-name="${esc(owner.name)}" data-skin-source="${esc(owner.avatar?.source || "JAVA")}" data-outer-layer="${owner.avatar?.includesOuterLayer === true}"` : "";
-    return `<span class="owner-image player-head fallback${size}" aria-label="Generic player icon for ${esc(owner.name)}"${data}><img src="${assetBase}player-head-base.svg" alt="Generic player icon for ${esc(owner.name)}" width="82" height="82" decoding="async"><img class="skin-overlay" src="${assetBase}player-head-overlay.svg" alt="" width="82" height="82" decoding="async"></span>`;
+    const label = `Generic player icon for ${owner.name}`;
+    const head = labelled(part("span", "owner-image player-head fallback" + size,
+      ownerImage("player-head-base.svg", label), ownerImage("player-head-overlay.svg", "", "skin-overlay")), label);
+    if (source) Object.assign(head.dataset, {
+      ownerHeadUrl: source, ownerHeadFallback: captured ? fallbackUrl || "" : "",
+      ownerHeadName: owner.name, skinSource: owner.avatar?.source || "JAVA",
+      outerLayer: owner.avatar?.includesOuterLayer === true
+    });
+    return head;
   }
   function ownerVisual(owner, large = false) {
     const size = large ? " large" : "";
     if (owner.type === "GUILD") {
       const banner = owner.avatar?.kind === "GUILD_BANNER" ? owner.avatar.banner : null;
       const label = banner ? `Guild banner for ${owner.name}` : `${owner.name}: banner unavailable`;
-      const lookup = !banner && owner.id ? ` data-guild-owner-id="${esc(owner.id)}" data-guild-owner-name="${esc(owner.name)}"` : "";
-      return `<span class="owner-image guild-banner${size}"><canvas width="20" height="40" role="img" aria-label="${esc(label)}" data-guild-banner="${esc(JSON.stringify(banner))}"${lookup}></canvas></span>`;
+      const canvas = labelled(part("canvas"), label);
+      canvas.width = 20;
+      canvas.height = 40;
+      canvas.setAttribute("role", "img");
+      canvas.dataset.guildBanner = "";
+      bannerDesigns.set(canvas, banner);
+      if (!banner && owner.id) Object.assign(canvas.dataset, {guildOwnerId: owner.id, guildOwnerName: owner.name});
+      return part("span", "owner-image guild-banner" + size, canvas);
     }
     if (owner.type === "PLAYER") return genericPlayer(owner, size, ownerHeadUrl(owner));
-    return `<span class="owner-image${size}"><img src="${assetBase}unowned-stall.svg" alt="Unowned stall" width="82" height="82" decoding="async"></span>`;
+    return part("span", "owner-image" + size, ownerImage("unowned-stall.svg", "Unowned stall"));
   }
   const drawGuildBanner = (canvas, design) => window.EnthusiaGuildBannerRenderer?.draw(canvas, design) || Promise.reject(new Error("banner-renderer-unavailable"));
   let guildDirectoryBanners;
@@ -324,7 +356,7 @@
     return backupGuildBanners;
   }
   async function hydrateGuildBanner(canvas) {
-    const embedded = JSON.parse(canvas.dataset.guildBanner);
+    const embedded = bannerDesigns.get(canvas);
     await drawGuildBanner(canvas, embedded ?? {baseColor: "GRAY", patterns: []});
     canvas.dataset.bannerRendered = "true";
     const ownerId = canvas.dataset.guildOwnerId;
@@ -360,10 +392,13 @@
   const coordinateLabel = location => `X ${location.x}, Y ${location.y}, Z ${location.z}`;
   const coordinateValue = location => `${location.x} ${location.y} ${location.z}`;
   function locationMarkup(location, compact = false) {
-    if (!location || ![location.x, location.y, location.z].every(Number.isFinite)) return `<span class="coordinates unavailable">Coordinates unavailable</span>`;
+    if (!location || ![location.x, location.y, location.z].every(Number.isFinite)) {
+      return part("span", "coordinates unavailable", "Coordinates unavailable");
+    }
     const value = coordinateLabel(location);
-    const copyValue = `${location.x} ${location.y} ${location.z}`;
-    return `<span class="coordinates${compact ? " compact" : ""}"><span>${esc(value)}</span><button class="copy-coordinates" data-copy="${esc(copyValue)}" aria-label="Copy coordinates ${esc(value)}">Copy</button></span>`;
+    const copy = labelled(part("button", "copy-coordinates", "Copy"), "Copy coordinates " + value);
+    copy.dataset.copy = coordinateValue(location);
+    return part("span", compact ? "coordinates compact" : "coordinates", part("span", "", value), copy);
   }
   async function copyText(value, button) {
     try { await navigator.clipboard.writeText(value); }
@@ -402,7 +437,10 @@
   }
   function rentMarkup(stall) {
     const rent = rentState(stall);
-    return `<strong class="rent-countdown ${rent.className}" data-stall-state="${esc(stall.stallState || "")}" data-owner-type="${esc(stall.owner.type)}" data-next-rent="${esc(stall.nextRentAt || "")}" data-grace-ends="${esc(stall.graceEndsAt || "")}">${rent.text}</strong>`;
+    const node = part("strong", "rent-countdown " + rent.className, rent.text);
+    Object.assign(node.dataset, {stallState: stall.stallState || "", ownerType: stall.owner.type,
+      nextRent: stall.nextRentAt || "", graceEnds: stall.graceEndsAt || ""});
+    return node;
   }
   function refreshRentCountdowns() {
     document.querySelectorAll("[data-stall-state]").forEach(node => {
@@ -444,7 +482,9 @@
   function transactionQuantity(amount, itemName, direction, side) {
     const grouped = window.EnthusiaMarketAdapter.formatTransactionQuantity(amount, direction, side);
     const label = `${amount} ${itemName} — ${grouped}`;
-    return `<span class="transaction-quantity" title="${esc(label)}" aria-label="${esc(label)}"><span aria-hidden="true">${esc(grouped)} ${esc(itemName)}</span></span>`;
+    const quantity = labelled(part("span", "transaction-quantity", decorative(part("span", "", grouped + " " + itemName))), label);
+    quantity.title = label;
+    return quantity;
   }
   function transactionLabels(direction) { return direction === "BUY" ? ["YOU PROVIDE", "YOU RECEIVE"] : direction === "TRADE" ? ["YOU RECEIVE", "YOU GIVE"] : ["YOU RECEIVE", "YOU PAY"]; }
   function iconDefinition(item) {
@@ -496,23 +536,39 @@
     }
     return icon;
   }
-  const itemIcon = (item, extraClass = "") => createItemIcon(item, extraClass).outerHTML;
+
   function minecraftText(value, className = "") {
     const text = String(value ?? "");
     const glyph = character => {
       const code = character.codePointAt(0), width = fontManifest?.widths?.[code] || 6;
-      if (!fontManifest || code < 32 || code > 126) return `<span class="mc-fallback">${esc(character)}</span>`;
-      return `<span class="mc-glyph${character === " " ? " space" : ""}" style="--mc-col:${code % 16};--mc-row:${Math.floor(code / 16)};--mc-width:${width}" aria-hidden="true"></span>`;
+      if (!fontManifest || code < 32 || code > 126) return part("span", "mc-fallback", character);
+      const node = decorative(part("span", character === " " ? "mc-glyph space" : "mc-glyph"));
+      node.style.setProperty("--mc-col", code % 16);
+      node.style.setProperty("--mc-row", Math.floor(code / 16));
+      node.style.setProperty("--mc-width", width);
+      return node;
     };
     const words = className.split(/\s+/).includes("identifier") ? text.split(/([_:])/).filter(Boolean) : text.match(/\s+|\S+/g) || [];
-    return `<span class="minecraft-bitmap-text ${className}" style="--mc-font:url('${cssAssetBase}${fontManifest?.texture || "minecraft/vanilla/textures/font/ascii.png"}')" aria-label="${esc(text)}"><span class="mc-text-value" aria-hidden="true">${esc(text)}</span>${words.map(word => /^\s+$/.test(word) ? [...word].map(glyph).join("") : `<span class="mc-word">${[...word].map(glyph).join("")}</span>`).join("")}</span>`;
+    const line = labelled(part("span", "minecraft-bitmap-text " + className, decorative(part("span", "mc-text-value", text))), text);
+    const texture = fontManifest?.texture || "minecraft/vanilla/textures/font/ascii.png";
+    line.style.setProperty("--mc-font", `url('${cssAssetBase}${texture}')`);
+    for (const word of words) {
+      const letters = [...word].map(glyph);
+      if (/^\s+$/.test(word)) line.append(...letters);
+      else line.append(part("span", "mc-word", ...letters));
+    }
+    return line;
   }
   function floatingTooltipMarkup(item) {
     const details = itemMetadata(item), presentation = itemPresentation(item);
-    return `<strong>${minecraftText(presentation.customDisplayName || presentation.baseDisplayName)}</strong>${presentation.customDisplayName ? minecraftText(presentation.baseDisplayName, "muted") : ""}${details.map(detail => minecraftText(detail, "muted")).join("")}`;
+    const label = part("strong", "", minecraftText(presentation.customDisplayName || presentation.baseDisplayName));
+    if (presentation.customDisplayName) details.unshift(presentation.baseDisplayName);
+    return [label, ...details.map(detail => minecraftText(detail, "muted"))];
   }
   function showItemTooltip(anchor, item) {
-    el.itemTooltip.innerHTML = floatingTooltipMarkup(item); el.itemTooltip.hidden = false; el.itemTooltip.style.visibility = "hidden";
+    el.itemTooltip.replaceChildren(...floatingTooltipMarkup(item));
+    el.itemTooltip.hidden = false;
+    el.itemTooltip.style.visibility = "hidden";
     requestAnimationFrame(() => {
       if (el.itemTooltip.hidden) return;
       const margin = 10, anchorRect = anchor.getBoundingClientRect(), tooltipRect = el.itemTooltip.getBoundingClientRect(), viewport = visualViewport;
@@ -539,7 +595,12 @@
   }
   function itemPanel(item, amount, label, shopId, direction, side) {
     const presentation = itemPresentation(item);
-    return `<button class="transaction-side" data-inspect-shop="${shopId}" data-inspect-side="${side}" aria-label="Inspect ${esc(label.toLowerCase())}: ${esc(presentation.baseDisplayName)}"><span class="transaction-label">${label}</span><span class="transaction-item">${itemIcon(item)}<span class="item-copy"><strong class="fit-item-name">${transactionQuantity(amount, presentation.baseDisplayName, direction, side)}</strong></span></span></button>`;
+    const quantity = transactionQuantity(amount, presentation.baseDisplayName, direction, side);
+    const copy = part("span", "item-copy", part("strong", "fit-item-name", quantity));
+    const button = part("button", "transaction-side", part("span", "transaction-label", label),
+      part("span", "transaction-item", createItemIcon(item), copy));
+    Object.assign(button.dataset, {inspectShop: shopId, inspectSide: side});
+    return labelled(button, `Inspect ${label.toLowerCase()}: ${presentation.baseDisplayName}`);
   }
   const textFitObserver = new ResizeObserver(entries => entries.forEach(({target}) => fitItemText(target)));
   const identifierFitObserver = new ResizeObserver(entries => entries.forEach(({target}) => fitIdentifierText(target)));
@@ -723,14 +784,30 @@
     const multipleFloors = building.floors.length > 1;
     el.kicker.textContent = "Market building"; el.title.textContent = building.label; el.summary.textContent = `${building.stallIds.length} stalls · ${totalShops} shops`; el.back.hidden = true;
     const anyMatch = building.stallIds.some(id => state.matching.has(id));
-    el.content.innerHTML = `${anyMatch ? "" : `<p class="filter-empty-notice">No shops in this building match the current filters.</p>`}<div class="building-stall-groups">${[...building.floors].sort((a, b) => a.index - b.index).map(floor => `<section class="stall-group">${multipleFloors ? `<h3>${esc(floor.name)}</h3>` : ""}<div class="stall-card-list">${[...floor.stallIds].sort((left, right) => Number(state.matching.has(right)) - Number(state.matching.has(left)) || C.naturalCompare(left, right)).map(id => stallCard(adapter.getStall(id), state.matching.has(id))).join("")}</div></section>`).join("")}</div>`;
+    const groups = part("div", "building-stall-groups");
+    for (const floor of [...building.floors].sort((a, b) => a.index - b.index)) {
+      const ids = [...floor.stallIds].sort((left, right) =>
+        Number(state.matching.has(right)) - Number(state.matching.has(left)) || C.naturalCompare(left, right));
+      const cards = ids.map(id => stallCard(adapter.getStall(id), state.matching.has(id)));
+      groups.append(part("section", "stall-group", multipleFloors && part("h3", "", floor.name),
+        part("div", "stall-card-list", ...cards)));
+    }
+    el.content.replaceChildren(groups);
+    if (!anyMatch) groups.before(part("p", "filter-empty-notice", "No shops in this building match the current filters."));
     hydrateOwnerVisuals(el.content);
     el.content.querySelectorAll("[data-stall]").forEach(node => node.onclick = () => openStall(adapter.getStall(node.dataset.stall), building));
   }
   function stallCard(stall, matches = true) {
     const stock = stall.shops.reduce((sum, shop) => sum + shop.stockCount, 0);
     const categories = [...new Set(stall.shops.map(shop => ({ SELL: "Selling", BUY: "Buying", TRADE: "Trading" })[shop.direction]))].join(" · ") || "No shops listed";
-    return `<button class="stall-card${matches ? "" : " filter-unmatched"}" data-stall="${stall.id}">${ownerVisual(stall.owner)}<span class="stall-card-copy"><span class="stall-number">${displayStall(stall.id)}</span><strong>${esc(stall.owner.name)}</strong><small>${ownerType(stall.owner)} · ${stall.shops.length} shop${stall.shops.length === 1 ? "" : "s"}</small><small>${categories}</small>${matches ? "" : `<small class="filter-no-match">No shops in this stall match the current filters.</small>`}</span><span class="stock-line">${stock > 0 ? "In stock" : "No stock"}</span></button>`;
+    const count = stall.shops.length;
+    const copy = part("span", "stall-card-copy", part("span", "stall-number", displayStall(stall.id)),
+      part("strong", "", stall.owner.name), part("small", "", `${ownerType(stall.owner)} · ${count} shop${count === 1 ? "" : "s"}`),
+      part("small", "", categories), !matches && part("small", "filter-no-match", "No shops in this stall match the current filters."));
+    const button = part("button", matches ? "stall-card" : "stall-card filter-unmatched", ownerVisual(stall.owner), copy,
+      part("span", "stock-line", stock > 0 ? "In stock" : "No stock"));
+    button.dataset.stall = stall.id;
+    return button;
   }
   function ownershipDuration(date) {
     if (!date) return "Not currently owned";
@@ -747,15 +824,32 @@
     el.kicker.textContent = `${building.label} · ${floor?.name || C.floorName(stall.floor)}`; el.title.textContent = displayStall(stall.id);
     el.summary.textContent = stall.owner.type === "NONE" ? "Available market stall" : `${ownerType(stall.owner)} owned · ${stall.shops.length} shops`;
     el.back.hidden = !fromBuilding || building.stallIds.length === 1;
-    const members = stall.members.length ? `<section class="member-list"><h3>Members</h3><p>${stall.members.map(esc).join(" · ")}</p></section>` : "";
-    const orderedShops = stall.shops.map((shop, index) => ({shop, index})).sort((left, right) => Number(right.shop.stockCount > 0) - Number(left.shop.stockCount > 0) || left.index - right.index).map(entry => entry.shop);
-    el.content.innerHTML = `<div class="stall-hero">${ownerVisual(stall.owner, true)}<div><p class="eyebrow">${stall.owner.type === "NONE" ? "Available" : "Current owner"}</p><h3>${esc(stall.owner.name)}</h3><p>${stall.ownerSince ? `Owned for ${ownershipDuration(stall.ownerSince)} · since ${new Date(stall.ownerSince).toLocaleDateString()}` : "Ready to rent"}</p></div></div>${locationMarkup(stall.location)}<div class="detail-grid"><div><small>Rent remaining</small>${rentMarkup(stall)}</div><div><small>Members</small><strong>${stall.members.length}</strong></div><div><small>Shops</small><strong>${stall.shops.length}</strong></div></div>${members}<h3>Shops</h3><div class="shop-list">${orderedShops.length ? orderedShops.map(shop => shopCard(shop, shop.id === shopId)).join("") : `<div class="shop-card empty"><strong>This stall is ready for its next shop.</strong><small>Ownership and live shop data will appear here.</small></div>`}</div>`;
+    renderStallContents(stall, shopId);
     hydrateOwnerVisuals(el.content);
     state.mobileStack = [...state.mobileStack.filter(entry => entry.type !== "stall"), {type: "stall", id: stall.id}]; showDrawer(); bindDrawerActions();
     if (shopId) requestAnimationFrame(() => el.content.querySelector(".shop-card.highlight")?.scrollIntoView({ block: "center" }));
   }
 
-  // Extra data (a price verdict) can add a badge to a shop card. It arrives as {kind, text}, never as markup.
+  function renderStallContents(stall, shopId) {
+    const since = stall.ownerSince
+      ? `Owned for ${ownershipDuration(stall.ownerSince)} · since ${new Date(stall.ownerSince).toLocaleDateString()}`
+      : "Ready to rent";
+    const hero = part("div", "stall-hero", ownerVisual(stall.owner, true), part("div", "",
+      part("p", "eyebrow", stall.owner.type === "NONE" ? "Available" : "Current owner"),
+      part("h3", "", stall.owner.name), part("p", "", since)));
+    const detail = (label, value) => part("div", "", part("small", "", label), value);
+    const grid = part("div", "detail-grid", detail("Rent remaining", rentMarkup(stall)),
+      detail("Members", part("strong", "", stall.members.length)), detail("Shops", part("strong", "", stall.shops.length)));
+    const list = part("div", "shop-list");
+    const ordered = [...stall.shops].sort((a, b) => Number(b.stockCount > 0) - Number(a.stockCount > 0));
+    for (const shop of ordered) list.append(shopCard(shop, shop.id === shopId));
+    if (!ordered.length) list.append(part("div", "shop-card empty",
+      part("strong", "", "This stall is ready for its next shop."), part("small", "", "Ownership and live shop data will appear here.")));
+    el.content.replaceChildren(hero, locationMarkup(stall.location), grid);
+    if (stall.members.length) el.content.append(part("section", "member-list",
+      part("h3", "", "Members"), part("p", "", stall.members.join(" · "))));
+    el.content.append(part("h3", "", "Shops"), list);
+  }
   const PRICE_BADGE_KINDS = new Set(["cheap", "fair", "pricey"]);
   function hydratePriceBadges(container) {
     container.querySelectorAll('.shop-card[data-shop]').forEach(card => {
@@ -772,7 +866,22 @@
   function shopCard(shop, highlight) {
     const labels = transactionLabels(shop.direction), action = { SELL: "Selling", BUY: "Buying", TRADE: "Trading" }[shop.direction];
     const out = shop.stockCount <= 0;
-    return `<article class="shop-card${highlight ? " highlight" : ""}${out ? " out-of-stock" : ""}" data-shop="${shop.id}" tabindex="0" role="button" aria-label="Inspect ${action.toLowerCase()} shop by ${esc(shop.owner.name)}"><header><span class="direction">${action}</span><small>Shop by <strong title="${esc(shop.owner.name)}">${esc(shop.owner.name)}</strong></small></header>${out ? `<strong class="stock-badge">Out of stock</strong>` : ""}<div class="transaction-grid">${itemPanel(shop.sellItem, shop.sellAmount, labels[0], shop.id, shop.direction, "sellItem")}<span class="transaction-arrow" aria-hidden="true">⇄</span>${itemPanel(shop.costItem, shop.costAmount, labels[1], shop.id, shop.direction, "costItem")}</div><footer><span>${shop.stockCount} in stock · ${shop.availableTrades} trades available</span>${locationMarkup(shop.interaction, true)}</footer></article>`;
+    const owner = part("strong", "", shop.owner.name);
+    owner.title = shop.owner.name;
+    const card = part("article", "shop-card", part("header", "", part("span", "direction", action),
+      part("small", "", "Shop by ", owner)), out && part("strong", "stock-badge", "Out of stock"),
+      part("div", "transaction-grid",
+        itemPanel(shop.sellItem, shop.sellAmount, labels[0], shop.id, shop.direction, "sellItem"),
+        decorative(part("span", "transaction-arrow", "⇄")),
+        itemPanel(shop.costItem, shop.costAmount, labels[1], shop.id, shop.direction, "costItem")),
+      part("footer", "", part("span", "", `${shop.stockCount} in stock · ${shop.availableTrades} trades available`),
+        locationMarkup(shop.interaction, true)));
+    card.classList.toggle("highlight", highlight);
+    card.classList.toggle("out-of-stock", out);
+    card.dataset.shop = shop.id;
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    return labelled(card, `Inspect ${action.toLowerCase()} shop by ${shop.owner.name}`);
   }
   function bindDrawerActions() {
     hydratePriceBadges(el.content);
@@ -825,7 +934,12 @@
   function inspectorItemDetails(item) {
     const metadata = itemMetadata(item), presentation = itemPresentation(item);
     const heading = presentation.customDisplayName || presentation.baseDisplayName;
-    return `<section class="minecraft-tooltip"><div class="inspected-item">${itemIcon(item, "large")}<div><h3 class="fit-inspector-heading">${minecraftText(heading)}</h3>${presentation.customDisplayName ? `<p>${minecraftText(presentation.baseDisplayName, "muted")}</p>` : ""}</div></div>${metadata.length ? `<ul>${metadata.map(detail => `<li>${minecraftText(detail, "muted")}</li>`).join("")}</ul>` : ""}<code>${minecraftText(`minecraft:${item.material.toLowerCase()}`, "identifier")}</code></section>`;
+    const title = part("div", "", part("h3", "fit-inspector-heading", minecraftText(heading)));
+    if (presentation.customDisplayName) title.append(part("p", "", minecraftText(presentation.baseDisplayName, "muted")));
+    const tooltip = part("section", "minecraft-tooltip", part("div", "inspected-item", createItemIcon(item, "large"), title));
+    if (metadata.length) tooltip.append(part("ul", "", ...metadata.map(detail => part("li", "", minecraftText(detail, "muted")))));
+    tooltip.append(part("code", "", minecraftText("minecraft:" + item.material.toLowerCase(), "identifier")));
+    return tooltip;
   }
   const canvasImageCache = new Map();
   const canonicalRasterCache = new Map();
@@ -847,7 +961,9 @@
     context.putImageData(pixels, 0, 0); return canvas;
   }
   function canonicalRasterKey(item, includeGlint) {
-    return JSON.stringify([item.material, item.metadata?.potion, item.metadata?.armorTrim, item.metadata?.enchantments, item.metadata?.storedEnchantments, item.metadata?.glintOverride, includeGlint]);
+    const {potion, armorTrim} = item.metadata || {};
+    // Only scalar inputs used when painting the canvas belong in its key.
+    return JSON.stringify([item.material, potion?.id, potion?.color, armorTrim?.material, Boolean(includeGlint && hasGlint(item))]);
   }
   async function canonicalItemRaster(item, includeGlint = false) {
     const key = canonicalRasterKey(item, includeGlint);
@@ -931,19 +1047,77 @@
     if (item) requestAnimationFrame(() => renderShulkerCanvas(canvas, item));
   }));
   addEventListener("resize", () => activeShulkerCanvases.forEach(canvas => { const item = shulkerRenderState.get(canvas); if (item && canvas.isConnected) renderShulkerCanvas(canvas, item); else activeShulkerCanvases.delete(canvas); }), {passive:true});
-  function containerMarkup(entry) {
-    const { item, context } = entry, container = item.metadata?.container;
-    if (!container) return "";
-    if (container.type === "SHULKER") {
-      const slots = new Map(container.contents.map(value => [value.slot, value.item]));
-      return `<section class="container-inspection"><h3>${esc(itemPresentation(item).baseDisplayName)} contents</h3><div class="shulker-frame" data-shulker-color="${esc(item.metadata?.shulkerColor || "Natural")}"><div class="minecraft-shulker-window"><canvas class="shulker-visual" width="176" height="76" aria-hidden="true"></canvas><div class="shulker-item-grid" aria-hidden="true">${Array.from({length:27},(_,slot)=>{const child=slots.get(slot);return `<span class="shulker-item-cell">${child?`${itemIcon(child)}${child.amount>1?`<span class="shulker-stack-count">${minecraftText(child.amount)}</span>`:""}`:""}</span>`}).join("")}</div><div class="shulker-slot-grid">${Array.from({ length: 27 }, (_, slot) => {
-        const child = slots.get(slot), focused = child && context?.focusMaterial === child.material;
-        return `<button class="minecraft-slot${focused ? " focused-match" : ""}" data-container-slot="${slot}" ${child ? "" : "disabled"} aria-label="${child ? `${child.amount} ${esc(publicItemName(child.displayName))}` : "Empty slot"}"></button>`;
-      }).join("")}</div></div></div></section>`;
+  function stackContents(child, countClass) {
+    const nodes = [createItemIcon(child)];
+    if (child.amount > 1) nodes.push(part("span", countClass, minecraftText(child.amount)));
+    return nodes;
+  }
+  function slotLabel(child) {
+    return child ? `${child.amount} ${publicItemName(child.displayName)}` : "Empty slot";
+  }
+  function shulkerFrame(item, context) {
+    const slots = new Map(item.metadata.container.contents.map(value => [value.slot, value.item]));
+    const canvas = decorative(part("canvas", "shulker-visual"));
+    canvas.width = 176;
+    canvas.height = 76;
+    const items = decorative(part("div", "shulker-item-grid"));
+    const buttons = part("div", "shulker-slot-grid");
+    for (let slot = 0; slot < 27; slot++) {
+      const child = slots.get(slot);
+      const cell = part("span", "shulker-item-cell");
+      const button = labelled(part("button", "minecraft-slot"), slotLabel(child));
+      button.dataset.containerSlot = slot;
+      button.disabled = !child;
+      if (child) {
+        cell.append(...stackContents(child, "shulker-stack-count"));
+        button.classList.toggle("focused-match", context?.focusMaterial === child.material);
+      }
+      items.append(cell);
+      buttons.append(button);
     }
+    const frame = part("div", "shulker-frame", part("div", "minecraft-shulker-window", canvas, items, buttons));
+    frame.dataset.shulkerColor = item.metadata.shulkerColor || "Natural";
+    return frame;
+  }
+  function bundleTooltip(item, context) {
+    const {container, customName} = item.metadata;
     const maximum = Math.max(1, container.capacityMax || 64), used = Math.max(0, container.capacityUsed || 0);
     const full = used >= maximum;
-    return `<section class="container-inspection bundle-inspection"><h3>${esc(itemPresentation(item).baseDisplayName)} contents</h3><div class="minecraft-bundle-tooltip"><div class="bundle-title">${minecraftText(publicItemName(item.metadata?.customName || "Bundle"))}</div><div class="bundle-item-grid">${container.contents.map((value, index) => { const child = value.item, focused = context?.focusMaterial === child.material; return `<button class="bundle-slot${focused ? " focused-match" : ""}" style="--bundle-slot:url('${cssAssetBase}${iconManifest.gui.bundleSlot}')" data-container-index="${index}" aria-label="${child.amount} ${esc(publicItemName(child.displayName))}">${itemIcon(child)}${child.amount > 1 ? `<span class="stack-count">${minecraftText(child.amount)}</span>` : ""}</button>`; }).join("")}</div><div class="bundle-capacity-label">${minecraftText(full ? "Full!" : `${used}/${maximum}`)}</div><div class="bundle-capacity${full ? " full" : ""}" aria-label="${used} of ${maximum} bundle capacity used" style="--bundle-border:url('${cssAssetBase}${iconManifest.gui.bundleBorder}');--bundle-fill:url('${cssAssetBase}${full ? iconManifest.gui.bundleFull : iconManifest.gui.bundleFill}')"><span style="width:${Math.min(100, used / maximum * 100)}%"></span></div></div></section>`;
+    const texture = file => `url('${cssAssetBase}${file}')`;
+    const grid = part("div", "bundle-item-grid");
+    container.contents.forEach(({item: child}, index) => {
+      const button = labelled(part("button", "bundle-slot", ...stackContents(child, "stack-count")), slotLabel(child));
+      button.classList.toggle("focused-match", context?.focusMaterial === child.material);
+      button.style.setProperty("--bundle-slot", texture(iconManifest.gui.bundleSlot));
+      button.dataset.containerIndex = index;
+      grid.append(button);
+    });
+    const fill = part("span");
+    fill.style.width = Math.min(100, used / maximum * 100) + "%";
+    const bar = labelled(part("div", full ? "bundle-capacity full" : "bundle-capacity", fill),
+      `${used} of ${maximum} bundle capacity used`);
+    bar.style.setProperty("--bundle-border", texture(iconManifest.gui.bundleBorder));
+    bar.style.setProperty("--bundle-fill", texture(full ? iconManifest.gui.bundleFull : iconManifest.gui.bundleFill));
+    return part("div", "minecraft-bundle-tooltip",
+      part("div", "bundle-title", minecraftText(publicItemName(customName || "Bundle"))), grid,
+      part("div", "bundle-capacity-label", minecraftText(full ? "Full!" : `${used}/${maximum}`)), bar);
+  }
+  function containerMarkup({item, context}) {
+    const container = item.metadata?.container;
+    if (!container) return document.createDocumentFragment();
+    const shulker = container.type === "SHULKER";
+    return part("section", shulker ? "container-inspection" : "container-inspection bundle-inspection",
+      part("h3", "", itemPresentation(item).baseDisplayName + " contents"),
+      shulker ? shulkerFrame(item, context) : bundleTooltip(item, context));
+  }
+  function inspectorTab(entry, side, label, amount) {
+    const item = entry.shop[side];
+    const quantity = transactionQuantity(amount, itemPresentation(item).baseDisplayName, entry.shop.direction, side);
+    const button = part("button", "", part("span", "transaction-tab-label", label),
+      createItemIcon(item), part("strong", "", quantity));
+    button.classList.toggle("active", entry.side === side && state.inspectorHistory.length === 1);
+    button.dataset.inspectorSide = side;
+    return button;
   }
   function renderInspector() {
     const entry = state.inspectorHistory.at(-1), { shop, item } = entry;
@@ -952,8 +1126,14 @@
     const presentation = itemPresentation(item);
     el.inspectorKicker.textContent = `${action} · ${entry.role}`; el.inspectorTitle.textContent = "Item details";
     const backLabel = state.inspectorHistory.length > 1 ? `Back to ${publicItemName(state.inspectorHistory.at(-2).item.displayName)}` : state.searchReturn ? "Back to search results" : "Back to stall";
-    const sellPresentation = itemPresentation(shop.sellItem), costPresentation = itemPresentation(shop.costItem);
-    el.inspectorContent.innerHTML = `<button class="inspector-back mobile-navigation-back" type="button">← ${esc(backLabel)}</button><section class="inspector-shop-context"><span>Shop by <strong>${esc(shop.owner.name)}</strong></span>${locationMarkup(shop.interaction, true)}</section><div class="inspector-transaction-tabs"><button class="${entry.side === "sellItem" && state.inspectorHistory.length === 1 ? "active" : ""}" data-inspector-side="sellItem"><span class="transaction-tab-label">${labels[0]}</span>${itemIcon(shop.sellItem)}<strong>${transactionQuantity(shop.sellAmount, sellPresentation.baseDisplayName, shop.direction, "sellItem")}</strong></button><button class="${entry.side === "costItem" && state.inspectorHistory.length === 1 ? "active" : ""}" data-inspector-side="costItem"><span class="transaction-tab-label">${labels[1]}</span>${itemIcon(shop.costItem)}<strong>${transactionQuantity(shop.costAmount, costPresentation.baseDisplayName, shop.direction, "costItem")}</strong></button></div>${inspectorItemDetails(item)}${containerMarkup(entry)}`;
+    const back = part("button", "inspector-back mobile-navigation-back", "← " + backLabel);
+    back.type = "button";
+    el.inspectorContent.replaceChildren(back,
+      part("section", "inspector-shop-context", part("span", "", "Shop by ", part("strong", "", shop.owner.name)),
+        locationMarkup(shop.interaction, true)),
+      part("div", "inspector-transaction-tabs", inspectorTab(entry, "sellItem", labels[0], shop.sellAmount),
+        inspectorTab(entry, "costItem", labels[1], shop.costAmount)),
+      inspectorItemDetails(item), containerMarkup(entry));
     bindCopy(el.inspectorContent);
     observeItemText(el.inspectorContent);
     const shulkerCanvas = el.inspectorContent.querySelector(".shulker-visual");
@@ -1075,21 +1255,50 @@
     if (isMobile()) showMobileResults();
     return shops;
   }
+  function resultSummary(shop) {
+    const {item, contained, side, containerPath = []} = shop.match;
+    const {baseDisplayName, variantSummary} = itemPresentation(item);
+    const amount = side === "costItem" ? shop.costAmount : shop.sellAmount;
+    const primary = contained ? `${item.amount}× ${baseDisplayName}` : transactionQuantity(amount, baseDisplayName, shop.direction, side);
+    const summary = part("span", "", part("strong", "", primary));
+    if (variantSummary) {
+      const variant = part("small", "variant-summary", variantSummary);
+      variant.title = variantSummary;
+      summary.append(variant);
+    }
+    if (contained) {
+      const path = containerPath.map(container => publicItemName(container.displayName)).join(" › ");
+      summary.append(part("small", "contained-match", "Inside " + (path || publicItemName(shop.match.container.displayName))));
+    }
+    if (shop.stockCount <= 0) summary.append(part("strong", "stock-badge", "Out of stock"));
+    const action = {SELL: "Selling", BUY: "Buying", TRADE: "Trading"}[shop.direction];
+    summary.append(part("small", "", [action, displayStall(shop.stall.id), buildingNumber(shop.stall.buildingId),
+      C.floorName(shop.stall.floor)].join(" · ")));
+    return summary;
+  }
+  function resultCard(shop, index) {
+    const match = shop.match;
+    const leadingItem = match.contained ? match.containerPath?.[0] || match.container : match.item;
+    const button = part("button", "result-main", createItemIcon(leadingItem), resultSummary(shop));
+    button.dataset.resultIndex = index;
+    const owner = part("div", "result-owner", ownerVisual(shop.stall.owner),
+      part("span", "", part("small", "", "Stall owner"), part("strong", "", shop.stall.owner.name)));
+    const card = part("article", "result-card", button, owner, locationMarkup(shop.interaction, true));
+    card.classList.toggle("out-of-stock", shop.stockCount <= 0);
+    return card;
+  }
   function renderResults(query, shops) {
-    if (!query) { el.resultsContent.innerHTML = `<div class="empty-results validation-message"><h2>Enter an item to search</h2><p>Type at least one character, then press Search.</p></div>`; return; }
+    if (!query) {
+      el.resultsContent.replaceChildren(part("div", "empty-results validation-message",
+        part("h2", "", "Enter an item to search"), part("p", "", "Type at least one character, then press Search.")));
+      return;
+    }
     const resolvedQuery = window.EnthusiaMarketAdapter.normalizeQuery(query);
     const displayQuery = resolvedQuery.replace(/\b\w/g, value => value.toUpperCase());
-    const heading = shops.length ? `${shops.length} result${shops.length === 1 ? "" : "s"} for “${esc(displayQuery)}”` : `No current listings for ${esc(displayQuery)}`;
-    el.resultsContent.innerHTML = `<p class="eyebrow">Item results</p><h2>${heading}</h2>${shops.length ? `<div class="result-list">${shops.map((shop, index) => {
-      const item = shop.match.item, containerPath = shop.match.containerPath || [], leadingItem = shop.match.contained ? containerPath[0] || shop.match.container : item;
-      const inside = shop.match.contained ? `<small class="contained-match">Inside ${containerPath.map(container => esc(publicItemName(container.displayName))).join(" › ") || esc(publicItemName(shop.match.container.displayName))}</small>` : "";
-      const presentation = itemPresentation(item);
-      const transactionAmount = shop.match.side === "costItem" ? shop.costAmount : shop.sellAmount;
-      const primary = shop.match.contained ? `${item.amount}× ${esc(presentation.baseDisplayName)}` : transactionQuantity(transactionAmount, presentation.baseDisplayName, shop.direction, shop.match.side);
-      const secondary = presentation.variantSummary ? `<small class="variant-summary" title="${esc(presentation.variantSummary)}">${esc(presentation.variantSummary)}</small>` : "";
-      const out = shop.stockCount <= 0;
-      return `<article class="result-card${out ? " out-of-stock" : ""}"><button class="result-main" data-result-index="${index}">${itemIcon(leadingItem)}<span><strong>${primary}</strong>${secondary}${inside}${out ? `<strong class="stock-badge">Out of stock</strong>` : ""}<small>${{ SELL: "Selling", BUY: "Buying", TRADE: "Trading" }[shop.direction]} · ${displayStall(shop.stall.id)} · ${buildingNumber(shop.stall.buildingId)} · ${C.floorName(shop.stall.floor)}</small></span></button><div class="result-owner">${ownerVisual(shop.stall.owner)}<span><small>Stall owner</small><strong>${esc(shop.stall.owner.name)}</strong></span></div>${locationMarkup(shop.interaction, true)}</article>`;
-    }).join("")}</div>` : `<p class="no-results-copy">Try another item, variant, or material name.</p>`}`;
+    const heading = shops.length ? `${shops.length} result${shops.length === 1 ? "" : "s"} for “${displayQuery}”` : `No current listings for ${displayQuery}`;
+    const results = shops.length ? part("div", "result-list", ...shops.map(resultCard))
+      : part("p", "no-results-copy", "Try another item, variant, or material name.");
+    el.resultsContent.replaceChildren(part("p", "eyebrow", "Item results"), part("h2", "", heading), results);
     el.resultsContent.querySelectorAll("[data-result-index]").forEach(button => button.onclick = () => {
       const shop = shops[Number(button.dataset.resultIndex)], stall = shop.stall;
       state.searchReturn = isMobile(); clearCollapsedContext(); hideMobileResults(); clearFilters(); focusBuilding(stall.buildingId); openStall(stall, null, shop.id); openInspector(shop.id, shop.match.side, shop.match);
@@ -1242,7 +1451,7 @@
   if (snapshot) adapter.replaceSnapshot(snapshot);
   window.__MARKET_TEST__ = {
     layout, adapter, marketClient, hitBuilding, screenWorld, openBuilding, openStall, openInspector, closeInspector, closeDrawer,
-    executeSearch, applyFilters, clearFilters, focusBuilding, rentState, transactionLabels, itemMetadata, itemIcon,
+    executeSearch, applyFilters, clearFilters, focusBuilding, rentState, transactionLabels, itemMetadata, itemIcon: createItemIcon,
     minecraftText, drawMinecraftText, canonicalItemRaster, renderShulkerCanvas, matchesRentFilter, showItemTooltip, hideItemTooltip, showMobileResults, hideMobileResults, buildingNumber, refreshMarketUi,
     ownerVisual, ownerHeadUrl, hydrateOwnerVisuals, drawGuildBanner,
     get snapshot() { return snapshot; }, get state() { return state; }, counts: { buildings: layout.buildings.length, stalls: layout.stalls.length }, drawerMode: () => state.drawerMode
