@@ -1,4 +1,4 @@
-import { nextKothSlots } from './koth-calendar.js';
+import { nextKothSlots, kothEntries } from './koth-calendar.js?v=sync1';
 import { el } from './community-dom.js';
 
 const periods = { upcoming:'Upcoming', active:'Active', past:'Past' };
@@ -22,6 +22,9 @@ const missing = [];
 
 function feedStatus() {
   const notices = [];
+  if (delayed) notices.push('KOTH updates are delayed. Check /koth in-game.');
+  const latest = koth.find(row=>row.period==='past');
+  if (period === 'upcoming' && latest) notices.push(['Latest WinterFell match',latest.label,latest.summary,latest.date.toLocaleString()].filter(Boolean).join(' · '));
   if (period === 'upcoming' && unpublished.has('Event schedule')) {
     notices.push('Other server event times haven’t been posted yet.');
   }
@@ -60,7 +63,7 @@ function renderMonth(rows) {
   }
 }
 function render(selectMonth=false) {
-  const rows = entries.filter(row=>row.period===period);
+  const rows = entries.concat(koth.filter(row=>row.period!=='active' || Date.now()-row.date<=300000)).filter(row=>row.period===period);
   if (period === 'upcoming') rows.push(...nextKothSlots(new Date()));
   rows.sort((a,b)=>{
     if (!a.date || !b.date) return Number(!!b.date)-Number(!!a.date);
@@ -126,7 +129,27 @@ for(const button of document.querySelectorAll('[data-period]')) button.addEventL
 for(const button of document.querySelectorAll('[data-month]')) button.addEventListener('click',()=>{
   month.setMonth(month.getMonth()+Number(button.dataset.month));render();
 });
+let koth = [];
+let delayed = false;
+let refreshing = false;
+async function refreshKoth() {
+  if (refreshing || document.hidden) return;
+  refreshing = true;
+  try {
+    const data = await json('/api/events/koth');
+    const rows = kothEntries(data.matches,new Date());
+    if (!data.stale || rows.length) koth = rows;
+    delayed = data.stale;
+  } catch {
+    delayed = true;
+  } finally {
+    refreshing = false;
+    render();
+  }
+}
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && period === 'upcoming') render();
+  if (!document.hidden) refreshKoth();
 });
+setInterval(refreshKoth,60000);
 load();
+refreshKoth();

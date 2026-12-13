@@ -29,3 +29,19 @@ export function nextKothSlots(now) {
   }
   return [...next.values()];
 }
+
+const labels = {active:'In progress', won:'Result', cancelled:'Cancelled', 'no-winner':'Ended without a winner'};
+export function kothEntries(matches, now) {
+  const rows = [];
+  for (const match of matches) {
+    const date = new Date(match.at);
+    const live = match.status === 'active';
+    if (!Object.hasOwn(labels,match.status) || !Number.isFinite(date.valueOf())) continue;
+    // Live edits arrive every minute. Never extend an interrupted feed indefinitely.
+    if (live && now-date > 5*60000) continue;
+    rows.push({id:'koth-'+match.id, date, timed:true, period:live?'active':'past',
+      title:'King of the Hill · WinterFell', label:labels[match.status],
+      summary:match.status==='won' ? 'Captured by '+match.winner : ''});
+  }
+  return rows;
+}
