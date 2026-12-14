@@ -1,6 +1,6 @@
 const categories=new Map([
   ['COMMUNITY_BUILDS','Builds'],['MAPART','Mapart'],['PVP','Fights'],
-  ['BETA_1','Moments'],['BETA_2','Moments'],['BETA_3','Moments'],
+  ['BETA_1','Moments'],['BETA_2','Moments'],['BETA_3','Moments']
 ]);
 
 function publicImage(item){
@@ -17,6 +17,6 @@ export async function readGallery(request=fetch){
     title:item.title,
     url:item.imageUrl,
     caption:[item.description,item.submitterDisplayName && 'Shared by '+item.submitterDisplayName].filter(Boolean).join(' · '),
-    filter:'Community '+categories.get(item.category),
+    filter:'Community '+categories.get(item.category)
   }));
 }
