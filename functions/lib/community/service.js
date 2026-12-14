@@ -190,6 +190,10 @@ async function stallOfTheWeek(db, category) {
     200, {'cache-control':'no-store'});
 }
 
+function rankedStalls(totals){
+  const rows=totals.filter(row=>row.stall).slice(0,50);
+  return {results:rows.map(({stall,gold,quantity})=>({name:stall,gold,quantity,stalls:1}))};
+}
 async function priceHistory(db,url,priceStart,priceEnd){
   if(!url.searchParams.get('item'))return {results:[]};
   return db.prepare(`SELECT substr(occurred_at,1,10) AS day,item,SUM(gold)/SUM(quantity) AS price,SUM(quantity) AS quantity FROM market_sales WHERE occurred_at>=? AND occurred_at<=? AND item=? GROUP BY day,item ORDER BY day`).bind(priceStart,priceEnd,url.searchParams.get('item')??'').all();
@@ -206,7 +210,8 @@ async function insights(db,url){
   const now=Date.now(), before=days=>new Date(now-days*86400000).toISOString();
   const priceStart=before(30), priceEnd=new Date(now).toISOString();
   if(view==='history')return json({history:(await priceHistory(db,url,priceStart,priceEnd)).results});
-  const leaders=await db.prepare(`SELECT ${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM market_sales WHERE occurred_at>=? AND occurred_at<? AND ${mode}<>'' GROUP BY ${mode} ORDER BY gold DESC,${mode} ASC LIMIT 50`).bind(start,end).all();
+  const stallTotals=await db.prepare(`SELECT stall,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(*) AS recorded,COUNT(NULLIF(${mode},'')) AS attributed FROM market_sales WHERE occurred_at>=? AND occurred_at<? GROUP BY stall ORDER BY gold DESC,stall ASC`).bind(start,end).all();
+  const leaders=mode==='stall' ? rankedStalls(stallTotals.results) : await db.prepare(`SELECT ${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM market_sales WHERE occurred_at>=? AND occurred_at<? AND ${mode}<>'' GROUP BY ${mode} ORDER BY gold DESC,${mode} ASC LIMIT 50`).bind(start,end).all();
   const prices=await db.prepare(`SELECT item,SUM(gold)/SUM(quantity) AS price,SUM(quantity) AS quantity,COUNT(*) AS trades,MAX(occurred_at) AS lastSale,
     COUNT(DISTINCT substr(occurred_at,1,10)) AS recordedDays,
     (SUM(gold) FILTER (WHERE occurred_at>=?3)) / (SUM(quantity) FILTER (WHERE occurred_at>=?3)) AS latestDay,
@@ -216,13 +221,13 @@ async function insights(db,url){
   const previous=await db.prepare(`SELECT item,SUM(gold)/SUM(quantity) AS price FROM market_sales WHERE occurred_at>=? AND occurred_at<? GROUP BY item`).bind(before(60),priceStart).all();
   const older=new Map(previous.results.map(v=>[v.item,v.price]));
   const history=await priceHistory(db,url,priceStart,priceEnd);
-  const weeks=await db.prepare(`SELECT DISTINCT ${easternWeekSql} AS week FROM market_sales ORDER BY week DESC LIMIT 52`).all();
-  const recent=await db.prepare('SELECT MAX(occurred_at) AS updatedAt,COUNT(*) AS sales FROM market_sales').first();
+  const weeks=await db.prepare(`SELECT ${easternWeekSql} AS week, SUM(COUNT(*)) OVER () AS sales,
+    MAX(MAX(occurred_at)) OVER () AS updatedAt FROM market_sales GROUP BY week ORDER BY week DESC LIMIT 52`).all();
+  const recent=weeks.results[0]??{updatedAt:null,sales:0};
   const coverageComplete=salesCoverageComplete;
   const hall=await db.prepare(`SELECT ${easternWeekSql} AS week,${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM market_sales WHERE ${mode}<>'' GROUP BY week,${mode} ORDER BY week DESC,gold DESC,${mode} ASC LIMIT 1000`).all();
   const topWeeks=topFiveByWeek(hall.results);
   const selected=start.slice(0,10),streaks=consecutiveTopWeeks(leaders.results,topWeeks,start);
-  const stallTotals=await db.prepare(`SELECT stall,SUM(gold) AS gold,COUNT(*) AS recorded,COUNT(NULLIF(${mode},'')) AS attributed FROM market_sales WHERE occurred_at>=? AND occurred_at<? GROUP BY stall`).bind(start,end).all();
   const recordedSales=stallTotals.results.reduce((sum,row)=>sum+row.recorded,0);
   const attributedSales=stallTotals.results.reduce((sum,row)=>sum+row.attributed,0);
   const priceChanges=prices.results.map(({latestDay,previousDay,...record})=>({...record,

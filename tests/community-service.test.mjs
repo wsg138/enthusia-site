@@ -715,6 +715,9 @@ test('Market charts read only one item and default summaries reuse recorded prev
     add.run('ranked','stall1','Guild','stone',1,5,new Date(Date.now()-1).toISOString());
     add.run('unknown','','Guild','stone',1,5,new Date(Date.now()-1).toISOString());
     const summary=await (await get()).json();
+    assert.equal(reads,6); // One chart lookup and five summary queries.
+    assert.equal(summary.sales,3);
+    assert.equal(summary.leaders[0].quantity,1);
     assert.equal(summary.recordedSales,2);
     assert.equal(summary.attributedSales,1);
     assert.equal(summary.previousLeaders[0].name,'stall2');
