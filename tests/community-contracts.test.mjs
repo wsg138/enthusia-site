@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { publicRecord, validateRecord, projectSnapshot, validateSale, pollOpen, verifyProducer } from '../functions/lib/community/contracts.js';
@@ -7,6 +8,13 @@ test('public content strips drafts, actor identity and private metadata', () => 
   const row = publicRecord({status:'published',slug:'test',kind:'news',title:'News',body:'safe',revision:1,editor:'secret',payload:'{"ip":"private"}'});
   assert.equal(JSON.stringify(row).includes('secret'), false);
   assert.equal(JSON.stringify(row).includes('private'), false);
+});
+test('current player guidance advertises Java 26.4 support', () => {
+  for (const file of ['index.html','join.html','assets/site-config.js','roadmap.html']) {
+    const text = readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
+    assert.ok(text.includes('Java 26.4'),file);
+    assert.ok(!text.includes('26.3'),file);
+  }
 });
 test('the public Roadmap corrects the old live Minecraft version without masking later edits', () => {
   const record = {
@@ -19,7 +27,8 @@ test('the public Roadmap corrects the old live Minecraft version without masking
     revision: 4,
   };
   const updated = publicRecord(record);
-  assert.equal(updated.title, 'Minecraft 26.3');
+  assert.equal(updated.title, 'Minecraft 26.4');
+  assert.match(updated.body, /Java 26\.4/);
   assert.match(updated.body, /new biome and structures.*100,000 blocks.*Overworld/);
   assert.equal(updated.slug, record.slug);
   assert.deepEqual(updated.tags, record.tags);

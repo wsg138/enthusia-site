@@ -235,7 +235,7 @@ window.ENTHUSIA = {
         answer: [
           {
             type: "text",
-            value: "The main server version is 26.3, and any version 1.17 or above can join. The server updates toward the newest Minecraft version over time."
+            value: "Enthusia supports Minecraft Java 26.4. Players on Java 1.17 and newer can join."
           }
         ]
       },

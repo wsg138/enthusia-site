@@ -58,8 +58,8 @@ export function publicRecord(row) {
   // Correct the legacy Roadmap copy until the published record is edited in the CMS.
   if (safe.kind === 'roadmap' && safe.slug === 'minecraft-26-2' && safe.title === 'Minecraft 26.2' &&
       safe.body === 'Minecraft 26.2 is live. The roadmap also listed an expanded Overworld border.') {
-    safe.title = 'Minecraft 26.3';
-    safe.body = 'SMP runs on Minecraft 26.3. Players should start seeing the new biome and structures in newly generated terrain beyond 100,000 blocks on either the X or Z axis in the Overworld.';
+    safe.title = 'Minecraft 26.4';
+    safe.body = 'The proxy, Hub and SMP now support Minecraft Java 26.4. The Java resource pack has also been updated. You can find the new biome and structures in newly generated terrain beyond 100,000 blocks on either the X or Z axis in the Overworld.';
   }
   return safe;
 }
