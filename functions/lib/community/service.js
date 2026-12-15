@@ -109,7 +109,7 @@ async function saveRecord(context,input,actor){
 async function writeRecord(env,record,actor,revision,announce){
   const db=env.COMMUNITY_DB, now=new Date().toISOString();
   const statements=recordStatements(db,record,actor,revision,now);
-  if(announce) statements.push(queueAnnouncement(db,record,actor,now));
+  if(announce) statements.push(queueAnnouncement(db,record,actor,now,revision+1));
   await invalidateNews(env.EVENTS_DATA,record.kind);
   const result=await db.batch(statements);
   if(!result[0].meta.changes)return json({error:'revision_conflict'},409);

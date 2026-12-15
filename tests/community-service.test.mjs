@@ -598,7 +598,13 @@ test('Discord announcement requires an opted-in publication and confirmed delive
     assert.ok(embed.description.includes('**🏠 Homes**\n> • Use `/home`'));
     assert.deepEqual(embed.footer,{text:'by Fain',icon_url:avatarUrl});
     assert.equal(embed.image.url,'https://enthusia.info'+article.image);
-    await call('admin/news',{...article,status:'published',announce:true,revision:3});
+    const statusPath='admin/discord-delivery/news/hello';
+    assert.equal((await (await call(statusPath)).json()).status,'sent');
+    const changed=await call('admin/news',{...article,title:'Next day',status:'published',announce:true,revision:3});
+    assert.equal((await changed.json()).discordDelivery,'earlier_revision');
+    assert.equal((await (await call(statusPath)).json()).status,'earlier_revision');
+    sql.exec("UPDATE community_records SET payload=json_remove(payload,'$.articleRevision') WHERE kind='discord_news_delivery'");
+    assert.equal((await (await call(statusPath)).json()).status,'legacy_receipt');
     await call('admin/discord-delivery/news/hello',{});
     assert.equal(sends.length,1);
     const preview=await call('admin/news',{...article,slug:'preview-only',status:'published',announce:true},'https://preview.pages.dev');
@@ -646,6 +652,9 @@ test('Discord retries only definitely unsent announcements and keeps the article
     assert.equal((await call('admin/news',{...input,slug:'collision',revision:1})).status,409);
     assert.equal((await (await call('admin/discord-delivery/news/collision')).json()).status,null);
     assert.equal((await call('discord_news_delivery')).status,404);
+    await call('admin/news',{...input,slug:'bad-config',status:'draft',revision:1});
+    assert.equal((await (await call('admin/discord-delivery/news/bad-config',{})).json()).status,'outdated');
+    assert.equal(sends,2);
   } finally {globalThis.fetch=originalFetch;sql.close();}
 });
 test('Market Hall of Fame exposes reviewed results for completed weeks without requiring current coverage',async()=>{

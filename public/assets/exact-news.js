@@ -116,12 +116,35 @@ async function editor(){
   let category='Announcement',slug='',revision=0,cover='',uploading=0;const message=one('[data-b-class="swap {{sentShow}}"]');message.hidden=true;
   const summary=one('#discord-summary'), delivery=one('[data-discord-status]'), retry=one('[data-discord-retry]');
   const labels={
-    pending:'Queued for Discord.', processing:'Sending to Discord.', sent:'Delivered to Discord.',
+    pending:'Queued for Discord.', processing:'Sending to Discord.', sent:'Discord confirmed this saved revision.',
+    earlier_revision:'Discord confirmed an earlier revision. This update was not sent. For a separate release, start a new post.',
+    legacy_receipt:'Discord confirmed a past send for this URL. The saved receipt cannot verify this revision. Check the channel before posting again.',
+    outdated:'The previous Discord request is out of date. Review this post and select Discord when publishing to request delivery.',
     unconfigured:'The channel webhook needs configuration. Retry after it is set.',
     rejected:'Discord rejected the message. Check the webhook, then retry.',
     uncertain:'Delivery is unconfirmed. Check the Discord channel before taking further action.',
     status_unavailable:'Delivery status is unavailable. Reopen this post to check.'
   };
+  let copiedFrom='';
+  function showAddress(){
+    one('[data-news-existing]').hidden=!slug;
+    text('[data-news-address]', '/news/'+slug);
+  }
+  function postSlug(){
+    if(slug)return slug;
+    const candidate=newsSlug(title.value)||'post-'+Date.now();
+    return candidate===copiedFrom ? candidate+'-'+Date.now() : candidate;
+  }
+  one('[data-news-copy]').addEventListener('click',()=>{
+    copiedFrom=slug;
+    slug='';revision=0;
+    ping.checked=false;pin.checked=false;everyone.checked=false;rolePing.checked=false;
+    showDelivery(null);showAddress();
+    history.replaceState(null,'',location.pathname);
+    message.hidden=false;
+    message.textContent='New unsaved post. The original is unchanged. Review the title, summary and notification settings before publishing.';
+    title.focus();draw();
+  });
   function showDelivery(status) {
     delivery.textContent=labels[status]??'';
     delivery.hidden=!delivery.textContent;
@@ -221,10 +244,10 @@ async function editor(){
     }
     const controls=[...document.querySelectorAll('main button')],disabled=controls.map(node=>node.disabled);controls.forEach(node=>node.disabled=true);
     try{
-      const safeSlug=slug||newsSlug(title.value)||'post-'+Date.now();
+      const safeSlug=postSlug();
       const record=await api('admin/news',{method:'POST',body:JSON.stringify({kind:'news',slug:safeSlug,title:title.value,body:body.value,image:cover,category,discordSummary:summary.value,announce:state==='published'&&ping.checked,pingEveryone:everyone.checked,pingChangelogRole:rolePing.checked,status:state,revision,date:new Date().toISOString(),pinned:pin.checked})});
       slug=record.slug;revision=record.revision;message.hidden=false;message.textContent=state==='published'?'Published to News.':'Draft saved.';
-      if(record.discordDelivery)showDelivery(record.discordDelivery);
+      showAddress();showDelivery(record.discordDelivery);
       history.replaceState(null,'','?slug='+encodeURIComponent(slug));
     }catch(error){message.hidden=false;message.textContent=error.message;}finally{controls.forEach((node,index)=>node.disabled=disabled[index]);}
   }
@@ -236,6 +259,7 @@ async function editor(){
     const record=records.items.find(item=>item.slug===requested)??(document.documentElement.hasAttribute('data-preview-root')?records.items[0]:null);
     if(record){summary.value=record.discordSummary??'';title.value=record.title;body.value=document.documentElement.hasAttribute('data-preview-root')&&!requested?records.editorDraft??record.body:record.body;category=record.category;slug=record.slug;revision=record.revision;cover=record.image??'';pin.checked=document.documentElement.hasAttribute('data-preview-root')&&!requested||record.pinned===true;ping.checked=document.documentElement.hasAttribute('data-preview-root');for(const option of document.querySelectorAll('[data-on-click^="pickC"]'))option.setAttribute('aria-pressed',String(option.dataset.onClick==='pickC'+category));}
     if(record && !document.documentElement.hasAttribute('data-preview-root')){
+      showAddress();
       try { showDelivery((await api('admin/discord-delivery/news/'+encodeURIComponent(slug))).status); }
       catch { showDelivery('status_unavailable'); }
     }

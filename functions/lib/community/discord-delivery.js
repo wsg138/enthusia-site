@@ -20,7 +20,7 @@ function mentionFields(mention) {
   return {allowed_mentions:{parse:[]}};
 }
 
-export function queueAnnouncement(db, article, actor, now) {
+export function queueAnnouncement(db, article, actor, now, articleRevision) {
   const url = site + '/news/' + encodeURIComponent(article.slug);
   const channel = article.category === 'Changelog' ? 'CHANGELOG' : 'NEWS';
   const embed = channel === 'CHANGELOG' ? changelogEmbed(article, actor.avatarUrl) : {
@@ -32,14 +32,26 @@ export function queueAnnouncement(db, article, actor, now) {
   // The preceding audit statement changes one row only after a successful article write.
   return db.prepare(`INSERT INTO community_records(kind,slug,status,payload,editor,updated_at)
     SELECT 'discord_news_delivery',?,'pending',?,?,? WHERE changes()>0
-    ON CONFLICT(kind,slug) DO NOTHING`)
-    .bind(article.slug, JSON.stringify({channel, embed, mention:announcementMention(article)}), actor.id, now);
+    ON CONFLICT(kind,slug) DO UPDATE SET status=excluded.status, payload=excluded.payload,
+      editor=excluded.editor, updated_at=excluded.updated_at
+    WHERE community_records.status IN ('unconfigured','rejected')`)
+    .bind(article.slug, JSON.stringify({channel, embed, articleRevision, mention:announcementMention(article)}), actor.id, now);
 }
 
 export async function deliveryStatus(db, slug) {
-  const row = await db.prepare('SELECT status,updated_at FROM community_records WHERE ' + receipt).bind(slug).first();
+  const row = await db.prepare(`SELECT d.status,d.updated_at,json_extract(d.payload,'$.articleRevision') AS sentRevision,
+    n.revision AS currentRevision FROM community_records d
+    JOIN community_records n ON n.slug=d.slug AND n.kind='news'
+    WHERE d.kind='discord_news_delivery' AND d.slug=?`).bind(slug).first();
+  if (row && row.sentRevision!==row.currentRevision) return priorStatus(row);
   if (row?.status === 'processing' && Date.now() - Date.parse(row.updated_at) > 120000) return 'uncertain';
   return row?.status ?? null;
+}
+
+function priorStatus(row) {
+  if (row.status==='sent') return row.sentRevision==null ? 'legacy_receipt' : 'earlier_revision';
+  if (['processing','uncertain'].includes(row.status)) return 'uncertain';
+  return 'outdated';
 }
 
 function webhook(raw) {
@@ -73,7 +85,7 @@ export async function deliverAnnouncement(env, slug, retry = false) {
   const eligible = retry ? "('pending','unconfigured','rejected')" : "('pending')";
   const row = await db.prepare(`UPDATE community_records SET status='processing',updated_at=?
     WHERE ${receipt} AND status IN ${eligible}
-      AND EXISTS (SELECT 1 FROM community_records WHERE kind='news' AND slug=? AND status='published')
+      AND json_extract(payload,'$.articleRevision')=(SELECT revision FROM community_records WHERE kind='news' AND slug=? AND status='published')
     RETURNING payload`).bind(new Date().toISOString(),slug,slug).first();
   if (!row) return deliveryStatus(db,slug);
   const {channel,embed,mention} = JSON.parse(row.payload);
