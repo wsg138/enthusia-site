@@ -749,11 +749,11 @@ test('the Phase 2 roadmap updates October cards and respects newer staff edits',
   }
   const list=async path=>(await (await request(db,path)).json()).items;
   const cards=await list('roadmap');
-  assert.equal(cards.find(item=>item.slug==='king-of-the-hill').tags[0],'live');
-  assert.equal(cards.find(item=>item.slug==='christmas-spawn-and-warzone').tags[0],'live');
+  assert.equal(cards.find(item=>item.slug==='king-of-the-hill').tags.at(0),'live');
+  assert.equal(cards.find(item=>item.slug==='christmas-spawn-and-warzone').tags.at(0),'live');
   assert.equal(cards.some(item=>item.slug==='halloween-spawn-and-warzone'),false);
-  assert.equal(cards.find(item=>item.slug==='weekend-blitz').tags[0],'next');
-  assert.equal(cards.find(item=>item.slug==='mapart-competition').tags[0],'later');
+  assert.equal(cards.find(item=>item.slug==='weekend-blitz').tags.at(0),'next');
+  assert.equal(cards.find(item=>item.slug==='mapart-competition').tags.at(0),'later');
   assert.equal(new Set(cards.map(item=>item.slug)).size,cards.length);
   assert.equal((await list('admin/roadmap')).length,4);
   sql.exec("UPDATE community_records SET revision=5 WHERE slug='king-of-the-hill'");
