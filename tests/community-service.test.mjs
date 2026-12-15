@@ -739,3 +739,27 @@ test('Market charts read only one item and default summaries reuse recorded prev
     assert.equal((await get()).status,503);
   } finally {sql.close();}
 });
+
+test('the Phase 2 roadmap updates October cards and respects newer staff edits', async () => {
+  const {db,sql}=database();
+  const add=sql.prepare('INSERT INTO community_records VALUES (?,?,?,?,?,?,?)');
+  for (const slug of ['king-of-the-hill','christmas-spawn-and-warzone','halloween-spawn-and-warzone','mapart-competition']) {
+    const row={kind:'roadmap',slug,title:slug,body:'October',tags:['later'],status:'published'};
+    add.run(row.kind,slug,row.status,JSON.stringify(row),4,'staff','2026-10-28T18:24:03.699Z');
+  }
+  const list=async path=>(await (await request(db,path)).json()).items;
+  const cards=await list('roadmap');
+  assert.equal(cards.find(item=>item.slug==='king-of-the-hill').tags[0],'live');
+  assert.equal(cards.find(item=>item.slug==='christmas-spawn-and-warzone').tags[0],'live');
+  assert.equal(cards.some(item=>item.slug==='halloween-spawn-and-warzone'),false);
+  assert.equal(cards.find(item=>item.slug==='weekend-blitz').tags[0],'next');
+  assert.equal(cards.find(item=>item.slug==='mapart-competition').tags[0],'later');
+  assert.equal(new Set(cards.map(item=>item.slug)).size,cards.length);
+  assert.equal((await list('admin/roadmap')).length,4);
+  sql.exec("UPDATE community_records SET revision=5 WHERE slug='king-of-the-hill'");
+  assert.equal((await list('roadmap')).find(item=>item.slug==='king-of-the-hill').body,'October');
+  sql.exec("UPDATE community_records SET status='archived' WHERE revision=4");
+  assert.deepEqual((await list('roadmap')).map(item=>item.slug),['king-of-the-hill']);
+  sql.exec("UPDATE community_records SET status='archived'");
+  assert.deepEqual(await list('roadmap'),[]);
+});

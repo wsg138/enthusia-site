@@ -142,6 +142,11 @@ a{color:#b3201a}a:hover{color:#7d120e}
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:24px;align-items:start}
 .chip-sm{min-height:44px;padding:4px 14px}
 
+
+.roadmap-stage ol{margin-top:16px;align-items:stretch;gap:16px}
+.roadmap-stage li{display:flex;flex-direction:column;gap:10px;padding:20px;overflow-wrap:anywhere}
+.roadmap-stage h4{font-size:24px;line-height:1.35;color:var(--head);margin:0}
+.roadmap-stage a{margin-top:auto;display:flex;min-height:44px;align-items:center}
 </style>
 <link rel="stylesheet" href="../assets/exact-design.css"><link rel="stylesheet" href="../assets/site-refinements.css?v=header-20261119">
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -181,6 +186,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <div role="group" aria-label="Community"><strong>Community</strong>
 <a href="guilds.html">Guilds</a>
 <a href="guildquests.html">Guild quests</a>
+<a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
 <a href="halloffame.html">Hall of Fame</a>
@@ -216,7 +222,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <div style="max-width: 1240px; min-height: 240px; margin: 0 auto; padding: 48px 24px 32px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center">
 <p class="tag tag-gold" style="letter-spacing: 2px">COMMUNITY</p>
 <h1 id="roadmap-title" class="t-hero2" style="color: var(--head); text-shadow: 6px 6px 0 var(--head-sh)">ROADMAP</h1>
-<p style="max-width: 700px; padding: 12px 20px; background: rgba(74, 11, 8, 0.8); border: 4px solid #4a0b08">What is live in Chapter 2, what is next, and what comes later.</p>
+<p style="max-width: 700px; padding: 12px 20px; background: rgba(74, 11, 8, 0.8); border: 4px solid #4a0b08">From WinterFell to the Winter Market, see what’s live and what’s coming next.</p>
 </div>
 <div class="crenel"></div>
 </section>
@@ -237,129 +243,45 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <button class="chip chip-sm" type="button" data-b-aria-pressed="{{fEconomy}}" data-on-click="pickEconomy">Economy</button>
 </div>
 </div>
-<p style="color: var(--muted)">Launched 2 October 2026. Only things that have been announced are listed here.</p>
-<div class="grid3">
-<div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+<p style="color: var(--muted)">Updated December 15, 2026 · Phase 2 is live on Java 26.4. All times are Eastern.</p>
+<div class="roadmap-stage" data-b-class="roadmap-stage {{e_live}}">
 <div class="tip fret-sm" style="padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
 <h3 style="font-size: 24px; line-height: 32px; color: var(--head)">LIVE NOW</h3>
 <span class="slot" style="width: 44px; height: 44px"><span data-b-text="n_live"></span></span>
 </div>
-<ol style="display: flex; flex-direction: column; gap: 16px">
-<template data-collection-template="" data-variant="0" data-group="live"><li class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px" data-b-class="panel {{i0}}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-good">Live</span><span class="tag tag-plain">World</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">Minecraft 26.2</h3>
-<span>The server runs on 26.2, and the Overworld border has grown by 5,000 blocks.</span>
-<span style="color: var(--muted)">Since 2 Oct 2026</span>
-</li></template>
-<template data-collection-template="" data-variant="1" data-group="live"><li class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px" data-b-class="panel {{i1}}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-good">Live</span><span class="tag tag-plain">World</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">Halloween spawn and Warzone</h3>
-<span>A new spawn and a Halloween Warzone for the start of the chapter.</span>
-<span style="color: var(--muted)">Since 2 Oct 2026</span>
-<a href="gallery.html" style="display: flex; align-items: center; min-height: 44px">Gallery</a>
-</li></template>
-<template data-collection-template="" data-variant="2" data-group="live"><li class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px" data-b-class="panel {{i2}}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-good">Live</span><span class="tag tag-plain">Guilds</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">Guild Prestige and Seasonal ELO</h3>
-<span>Prestige and seasonal guild standings, with more level rewards, refreshed menus and better wars.</span>
-<span style="color: var(--muted)">Since 2 Oct 2026</span>
-<a href="guilds.html" style="display: flex; align-items: center; min-height: 44px">Guilds</a>
-<a href="guildquests.html">Guild quests</a>
-</li></template>
-<template data-collection-template="" data-variant="3" data-group="live"><li class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px" data-b-class="panel {{i3}}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-good">Live</span><span class="tag tag-plain">Economy</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">EnthusiaExpress mail</h3>
-<span>Send letters and packages to players who are offline, paid for in Raw Gold.</span>
-<span style="color: var(--muted)">Since 2 Oct 2026</span>
-</li></template>
-<template data-collection-template="" data-variant="4" data-group="live"><li class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px" data-b-class="panel {{i4}}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-good">Live</span><span class="tag tag-plain">Economy</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">New donor perks</h3>
-<span>Donor profiles, gift announcements, mapart shields for Devotee and item signatures for Avid.</span>
-<span style="color: var(--muted)">Since 2 Oct 2026</span>
-<a href="store.html" style="display: flex; align-items: center; min-height: 44px">Store</a>
-</li></template>
-<template data-collection-template="" data-variant="5" data-group="live"><li class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px" data-b-class="panel {{i5}}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-good">Live</span><span class="tag tag-plain">PvP</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">Advancements and rewards</h3>
-<span>New advancements across duels, reputation, mail and diaries, claimed with /rewards.</span>
-<span style="color: var(--muted)">Since 2 Oct 2026</span>
-<a href="achievements.html" style="display: flex; align-items: center; min-height: 44px">Achievements</a>
-</li></template>
-<template data-collection-template="" data-variant="6" data-group="live"><li class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px" data-b-class="panel {{i6}}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-good">Live</span><span class="tag tag-plain">PvP</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">Warzone combat updates</h3>
-<span>A boss bar shows your combat timer, and Warzone restrictions stay with you if you leave mid-fight.</span>
-<span style="color: var(--muted)">Since 2 Oct 2026</span>
+<ol class="grid3">
+<template data-collection-template="" data-variant="0" data-group="live"><li class="panel" data-b-class="panel {{i0}}">
+<div><span class="tag tag-good"></span></div>
+<h4></h4>
+<p></p>
 </li></template>
 </ol>
-<p class="note" data-b-class="note {{e_live}}">Nothing in this column for that filter.</p>
 </div>
-<div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+<div class="roadmap-stage" data-b-class="roadmap-stage {{e_next}}">
 <div class="tip fret-sm" style="padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
 <h3 style="font-size: 24px; line-height: 32px; color: var(--head)">COMING NEXT</h3>
 <span class="slot" style="width: 44px; height: 44px"><span data-b-text="n_next"></span></span>
 </div>
-<ol style="display: flex; flex-direction: column; gap: 16px">
-<template data-collection-template="" data-variant="7" data-group="next"><li class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px" data-b-class="panel {{i7}}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-gold">Dated</span><span class="tag tag-plain">Building</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">Halloween Build Competition</h3>
-<span>Entries open within days of launch and voting opens on 14 October. Selected builds join Spawn during Halloween week.</span>
-<span style="color: var(--muted)">Results 21 Oct 2026</span>
-<a href="competitions/detail.html?competition=build" style="display: flex; align-items: center; min-height: 44px">Build Competition</a>
-</li></template>
-<template data-collection-template="" data-variant="8" data-group="next"><li class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px" data-b-class="panel {{i8}}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-gold">Dated</span><span class="tag tag-plain">Building</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">Mapart Competition</h3>
-<span>Opens on 24 October. Voting opens on 8 November.</span>
-<span style="color: var(--muted)">Results mid-Nov 2026</span>
-<a href="competitions/detail.html?competition=mapart" style="display: flex; align-items: center; min-height: 44px">Mapart Competition</a>
-</li></template>
-<template data-collection-template="" data-variant="9" data-group="next"><li class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px" data-b-class="panel {{i9}}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-gold">Dated</span><span class="tag tag-plain">Building</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">Mapart Museum</h3>
-<span>A permanent home for winning and accepted maparts.</span>
-<span style="color: var(--muted)">Mid-Nov 2026</span>
-<a href="museum.html" style="display: flex; align-items: center; min-height: 44px">Mapart Museum</a>
+<ol class="grid3">
+<template data-collection-template="" data-variant="1" data-group="next"><li class="panel" data-b-class="panel {{i1}}">
+<div><span class="tag tag-gold"></span></div>
+<h4></h4>
+<p></p>
 </li></template>
 </ol>
-<p class="note" data-b-class="note {{e_next}}">Nothing in this column for that filter.</p>
 </div>
-<div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+<div class="roadmap-stage" data-b-class="roadmap-stage {{e_later}}">
 <div class="tip fret-sm" style="padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
 <h3 style="font-size: 24px; line-height: 32px; color: var(--head)">LATER IN CHAPTER 2</h3>
 <span class="slot" style="width: 44px; height: 44px"><span data-b-text="n_later"></span></span>
 </div>
-<ol style="display: flex; flex-direction: column; gap: 16px">
-<template data-collection-template="" data-variant="10" data-group="later"><li class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px" data-b-class="panel {{i10}}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-plain">Planned</span><span class="tag tag-plain">PvP</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">Events</h3>
-<span>New events are planned.</span>
-<span style="color: var(--muted)">No date yet</span>
-<a href="events.html" style="display: flex; align-items: center; min-height: 44px">Events</a>
-</li></template>
-<template data-collection-template="" data-variant="11" data-group="later"><li class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px" data-b-class="panel {{i11}}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-plain">Planned</span><span class="tag tag-plain">PvP</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">King of the Hill</h3>
-<span>King of the Hill is planned.</span>
-<span style="color: var(--muted)">No date yet</span>
-<a href="events.html" style="display: flex; align-items: center; min-height: 44px">Events</a>
-</li></template>
-<template data-collection-template="" data-variant="12" data-group="later"><li class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px" data-b-class="panel {{i12}}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-plain">Planned</span><span class="tag tag-plain">PvP</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">2v2 and 3v3 duels</h3>
-<span>Team formats for Death Duels.</span>
-<span style="color: var(--muted)">No date yet</span>
-</li></template>
-<template data-collection-template="" data-variant="13" data-group="later"><li class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px" data-b-class="panel {{i13}}">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-plain">Planned</span><span class="tag tag-plain">World</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">Christmas spawn and Warzone</h3>
-<span>The winter makeover for spawn and the Warzone.</span>
-<span style="color: var(--muted)">No date yet</span>
+<ol class="grid3">
+<template data-collection-template="" data-variant="2" data-group="later"><li class="panel" data-b-class="panel {{i2}}">
+<div><span class="tag tag-plain"></span></div>
+<h4></h4>
+<p></p>
 </li></template>
 </ol>
-<p class="note" data-b-class="note {{e_later}}">Nothing in this column for that filter.</p>
-</div>
 </div>
 </div>
 </section>
@@ -492,4 +414,4 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 
-<script src="../assets/site-config.js" defer=""></script><script src="../assets/enthusia.js" defer=""></script><script src="../assets/design-bindings.js" defer=""></script><script type="module" src="../assets/exact-collections.js"></script><script type="module" src="../assets/staff-navigation.js"></script></body></html>
+<script src="../assets/site-config.js" defer=""></script><script src="../assets/enthusia.js" defer=""></script><script src="../assets/design-bindings.js" defer=""></script><script type="module" src="../assets/exact-collections.js?v=phase2"></script><script type="module" src="../assets/staff-navigation.js"></script></body></html>
