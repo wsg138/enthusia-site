@@ -34,4 +34,7 @@ test('saved PNG canvas uses the historic week, head, and available totals',async
   assert.ok(words.includes('16800 raw gold earned'));
   assert.ok(words.includes('4,297 items sold'));
   assert.doesNotMatch(words.join(' '),/undefined|Unavailable|NaN/);
+  await cards.drawMarketShareCard({...cards.weeklyCard(row,stall),buyers:23,best:[['Diamond'],['Stone']]},options);
+  assert.ok(words.includes('4,297 items sold to 23 unique buyers'));
+  assert.ok(words.includes('Best sellers: Diamond, Stone'));
 });

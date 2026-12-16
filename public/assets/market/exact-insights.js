@@ -2,8 +2,8 @@ import { connectOwnerLinks } from './deep-link.js?v=profile-links';
 import { priceVerdict,describeMapPrices } from './exact-prices.js?v=map-prices';
 import { findMarketItem } from './exact-items.js';
 import { api,el } from '../community-dom.js?v=stall-hall';
-import { marketHistoryModel,applyMarketHistory,marketMovers,marketMoverField,marketHall,historyPosition,nearestHistoryIndex,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel } from './history-model.js?v=stall-hall';
-import { drawMarketShareCard,weeklyCard } from './share-card.js?v=weekly-cards';
+import { marketHistoryModel,applyMarketHistory,marketMovers,marketMoverField,marketHall,historyPosition,nearestHistoryIndex,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel } from './history-model.js?v=card-stats';
+import { drawMarketShareCard,weeklyCard } from './share-card.js?v=card-stats';
 import { drawHistoryChart } from './history-chart.js';
 import { marketDayKey,marketWeekKey,marketWeekStart } from './eastern-week.js?v=market-periods';
 const preview=document.documentElement.hasAttribute('data-preview-root');
@@ -83,6 +83,7 @@ async function start(){
         optionalMarketFeed('mi-winner','stall-week'),optionalMarketFeed('mi-hall','stall-hall')
       ]);
       model=marketHistoryModel(current,{
+        cards:weeklyHall?.cards,
         leaders:current.previousLeaders??[],
         hallOfFame:current.hallOfFame.filter(row=>row.week<current.week.slice(0,10)),
       });
@@ -99,7 +100,7 @@ async function start(){
     }
     window.EnthusiaMarketDesignModel=model;
     model.guildBanner = guildBannerLookup();
-    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','weekly-cards');script.src=view.href;document.body.append(script);
+    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','card-stats');script.src=view.href;document.body.append(script);
   }catch(error){for(const id of ['mi-strip','mi-winner','mi-week','mi-rows','mi-detail'])document.getElementById(id)?.replaceChildren(el('p',{class:'mi-empty',role:'status',text:error.message}));}
 }
 start();

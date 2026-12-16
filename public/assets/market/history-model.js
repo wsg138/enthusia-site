@@ -7,10 +7,15 @@ export function marketStallLabel(value) {
   return match?'Stall '+match[1]:value;
 }
 export function saleItemName(key){return key.replace(/^minecraft:/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());}
+function weeklyStats(cards,week,winner){
+  const card=cards?.find(value=>value.week===week && value.stall===winner.name);
+  if(!card || card.quantity!==winner.quantity || card.gold!==winner.gold)return {};
+  return {buyers:card.buyers,best:card.best.map(key=>[saleItemName(key)])};
+}
 export function marketHistoryModel(current,previous) {
   const row=value=>({...value,stall:value.name,sales:value.quantity,best:[]});
   return {weeks:current.weeks,currentWeek:current.week,coverageComplete:current.coverageComplete===true,
-    winners:previous.hallOfFame.map(record=>({...row(record.winner),week:record.week})),
+    winners:previous.hallOfFame.map(record=>({...row(record.winner),...weeklyStats(previous.cards,record.week,record.winner),week:record.week})),
     live:current.leaders.map(row),items:current.prices.map(value=>({key:value.item,
       name:saleItemName(value.item),price:value.price,sales:value.quantity,days:[],recordedDays:value.recordedDays,
       price24h:value.price24h,d1:value.change24h??null,d7:value.change,lo:value.price,hi:value.price,mean:value.price})),

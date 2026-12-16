@@ -95,6 +95,13 @@
     return window.EnthusiaMarketWeeklyCard({...record,...row},stall);
   }
 
+  function appendStats(el,row) {
+    if (Number.isFinite(row.buyers)) {
+      el.appendChild(h("p",{text:row.buyers.toLocaleString("en-US") + (row.buyers===1 ? " unique buyer" : " unique buyers")}));
+    }
+    if (row.best?.length) el.appendChild(h("p",{text:"Best sellers: " + row.best.map(item=>item[0]).join(", ")}));
+  }
+
   function renderWeeklyFeature(el) {
     var feature = window.EnthusiaMarketHistory.marketWeeklyFeature(model, model.weeklyAward);
     var stall = feature.stall;
@@ -126,7 +133,7 @@
       ])
     );
     if (feature.kind === "leading") el.appendChild(h("div", {class:"mi-wk"}, [mapButton(stall.name)]));
-    else appendActions(el,stall);
+    else { appendStats(el,stall); appendActions(el,stall); }
   }
 
   function renderWinner() {
@@ -381,6 +388,7 @@
       ]),
       Number.isFinite(row.gold) ? h("p", {text:gold(row.gold) + " raw gold in recorded sales"}) : null
     ]);
+    appendStats(card,row);
     appendActions(card,row);
     return card;
   }

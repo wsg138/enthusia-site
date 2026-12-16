@@ -74,8 +74,8 @@ export function drawMarketShareCard(w, {gold,loadImage=loadMarketShareImage,sl,d
       const label=w.confirmed===false ? "Recorded stall leader" : "Enthusia Market";
       text(w.ownerName ? sl(w.name) + " · " + label : label, 24, "#fff6e0", 352, 270 + offset);
       if(Number.isFinite(w.gold)) text(gold(w.gold) + " raw gold earned", 40, "#ffffff", 352, 318 + offset, "#6b0f0b");
-      const buyers=Number.isFinite(w.buyers) ? " to " + w.buyers + " players" : "";
-      if(Number.isFinite(w.sales)) text(w.sales.toLocaleString("en-US") + " items sold" + buyers, 24, "#ffdcc8", 352, 378 + offset);
+      const buyers=Number.isFinite(w.buyers) ? " to " + w.buyers + (w.buyers===1 ? " unique buyer" : " unique buyers") : "";
+      if(Number.isFinite(w.sales)) text(w.sales.toLocaleString("en-US") + (w.sales===1 ? " item sold" : " items sold") + buyers, 24, "#ffdcc8", 352, 378 + offset);
       if(w.best?.length) text("Best sellers: " + w.best.map(b=>b[0]).join(", "), 24, "#ffe9a8", 112, 440);
       text("enthusia.info/market", 24, "#ffdb2e", 112, 560);
       text("PLAY.ENTHUSIA.NET", 24, "#fff6e0", W - 112 - 17 * 15, 560);
