@@ -3,7 +3,7 @@ import { priceVerdict,describeMapPrices } from './exact-prices.js?v=map-prices';
 import { findMarketItem } from './exact-items.js';
 import { api,el } from '../community-dom.js?v=stall-hall';
 import { marketHistoryModel,applyMarketHistory,marketMovers,marketMoverField,marketHall,historyPosition,nearestHistoryIndex,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel } from './history-model.js?v=stall-hall';
-import { drawMarketShareCard } from './share-card.js';
+import { drawMarketShareCard,weeklyCard } from './share-card.js?v=weekly-cards';
 import { drawHistoryChart } from './history-chart.js';
 import { marketDayKey,marketWeekKey,marketWeekStart } from './eastern-week.js?v=market-periods';
 const preview=document.documentElement.hasAttribute('data-preview-root');
@@ -13,6 +13,7 @@ window.EnthusiaMarketPriceVerdict=priceVerdict;
 window.EnthusiaMarketDescribePrices=describeMapPrices;
 window.EnthusiaMarketFindItem=findMarketItem;
 window.EnthusiaMarketHistory={marketMovers,marketMoverField,marketHall,historyPosition,nearestHistoryIndex,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel,marketDayKey,marketWeekKey,marketWeekStart};
+window.EnthusiaMarketWeeklyCard=weeklyCard;
 window.EnthusiaMarketDrawShareCard=drawMarketShareCard;
 window.EnthusiaMarketDrawHistoryChart=drawHistoryChart;
 function optionalMarketFeed(id,view){
@@ -98,7 +99,7 @@ async function start(){
     }
     window.EnthusiaMarketDesignModel=model;
     model.guildBanner = guildBannerLookup();
-    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','lazy-banners');script.src=view.href;document.body.append(script);
+    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','weekly-cards');script.src=view.href;document.body.append(script);
   }catch(error){for(const id of ['mi-strip','mi-winner','mi-week','mi-rows','mi-detail'])document.getElementById(id)?.replaceChildren(el('p',{class:'mi-empty',role:'status',text:error.message}));}
 }
 start();

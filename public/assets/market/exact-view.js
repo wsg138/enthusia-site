@@ -89,6 +89,12 @@
 
   /* ---------- Stall of the Week ---------- */
 
+  function cardData(row) {
+    var stall = window.EnthusiaMarketMap?.getSnapshot()?.stalls.find(st=>st.id===row.name);
+    var record = row.category === "guild" ? null : winners.find(w=>w.name===row.name && w.week===row.week);
+    return window.EnthusiaMarketWeeklyCard({...record,...row},stall);
+  }
+
   function renderWeeklyFeature(el) {
     var feature = window.EnthusiaMarketHistory.marketWeeklyFeature(model, model.weeklyAward);
     var stall = feature.stall;
@@ -97,11 +103,14 @@
       return;
     }
     var labels = {winner:"CONFIRMED WINNER", leading:"LEADING THIS WEEK", recorded:"RECORDED LEADER LAST WEEK"};
+    if (feature.kind !== "leading") {
+      stall = cardData({...stall,week:stall.week || model.weeklyAward.week,confirmed:feature.kind==="winner"});
+    }
     var visual = feature.kind === "leading"
       ? stallVisual(stall.name)
-      : head(stall.representativeUuid || stall.name, 64);
+      : head(stall.player || stall.name, 64);
     var summary = feature.kind === "winner"
-      ? stall.ownerName
+      ? stall.ownerName || displayName(stall.name)
       : gold(stall.gold) + " raw gold in recorded sales";
     el.replaceChildren(
       h("div", {class:"mi-wk"}, [
@@ -114,9 +123,10 @@
           h("h3", {class:"mi-name", text:displayName(stall.name)}),
           h("p", {class:"mi-sub", text:summary})
         ])
-      ]),
-      h("div", {class:"mi-wk"}, [mapButton(stall.name)])
+      ])
     );
+    if (feature.kind === "leading") el.appendChild(h("div", {class:"mi-wk"}, [mapButton(stall.name)]));
+    else appendActions(el,stall);
   }
 
   function renderWinner() {
@@ -158,6 +168,10 @@
       wins(w.name) > 1 ? h("span", { class: "tag tag-dark", text: "Stall of the Week " + wins(w.name) + " times" }) : null
     ]);
     el.insertBefore(honours, el.querySelector(".meta"));
+    appendActions(el,{...w,player:w.name,ownerName:w.name,period:range(-1)});
+  }
+
+  function appendActions(el,w) {
     var share = h("button", { class: "btn btn-dark", type: "button", "aria-expanded": "false", text: "Share card" });
     var panel = h("div", { class: "mi-share", hidden: "" });
     share.addEventListener("click", function () {
@@ -166,13 +180,13 @@
       share.setAttribute("aria-expanded", open ? "true" : "false");
       if (open && !panel.firstChild) buildShare(w, panel);
     });
-    el.appendChild(h("div", { style: "display:flex;flex-wrap:wrap;gap:12px" }, [mapButton(w.name), share]));
+    el.appendChild(h("div", { class:"mi-card-actions" }, [mapButton(w.name), share]));
     el.appendChild(panel);
   }
 
   /* ---------- share card: a picture players can post on Discord ---------- */
 
-  function drawCard(w) {return window.EnthusiaMarketDrawShareCard(w,{gold,range,sl,displayName,preview:model.preview});}
+  function drawCard(w) {return window.EnthusiaMarketDrawShareCard(w,{gold,sl:model.preview?sl:displayName,displayName});}
   function buildShare(w, panel) {
     panel.appendChild(h("p", { class: "mi-sub", text: "Making the picture..." }));
     drawCard(w).then(function (canvas) {
@@ -180,19 +194,19 @@
       var url;
       try { url = canvas.toDataURL("image/png"); } catch { url = ""; }
       if (!url) { panel.appendChild(h("p", { class: "mi-sub", text: "The picture could not be made in this browser." })); return; }
-      var img = h("img", { class: "mi-share-img", alt: "Stall of the Week card for " + w.name + ": " + gold(w.gold) + " raw gold earned", width: "1200", height: "630" });
+      var img = h("img", { class: "mi-share-img", alt: "Stall of the Week card for " + (w.ownerName || displayName(w.name)) + ", " + w.period, width: "1200", height: "630" });
       img.src = url;
-      var save = h("a", { class: "btn btn-gold", href: url, download: "enthusia-stall-of-the-week.png", text: "Save picture" });
+      var save = h("a", { class: "btn btn-gold", href: url, download: "enthusia-" + w.name + "-" + (w.week || "weekly") + ".png", text: "Save picture" });
       var copy = h("button", { class: "btn btn-dark", type: "button", text: "Copy link" });
       copy.addEventListener("click", function () {
-        var link = location.origin + location.pathname + "#stall=" + encodeURIComponent(w.name);
+        var link = location.origin + location.pathname + "#stall=" + encodeURIComponent(sid(w.name) || w.name);
         var done = function () { copy.textContent = "Link copied"; };
         if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, function () { copy.textContent = link; }); else copy.textContent = link;
       });
       panel.appendChild(img);
-      panel.appendChild(h("div", { style: "display:flex;flex-wrap:wrap;gap:12px" }, [save, copy]));
+      panel.appendChild(h("div", { class:"mi-card-actions" }, [save, copy]));
       panel.appendChild(h("p", { class: "mi-sub", text: "Post it in Discord or anywhere else. The link opens this stall on the map." }));
-    });
+    }).catch(function () { panel.textContent = "Couldn’t create the picture. Reload the page to try again."; });
   }
 
   var wk = { off: 0, mode: "stalls", period: "week", date: "" };
@@ -349,16 +363,17 @@
     drawWeek();
   }
 
-  function hallCard(row) {
+  function hallCard(result) {
+    var row = cardData(result);
     var date = new Date(row.week + "T00:00:00Z");
     var week = date.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric", timeZone:"UTC"});
     var label = "Recorded stall leader";
     if (row.confirmed) label = row.category === "guild" ? "Confirmed guild stall winner" : "Confirmed stall winner";
-    return h("div", {class:"panel mi-card"}, [
+    var card = h("div", {class:"panel mi-card"}, [
       h("p", {class:"tag tag-plain", text:"Week of " + week}),
       h("p", {class:"mi-sub", text:label}),
       h("div", {class:"mi-who"}, [
-        head(row.representativeUuid || row.name, 40, "sm"),
+        head(row.player || row.name, 64),
         h("div", {}, [
           h("b", {text:displayName(row.name)}),
           row.ownerName ? h("span", {class:"mi-sub", text:row.ownerName}) : null
@@ -366,6 +381,8 @@
       ]),
       Number.isFinite(row.gold) ? h("p", {text:gold(row.gold) + " raw gold in recorded sales"}) : null
     ]);
+    appendActions(card,row);
+    return card;
   }
 
   function renderLiveHall(el) {
@@ -392,6 +409,7 @@
         h("p", { text: gold(w.gold) + " raw gold" }),
         streak(w.name, -(i + 2)) >= 2 ? h("span", { class: "tag tag-gold mi-streak", style: "align-self:flex-start", text: streak(w.name, -(i + 2)) + " week streak" }) : null
       ]);
+      appendActions(card,{...w,player:w.name,ownerName:w.name,period:range(-(i+2))});
       el.appendChild(card);
     });
   }
