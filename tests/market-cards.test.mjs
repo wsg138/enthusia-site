@@ -29,6 +29,7 @@ test('saved PNG canvas uses the historic week, head, and available totals',async
   const options={gold:String,loadImage:async url=>url,sl:()=> 'Stall 15',displayName:()=> 'Stall 15'};
   await cards.drawMarketShareCard(cards.weeklyCard(row,stall),options);
   assert.deepEqual([canvas.width,canvas.height],[1200,630]);
+  assert.ok(images.some(src=>new URL(src,'https://enthusia.info').pathname.endsWith('/favicon.png')));
   assert.match(images.join(" "),/player=player-id/);
   assert.ok(words.includes('Dec 7 - Dec 13, 2026'));
   assert.ok(words.includes('16800 raw gold earned'));

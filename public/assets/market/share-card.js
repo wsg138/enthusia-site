@@ -43,7 +43,7 @@ export function drawMarketShareCard(w, {gold,loadImage=loadMarketShareImage,sl,d
     var font = function (px) { return px + 'px "Minecraft", "Courier New", monospace'; };
     var ready = document.fonts && document.fonts.load ? Promise.all([document.fonts.load(font(32)), document.fonts.load("bold " + font(32))]) : Promise.resolve();
     return ready.then(function () {
-      return Promise.all([portrait(w.player,loadImage), loadImage(new URL("../ui/logo-256.png",import.meta.url).href)]);
+      return Promise.all([portrait(w.player,loadImage), loadImage(new URL("../../favicon.png",import.meta.url).href)]);
     }).then(function (imgs) {
       x.fillStyle = "#c0261d"; x.fillRect(0, 0, W, H);
       x.fillStyle = "#4a0b08"; x.fillRect(0, 0, W, 12); x.fillRect(0, H - 12, W, 12); x.fillRect(0, 0, 12, H); x.fillRect(W - 12, 0, 12, H);
