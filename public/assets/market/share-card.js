@@ -1,6 +1,10 @@
 import { playerSkinUrl } from '../player-skin-url.js';
 import { marketWeekStart } from './eastern-week.js?v=market-periods';
 
+function heldForWeek(stall,id,start) {
+  return stall?.id===id && stall.owner?.type==='PLAYER' && Date.parse(stall.ownerSince)<=start.getTime();
+}
+
 export function weeklyCard(row,stall) {
   const start=marketWeekStart(row.week);
   const end=new Date(start);
@@ -10,7 +14,7 @@ export function weeklyCard(row,stall) {
   const card={...row,period};
   if(row.confirmed){
     card.player=row.representativeUuid || (row.category==='guild' ? undefined : row.ownerName);
-  } else if(stall?.id===row.name && Date.parse(stall.ownerSince)<=start.getTime() && stall.owner?.type==='PLAYER'){
+  } else if(heldForWeek(stall,row.name,start)){
     card.ownerName=stall.owner.name;
     card.player=stall.owner.uuid || stall.owner.id || stall.owner.name;
   }
