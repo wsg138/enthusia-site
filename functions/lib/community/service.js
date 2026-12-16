@@ -210,6 +210,9 @@ async function insights(db,url,bucket){
   if (view === 'guild-stall-week') return stallOfTheWeek(db, 'guild');
   if (view === 'lifetime-sales') return json(await readLifetimeSales(db,url.searchParams));
   if (view === 'leaderboard') return json(await readMarketLeaderboard(db,url.searchParams));
+  return salesInsights(db,url,view);
+}
+async function salesInsights(db,url,view){
   const [start,end]=marketWeekRange(url.searchParams.get('week'));
   const mode=url.searchParams.get('mode')==='guild'?'guild':'stall';
   const now=Date.now(), before=days=>new Date(now-days*86400000).toISOString();

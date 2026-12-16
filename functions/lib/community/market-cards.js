@@ -6,11 +6,17 @@ function positive(value){
 function itemKey(key){
   return typeof key==='string' && /^[a-z0-9_]{1,80}$/.test(key);
 }
-function projectCard({week,stall,quantity,gold,buyers,best},current){
+function validatePeriod(week,stall,current){
   if(typeof week!=='string'||week!==marketWeekKey(week)||week>=current)throw new Error('invalid_card_week');
   if(typeof stall!=='string'||!/^stall[0-9]{1,6}$/.test(stall))throw new Error('invalid_card_stall');
+}
+function validateTotals(quantity,gold,buyers){
   if(!positive(quantity)||!positive(gold))throw new Error('invalid_card_totals');
   if(buyers!==null && (!positive(buyers)||buyers>quantity))throw new Error('invalid_card_buyers');
+}
+function projectCard({week,stall,quantity,gold,buyers,best},current){
+  validatePeriod(week,stall,current);
+  validateTotals(quantity,gold,buyers);
   if(!Array.isArray(best)||!best.length||best.length>3||!best.every(itemKey))throw new Error('invalid_card_items');
   return {week,stall,quantity,gold,buyers,best};
 }
