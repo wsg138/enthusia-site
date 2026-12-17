@@ -1,3 +1,4 @@
+import {recordList} from './record-list.js';
 import {marketSummary} from './market-cache.js';
 import {mirrorRow,hasMirror} from '../koth-storage.js';
 import {newsFeed,invalidateNews,failureType,cachedCollection} from './news-cache.js';
@@ -54,12 +55,6 @@ async function body(request){
   while(!finished){const {done,value}=await reader.read();finished=done;if(done)break;size+=value.byteLength;if(size>150000){await reader.cancel();throw new Error('body_too_large');}chunks.push(value);}
   const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}
   return new TextDecoder().decode(bytes);
-}
-async function recordList(db,kind,staff){
-  const rows=await db.prepare(`SELECT payload,revision,updated_at FROM community_records WHERE kind=? ${staff?'':"AND status='published'"} ORDER BY updated_at DESC LIMIT 200`).bind(kind).all();
-  const items=rows.results.map(decodeRow).map(v=>staff?v:publicRecord(v)).filter(Boolean);
-  if(kind==='news')items.sort((a,b)=>Number(Boolean(b.pinned))-Number(Boolean(a.pinned)));
-  return json({items});
 }
 function staffRecord(input,actor){
   return {...validateRecord(input),authorName:actor.name??'Staff',authorRank:actor.rank??'Staff'};

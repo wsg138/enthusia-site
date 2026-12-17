@@ -1224,175 +1224,252 @@
     "roadmap": {
       "items": [
         {
-          "id": "design-roadmap-0",
-          "slug": "design-roadmap-0",
-          "title": "Minecraft 26.2",
-          "body": "",
-          "designIndex": 0,
-          "kind": "roadmap"
+          "kind": "roadmap",
+          "slug": "king-of-the-hill",
+          "title": "King of the Hill at WinterFell",
+          "body": "Kirky won our first Guild KOTH on December 12! Regular matches roll 50/50 for Solo or Guild, with no more than two of the same type in a row. You can score even while the hill is contested. Check /koth schedule for the next fight.",
+          "category": "pvp",
+          "tags": [
+            "live",
+            "stage:Live now"
+          ],
+          "target": "https://enthusia.info/events",
+          "verification": "verified"
         },
         {
-          "id": "design-roadmap-1",
-          "slug": "design-roadmap-1",
-          "title": "Halloween spawn and Warzone",
-          "body": "",
-          "designIndex": 1,
-          "kind": "roadmap"
+          "kind": "roadmap",
+          "slug": "christmas-spawn-and-warzone",
+          "title": "Christmas at Spawn",
+          "body": "Find all 25 peppermints before January 1. Use /holidays hint if you get stuck and /holidays guild to see who’s been helping your Guild. Open a door each day through December 24 with /advent.",
+          "category": "world",
+          "tags": [
+            "live",
+            "stage:Live now"
+          ],
+          "target": "",
+          "verification": "verified"
         },
         {
-          "id": "design-roadmap-2",
-          "slug": "design-roadmap-2",
-          "title": "Guild Prestige and Seasonal ELO",
-          "body": "",
-          "designIndex": 2,
-          "kind": "roadmap"
+          "kind": "roadmap",
+          "slug": "winter-market",
+          "title": "Winter Market",
+          "body": "Browse 50 stalls with /finditem. Switch between For Sale and Buy Orders, then pick a listing for directions. You can also search for Silent Snow and Forgotten Melody by name.",
+          "category": "economy",
+          "tags": [
+            "live",
+            "stage:Live now"
+          ],
+          "target": "https://enthusia.info/market",
+          "verification": "verified"
         },
         {
-          "id": "design-roadmap-3",
-          "slug": "design-roadmap-3",
-          "title": "EnthusiaExpress mail",
-          "body": "",
-          "designIndex": 3,
-          "kind": "roadmap"
+          "kind": "roadmap",
+          "slug": "guild-prestige-and-seasonal-elo",
+          "title": "Guild Prestige and Mastery",
+          "body": "At level 100, open Progression to choose a perk to keep and a theme for your Hall. Work through six Prestige tiers and 30 Guild advancements.",
+          "category": "guilds",
+          "tags": [
+            "live",
+            "stage:Live now"
+          ],
+          "target": "https://enthusia.info/prestige",
+          "verification": "verified"
         },
         {
-          "id": "design-roadmap-4",
-          "slug": "design-roadmap-4",
-          "title": "New donor perks",
-          "body": "",
-          "designIndex": 4,
-          "kind": "roadmap"
+          "kind": "roadmap",
+          "slug": "community-gallery",
+          "title": "Community Gallery",
+          "body": "Show us your builds and mapart! Sign in to submit a screenshot. Once staff approve it, it appears in the main Gallery.",
+          "category": "building",
+          "tags": [
+            "live",
+            "stage:Live now"
+          ],
+          "target": "https://enthusia.info/gallery",
+          "verification": "verified"
         },
         {
-          "id": "design-roadmap-5",
-          "slug": "design-roadmap-5",
-          "title": "Advancements and rewards",
-          "body": "",
-          "designIndex": 5,
-          "kind": "roadmap"
+          "kind": "roadmap",
+          "slug": "minecraft-26-2",
+          "title": "Minecraft Java 26.4",
+          "body": "The proxy, Hub, SMP and Java resource pack support 26.4. Look for the new biome and structures in fresh Overworld terrain beyond 100,000 blocks on either the X or Z axis.",
+          "category": "world",
+          "tags": [
+            "live",
+            "stage:Live now"
+          ],
+          "target": "",
+          "verification": "verified"
         },
         {
-          "id": "design-roadmap-6",
-          "slug": "design-roadmap-6",
-          "title": "Warzone combat updates",
-          "body": "",
-          "designIndex": 6,
-          "kind": "roadmap"
+          "kind": "roadmap",
+          "slug": "account-linking",
+          "title": "Linked accounts and appeals",
+          "body": "Link multiple Minecraft accounts to one Discord account. Sign in with your linked account to submit a punishment appeal on the website.",
+          "category": "world",
+          "tags": [
+            "live",
+            "stage:Live now"
+          ],
+          "target": "https://enthusia.info/account",
+          "verification": "verified"
         },
         {
-          "id": "design-roadmap-7",
-          "slug": "design-roadmap-7",
-          "title": "Halloween Build Competition",
-          "body": "",
-          "designIndex": 7,
-          "kind": "roadmap"
+          "kind": "roadmap",
+          "slug": "warzone-combat-updates",
+          "title": "Warzone Rotators",
+          "body": "Check /warzone before you gear up. Use /warzone kits and /warzone modifiers to see which rules apply on the hill and across the Warzone.",
+          "category": "pvp",
+          "tags": [
+            "live",
+            "stage:Live now"
+          ],
+          "target": "",
+          "verification": "verified"
         },
         {
-          "id": "design-roadmap-8",
-          "slug": "design-roadmap-8",
+          "kind": "roadmap",
+          "slug": "advancements-and-rewards",
+          "title": "KOTH challenges and cosmetics",
+          "body": "Track First Ascent, Contender and Warzone Veteran with /koth challenges. Wins, scoring time, opponents and days played all count. Collect earned rewards with /koth claims.",
+          "category": "pvp",
+          "tags": [
+            "live",
+            "stage:Live now"
+          ],
+          "target": "https://enthusia.info/achievements",
+          "verification": "verified"
+        },
+        {
+          "kind": "roadmap",
+          "slug": "enthusiaexpress-mail",
+          "title": "EnthusiaExpress",
+          "body": "Send letters and packages even when your friends are offline. Catch up on announcements and changelogs with /mail inbox announcements.",
+          "category": "economy",
+          "tags": [
+            "live",
+            "stage:Live now"
+          ],
+          "target": "",
+          "verification": "verified"
+        },
+        {
+          "kind": "roadmap",
+          "slug": "new-donor-perks",
+          "title": "Donor perks",
+          "body": "Devotees can put mapart on shields and Avid players can sign items. Check the Store for the full list of rank perks.",
+          "category": "economy",
+          "tags": [
+            "live",
+            "stage:Live now"
+          ],
+          "target": "",
+          "verification": "verified"
+        },
+        {
+          "kind": "roadmap",
+          "slug": "weekend-blitz",
+          "title": "Weekend Blitz",
+          "body": "Planned for Friday, December 18 at 1 PM EST. Blitz starts Guild-only, with short rounds back to back. Win the most rounds to take the series. Blitz is scheduled to replace regular KOTH Friday through Sunday.",
+          "category": "pvp",
+          "tags": [
+            "next",
+            "stage:Coming next"
+          ],
+          "target": "https://enthusia.info/events",
+          "verification": "verified"
+        },
+        {
+          "kind": "roadmap",
+          "slug": "secret-santa",
+          "title": "Secret Santa gift reveal",
+          "body": "Already signed up? Send your gift before December 23. Gifts will be revealed on Christmas Day.",
+          "category": "world",
+          "tags": [
+            "next",
+            "stage:Coming next"
+          ],
+          "target": "",
+          "verification": "verified"
+        },
+        {
+          "kind": "roadmap",
+          "slug": "frontier-compatibility",
+          "title": "Ruined Frontier",
+          "body": "Frontier is paused while we work on Java 26.4 compatibility. We haven’t announced a reopening date.",
+          "category": "world",
+          "tags": [
+            "next",
+            "stage:Coming next"
+          ],
+          "target": "",
+          "verification": "verified"
+        },
+        {
+          "kind": "roadmap",
+          "slug": "mapart-competition",
           "title": "Mapart Competition",
-          "body": "",
-          "designIndex": 8,
-          "kind": "roadmap"
+          "body": "Entry and voting dates are still to come. In the meantime, you can share your mapart in the Gallery.",
+          "category": "building",
+          "tags": [
+            "later",
+            "stage:Later in Chapter 2"
+          ],
+          "target": "https://enthusia.info/gallery",
+          "verification": "verified"
         },
         {
-          "id": "design-roadmap-9",
-          "slug": "design-roadmap-9",
+          "kind": "roadmap",
+          "slug": "mapart-museum",
           "title": "Mapart Museum",
-          "body": "",
-          "designIndex": 9,
-          "kind": "roadmap"
+          "body": "A permanent home for accepted community mapart. An opening date hasn’t been announced.",
+          "category": "building",
+          "tags": [
+            "later",
+            "stage:Later in Chapter 2"
+          ],
+          "target": "https://enthusia.info/museum",
+          "verification": "verified"
         },
         {
-          "id": "design-roadmap-10",
-          "slug": "design-roadmap-10",
-          "title": "Events",
-          "body": "",
-          "designIndex": 10,
-          "kind": "roadmap"
+          "kind": "roadmap",
+          "slug": "2v2-and-3v3-duels",
+          "title": "Team Death Duels",
+          "body": "Duels are paused while the arena is out of the Warzone. We’re still planning 2v2 and 3v3 matches.",
+          "category": "pvp",
+          "tags": [
+            "later",
+            "stage:Later in Chapter 2"
+          ],
+          "target": "",
+          "verification": "verified"
         },
         {
-          "id": "design-roadmap-11",
-          "slug": "design-roadmap-11",
-          "title": "King of the Hill",
-          "body": "",
-          "designIndex": 11,
-          "kind": "roadmap"
+          "kind": "roadmap",
+          "slug": "events-and-the-events-hub",
+          "title": "Events Hub",
+          "body": "A central place to join server events. You can already check the calendar for upcoming matches.",
+          "category": "pvp",
+          "tags": [
+            "later",
+            "stage:Later in Chapter 2"
+          ],
+          "target": "https://enthusia.info/events",
+          "verification": "verified"
         },
         {
-          "id": "design-roadmap-12",
-          "slug": "design-roadmap-12",
-          "title": "2v2 and 3v3 duels",
-          "body": "",
-          "designIndex": 12,
-          "kind": "roadmap"
-        },
-        {
-          "id": "design-roadmap-13",
-          "slug": "design-roadmap-13",
-          "title": "Christmas spawn and Warzone",
-          "body": "",
-          "designIndex": 13,
-          "kind": "roadmap"
+          "kind": "roadmap",
+          "slug": "crown-of-sorrow",
+          "title": "Crown of Sorrow",
+          "body": "This separate quest is reserved for a future event. Regular KOTH wins won’t unlock it.",
+          "category": "pvp",
+          "tags": [
+            "later",
+            "stage:Later in Chapter 2"
+          ],
+          "target": "",
+          "verification": "verified"
         }
-      ],
-      "model": [
-        [
-          "live",
-          "world"
-        ],
-        [
-          "live",
-          "world"
-        ],
-        [
-          "live",
-          "guilds"
-        ],
-        [
-          "live",
-          "economy"
-        ],
-        [
-          "live",
-          "economy"
-        ],
-        [
-          "live",
-          "pvp"
-        ],
-        [
-          "live",
-          "pvp"
-        ],
-        [
-          "next",
-          "building"
-        ],
-        [
-          "next",
-          "building"
-        ],
-        [
-          "next",
-          "building"
-        ],
-        [
-          "later",
-          "pvp"
-        ],
-        [
-          "later",
-          "pvp"
-        ],
-        [
-          "later",
-          "pvp"
-        ],
-        [
-          "later",
-          "world"
-        ]
       ]
     },
     "timeline": {

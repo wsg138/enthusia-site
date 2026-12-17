@@ -1,3 +1,4 @@
+import {chapterTwoRoadmap} from '../functions/lib/community/roadmap.js';
 import {guildQuestPreview} from './guild-quests-preview-data.mjs';
 import { initialCompetitionConfig } from '../functions/lib/competitions/config.js';
 import { publicCompetitionConfig } from '../functions/lib/competitions/public.js';
@@ -18,6 +19,7 @@ const exactDirectory=JSON.parse(await readFile(new URL('./exact-directory-previe
 for(const [kind,items] of Object.entries(exactDirectory))communityPreview[kind]={items};
 const exactCollections=JSON.parse(await readFile(new URL('./exact-collections-preview.json',import.meta.url),'utf8'));
 for(const [kind,value] of Object.entries(exactCollections))communityPreview[kind]=value;
+communityPreview.roadmap={items:chapterTwoRoadmap};
 const exactNews=JSON.parse(await readFile(new URL('./exact-news-preview.json',import.meta.url),'utf8'));
 communityPreview.news={items:exactNews.posts};
 communityPreview.editorDraft=exactNews.editor;
