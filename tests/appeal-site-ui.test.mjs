@@ -25,7 +25,7 @@ test("staff appeal workspace is private and uses its maintained script", async (
     readFile(new URL("../public/assets/reviewer-appeals.js", import.meta.url), "utf8")
   ]);
   assert.match(html, /name="robots" content="noindex,nofollow,noarchive"/);
-  assert.match(html, /src="\.\.\/assets\/reviewer-appeals\.js\?v=4"/);
+  assert.match(html, /src="\.\.\/assets\/reviewer-appeals\.js\?v=5"/);
   assert.match(html, /id="review-search"/);
   assert.doesNotMatch(html, /<script type="module">/);
   assert.match(script, /confirmationForDecision\(decision\)/);

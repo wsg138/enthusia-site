@@ -218,16 +218,17 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px">
 <label class="f" style="flex: 1 1 220px; min-width: 0">Show appeals
-<select class="field" id="status"><option value="OPEN">Open</option><option value="INFORMATION_REQUESTED">Waiting for player</option><option value="APPROVAL_PENDING">Approval pending</option><option value="APPLIED">Approved</option><option value="DENIED">Denied</option><option value="REJECTED">Approval failed</option><option value="ALL">All</option></select>
+<select class="field" id="status"><option value="OPEN">Open</option><option value="INFORMATION_REQUESTED">Waiting for player</option><option value="APPROVAL_PENDING">Approval pending</option><option value="APPLIED">Approved</option><option value="DENIED">Denied</option><option value="REJECTED">Approval failed</option><option value="ALL">All statuses</option></select>
 </label>
-<label class="f" style="flex: 2 1 280px; min-width: 0">Find in this list
+<label class="f" style="flex: 2 1 280px; min-width: 0">Search loaded appeals
 <input class="field" type="text" id="review-search">
 </label>
 <button class="btn btn-dark" type="button" id="refresh">Refresh</button>
 </div>
 
 <p id="reviewer-status" role="status"></p><div id="appeals" aria-live="polite" style="display: flex; flex-direction: column; gap: 24px;"></div>
-<article class="panel" style="padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<button class="btn btn-dark" type="button" id="load-more-appeals" aria-controls="appeals" hidden>Load more appeals</button>
+<article class="panel" hidden style="padding: 28px; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
 <p style="color: var(--kick); letter-spacing: 2px">CASE [CASE ID]</p>
@@ -344,4 +345,4 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 
-<script src="../assets/site-config.js" defer=""></script><script src="../assets/enthusia.js" defer=""></script><script src="../assets/reviewer-appeals.js?v=4" type="module"></script><script type="module" src="../assets/staff-navigation.js"></script></body></html>
+<script src="../assets/site-config.js" defer=""></script><script src="../assets/enthusia.js" defer=""></script><script src="../assets/reviewer-appeals.js?v=5" type="module"></script><script type="module" src="../assets/staff-navigation.js"></script></body></html>
