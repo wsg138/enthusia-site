@@ -1,9 +1,11 @@
 import {api, el} from '../community-dom.js?v=lifetime-sales';
 import {saleItemName} from './history-model.js?v=price-history';
 
-const section = document.getElementById('market-sales-history');
-const toggle = document.getElementById('market-sales-history-link');
-if (section && toggle && !document.documentElement.hasAttribute('data-preview-root')) {
+setupHistory(globalThis.document);
+function setupHistory(root) {
+  const section = root?.getElementById('market-sales-history');
+  const toggle = root?.getElementById('market-sales-history-link');
+  if (!section || !toggle || root.documentElement.hasAttribute('data-preview-root')) return;
   let initialized = false;
   function expand(open) {
     section.hidden = !open;

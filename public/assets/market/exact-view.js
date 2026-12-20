@@ -253,13 +253,18 @@
     show(index);
   }
 
+  function rankingLabel(r,guild) {
+    if (guild) return " · " + (r.stalls ?? "?") + (r.stalls === 1 ? " stall" : " stalls");
+    return model.preview ? " · " + sl(r.name) : "";
+  }
+
   function drawWeekRows(list,rows,guild,off,top,showStreak=true) {
       pagedRows(list,rows,5,"Sales rankings",function (r, i) {
         var who = guild ? guildSlot(r) : stallVisual(r.name);
         var row = h("div", { class: "mi-rank" + (i === 0 ? " first" : "") }, [
           h("span", { class: "bar", style: "width:0" }),
           h("span", { class: "n", text: "#" + (i + 1) }), who,
-          h("span", { style: "min-width:0;overflow-wrap:anywhere" }, [h("b", { style: "font-weight:400", text: guild ? r.name : displayName(r.name) }), h("span", { class: "mi-sub", text: guild ? " · " + (r.stalls??"?") + (r.stalls === 1 ? " stall" : " stalls") : model.preview ? " · " + sl(r.name) : "" }), guild||!showStreak ? null : streakTag(r.name, off)]),
+          h("span", { style: "min-width:0;overflow-wrap:anywhere" }, [h("b", { style: "font-weight:400", text: guild ? r.name : displayName(r.name) }), h("span", { class: "mi-sub", text: rankingLabel(r,guild) }), guild||!showStreak ? null : streakTag(r.name, off)]),
           h("span", { class: "g", text: gold(r.gold) + " raw gold" })
         ]);
         list.appendChild(row);
@@ -550,22 +555,39 @@
     return (it.days[i].day ?? dayLabel(i)) + " · average " + gold(p.avg) + " · low " + gold(p.lo) + " · high " + gold(p.hi) + " raw gold";
   }
 
+  function priceTag(label,value) {
+    const style = {up:"tag-good",down:"tag-red",flat:"tag-plain"};
+    return h("span",{class:"tag "+style[dir(value)],text:label+(Number.isFinite(value)?pct(value):"—")});
+  }
   function renderDetail(refreshed) {
     var it = current(), el = $("mi-detail");
     const alerts = refreshed && el.querySelector(".mi-alert");
     clear(el);
     if(!it){el.appendChild(h("p",{class:"mi-note",text:"No completed item sales have been exported for the last 30 days."}));return;}
+    priceSummary(el,it);
+    if (it.days.length) renderHistory(el,it);
+    else requestHistory(el,it);
+    el.appendChild(alerts || alertBox(it));
+  }
+
+  function priceSummary(el,it) {
     el.appendChild(h("p", { class: "mi-kick", text: "30 DAY CHART" }));
     el.appendChild(h("h3", { text: it.name }));
     el.appendChild(h("p", { class: "mi-price", text: gold(it.price) + " raw gold each" }));
     el.appendChild(h("div", { class: "mi-wk" }, [
-      h("span", { class: "tag " + (dir(it.d1) === "up" ? "tag-good" : dir(it.d1) === "down" ? "tag-red" : "tag-plain"), text: "24h " + (Number.isFinite(it.d1) ? pct(it.d1) : "—") }),
-      h("span", { class: "tag " + (dir(it.d7) === "up" ? "tag-good" : dir(it.d7) === "down" ? "tag-red" : "tag-plain"), text: (model.preview?"7d ":"30d ") + (Number.isFinite(it.d7) ? pct(it.d7) : "—") })
+      priceTag("24h ",it.d1),priceTag(model.preview?"7d ":"30d ",it.d7)
     ]));
     if (!model.preview && (!Number.isFinite(it.d1) || !Number.isFinite(it.d7))) {
       el.appendChild(h("p", {class: "mi-note", text: "Price changes need recorded sales in both comparison periods."}));
     }
-    if(!it.days.length){el.appendChild(h("p",{class:"mi-note",text:it.loaded?"No completed sales recorded for this item in the last 30 days.":"Loading recorded daily history…"}));el.appendChild(alerts || alertBox(it));window.EnthusiaMarketDesignLoadHistory?.(it);return;}
+  }
+
+  function requestHistory(el,it) {
+    el.appendChild(h("p",{class:"mi-note",text:it.loaded?"No completed sales recorded for this item in the last 30 days.":"Loading recorded daily history…"}));
+    if (!it.loaded) window.EnthusiaMarketDesignLoadHistory?.(it);
+  }
+
+  function renderHistory(el,it) {
     state.idx=Math.max(0,Math.min(state.idx<0?it.days.length-1:state.idx,it.days.length-1));
     var c = chart(it), read = h("p", { class: "mi-read", text: readout(it, state.idx) });
     function setIdx(i) { state.idx = Math.max(0, Math.min(it.days.length-1, i)); c.move(state.idx); read.textContent = readout(it, state.idx); }
@@ -585,13 +607,16 @@
     });
     el.appendChild(c.svg);
     el.appendChild(read);
+    historyTotals(el,it);
+  }
+
+  function historyTotals(el,it) {
     var dl = h("dl", { class: "meta" });
     [["Average", gold(it.mean)], [model.preview?"Lowest":"Lowest daily average", gold(it.lo)], [model.preview?"Highest":"Highest daily average", gold(it.hi)], ["Sales", it.sales.toLocaleString("en-US")]].forEach(function (r) {
       dl.appendChild(h("div", {}, [h("dt", { text: r[0] }), h("dd", { text: r[1] })]));
     });
     el.appendChild(dl);
     el.appendChild(h("p", { class: "mi-note", text: model.preview?"The red line is the daily average. The shaded band runs from the day's lowest to highest sale.":"The red line shows recorded daily averages. No individual sale low/high range has been exported." }));
-    el.appendChild(alerts || alertBox(it));
   }
 
   /* ---------- price alerts (sent as a Discord message by the Enthusia bot) ---------- */
