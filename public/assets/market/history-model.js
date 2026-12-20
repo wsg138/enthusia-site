@@ -78,3 +78,9 @@ export function marketHall(model, reviewed) {
     .map(row=>({...row,category:'player',confirmed:false}));
   return [...confirmed,...recorded].sort((a,b)=>b.week.localeCompare(a.week) || b.category.localeCompare(a.category));
 }
+
+export function marketPage(total,size,index){
+  const last=Math.max(0,total-1);
+  const start=Math.floor(Math.max(0,Math.min(index,last))/size)*size;
+  return {start,end:Math.min(total,start+size)};
+}

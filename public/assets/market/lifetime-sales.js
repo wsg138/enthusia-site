@@ -2,7 +2,27 @@ import {api, el} from '../community-dom.js?v=lifetime-sales';
 import {saleItemName} from './history-model.js?v=price-history';
 
 const section = document.getElementById('market-sales-history');
-if (section && !document.documentElement.hasAttribute('data-preview-root')) initSalesHistory();
+const toggle = document.getElementById('market-sales-history-link');
+if (section && toggle && !document.documentElement.hasAttribute('data-preview-root')) {
+  let initialized = false;
+  function expand(open) {
+    section.hidden = !open;
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.textContent = open ? 'Hide lifetime sales' : 'Browse lifetime sales';
+    if (open && !initialized) {
+      initialized = true;
+      initSalesHistory();
+    }
+  }
+  function followHistoryLink() {
+    if (location.hash !== '#market-sales-history') return;
+    expand(true);
+    section.scrollIntoView();
+  }
+  toggle.addEventListener('click',()=>expand(section.hidden));
+  window.addEventListener('hashchange',followHistoryLink);
+  followHistoryLink();
+}
 
 function initSalesHistory() {
   const byId = key => document.getElementById('market-sales-' + key);

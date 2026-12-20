@@ -19,6 +19,9 @@ function validSegments(segments) {
 
 function validQuery(query) {
   const params = new URLSearchParams(query);
+  if (params.get('view') === 'history') {
+    return params.size === 2 && /^[a-z0-9_]{1,80}$/.test(params.get('item') || '');
+  }
   if (['stall-week','stall-hall'].includes(params.get('view'))) return params.size === 1;
   const seen = new Set();
   for (const [key, value] of params) {

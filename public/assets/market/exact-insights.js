@@ -1,8 +1,8 @@
 import { connectOwnerLinks } from './deep-link.js?v=profile-links';
 import { priceVerdict,describeMapPrices } from './exact-prices.js?v=map-prices';
 import { findMarketItem } from './exact-items.js';
-import { api,el } from '../community-dom.js?v=stall-hall';
-import { marketHistoryModel,applyMarketHistory,marketMovers,marketMoverField,marketHall,historyPosition,nearestHistoryIndex,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel } from './history-model.js?v=card-stats';
+import { api,el } from '../community-dom.js?v=compact-market';
+import { marketPage,marketHistoryModel,applyMarketHistory,marketMovers,marketMoverField,marketHall,historyPosition,nearestHistoryIndex,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel } from './history-model.js?v=compact-market';
 import { drawMarketShareCard,weeklyCard } from './share-card.js?v=card-logo';
 import { drawHistoryChart } from './history-chart.js';
 import { marketDayKey,marketWeekKey,marketWeekStart } from './eastern-week.js?v=market-periods';
@@ -12,7 +12,7 @@ window.EnthusiaMarketDesignApi=api;
 window.EnthusiaMarketPriceVerdict=priceVerdict;
 window.EnthusiaMarketDescribePrices=describeMapPrices;
 window.EnthusiaMarketFindItem=findMarketItem;
-window.EnthusiaMarketHistory={marketMovers,marketMoverField,marketHall,historyPosition,nearestHistoryIndex,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel,marketDayKey,marketWeekKey,marketWeekStart};
+window.EnthusiaMarketHistory={marketPage,marketMovers,marketMoverField,marketHall,historyPosition,nearestHistoryIndex,previousMarketWinner,marketWeeklyFeature,marketStallId,marketStallLabel,marketDayKey,marketWeekKey,marketWeekStart};
 window.EnthusiaMarketWeeklyCard=weeklyCard;
 window.EnthusiaMarketDrawShareCard=drawMarketShareCard;
 window.EnthusiaMarketDrawHistoryChart=drawHistoryChart;
@@ -24,7 +24,7 @@ async function loadHistory(item){
   if(item.loading||item.loaded)return;item.loading=true;
   try{
     const data=await api('insights?view=history&item='+encodeURIComponent(item.key));
-    applyMarketHistory(item,data.history);window.EnthusiaMarketDesignRefresh();
+    applyMarketHistory(item,data.history);window.EnthusiaMarketDesignRefresh(item);
   }catch(error){window.EnthusiaMarketDesignHistoryError?.(item,error.message);}
   finally{item.loading=false;}
 }
@@ -95,12 +95,10 @@ async function start(){
       for(const label of document.querySelectorAll('.mi-head .hs'))label.textContent='Recorded days';
       const notes=document.querySelectorAll('#price-tracker .mi-note');
       for(const note of notes)note.textContent='Material averages from completed SELL transactions. Item variants and historical stall or guild ownership may be unavailable.';
-      const legacyNote=document.querySelector('#price-tracker>p:last-child');
-      if(legacyNote?.textContent.includes('Stand-in numbers'))legacyNote.textContent='Recorded sales only. Missing history stays unavailable.';
     }
     window.EnthusiaMarketDesignModel=model;
     model.guildBanner = guildBannerLookup();
-    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','card-stats');script.src=view.href;document.body.append(script);
+    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','compact-market');script.src=view.href;document.body.append(script);
   }catch(error){for(const id of ['mi-strip','mi-winner','mi-week','mi-rows','mi-detail'])document.getElementById(id)?.replaceChildren(el('p',{class:'mi-empty',role:'status',text:error.message}));}
 }
 start();

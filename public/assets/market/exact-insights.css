@@ -208,3 +208,33 @@
   .mi-sales-metric { display: block; font-size: 0.875em; color: var(--muted); }
 }
 .mi-sales-retry { align-self: flex-start; }
+
+/* Keep long sales and price lists alongside the cards they describe. */
+.mi { padding-block: 40px; }
+.mi-wrap { gap: 32px; }
+.mi-block { gap: 16px; }
+.mi .panel.mi-card { padding: 18px; gap: 12px; }
+.mi .mi-top, .mi .mi-table { gap: 6px; scroll-margin-top: 104px; }
+.mi .mi-rank { padding: 4px 10px; gap: 8px; }
+.mi .mi-row { min-height: 48px; padding: 4px 10px; }
+.mi-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.mi-pages .btn { padding: 6px 12px; min-height: 44px; }
+.mi-pages span { color: var(--muted); }
+.mi-pages .btn:disabled { opacity: .6; cursor: default; }
+#market-sales-history[hidden] { display: none; }
+#market-sales-history { scroll-margin-top: 104px; }
+@media (max-width: 560px) {
+  .mi .panel.mi-card { padding: 12px; }
+  .mi-pages span { order: -1; width: 100%; text-align: center; }
+  .mi-pages .btn { flex: 1; padding-inline: 6px; }
+}
+@media (min-width: 1000px) {
+  .market-page-root .map-viewport { height: clamp(380px, 40vw, 540px); min-height: 0; }
+}
+
+.mi-alert summary { display: flex; justify-content: space-between; color: var(--head); cursor: pointer; padding-block: 8px; }
+.mi-alert summary::after { content: "+"; }
+.mi-alert[open] summary::after { content: "−"; }
+#mi-tracker { align-self: flex-start; }
+.mi-alert[open] > * + * { margin-top: 8px; }
+.mi-alert summary:focus-visible { outline: 3px solid currentColor; }
