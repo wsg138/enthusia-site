@@ -1,7 +1,6 @@
 import {api, el} from '../community-dom.js?v=lifetime-sales';
 import {saleItemName} from './history-model.js?v=price-history';
 
-setupHistory(globalThis.document);
 function setupHistory(root) {
   const section = root?.getElementById('market-sales-history');
   const toggle = root?.getElementById('market-sales-history-link');
@@ -81,3 +80,5 @@ function initSalesHistory() {
   retry.addEventListener('click', () => load(page));
   load(1);
 }
+
+if (typeof document !== 'undefined') setupHistory(document);
