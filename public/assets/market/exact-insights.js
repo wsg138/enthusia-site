@@ -29,14 +29,18 @@ async function loadHistory(item){
   finally{item.loading=false;}
 }
 function installLiveLoaders(current){
-  window.EnthusiaMarketDesignLoadLeaderboard=(period,date,mode)=>{
-    if(period==='week' && mode==='stall' && date===current.week.slice(0,10) && Number.isInteger(current.recordedSales)){
-      return Promise.resolve({period,mode,leaders:current.leaders,coverageComplete:false,
-        recordedSales:current.recordedSales,attributedSales:current.attributedSales});
+  let initial=current;
+  window.EnthusiaMarketDesignLoadLeaderboard=async(period,date,mode)=>{
+    const snapshot=initial;
+    initial=null;
+    const options={cache:'no-store',signal:AbortSignal.timeout(15000)};
+    if(period==='week' && mode==='stall' && date===marketWeekKey()){
+      const data=snapshot?.week?.slice(0,10)===date ? snapshot : await api('insights',options);
+      if(data.week.slice(0,10)===date)return {...data,period,mode,coverageComplete:false};
     }
     const params=new URLSearchParams({view:'leaderboard',period,mode});
     if(date)params.set('date',date);
-    return api('insights?'+params);
+    return api('insights?'+params,options);
   };
   window.EnthusiaMarketDesignLoadHistory=loadHistory;
 }
@@ -98,7 +102,7 @@ async function start(){
     }
     window.EnthusiaMarketDesignModel=model;
     model.guildBanner = guildBannerLookup();
-    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','compact-market');script.src=view.href;document.body.append(script);
+    const script=document.createElement('script');const view=new URL('./exact-view.js',import.meta.url);view.searchParams.set('v','refresh-sales');script.src=view.href;document.body.append(script);
   }catch(error){for(const id of ['mi-strip','mi-winner','mi-week','mi-rows','mi-detail'])document.getElementById(id)?.replaceChildren(el('p',{class:'mi-empty',role:'status',text:error.message}));}
 }
 start();

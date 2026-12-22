@@ -234,6 +234,7 @@
     const nav = h("nav",{class:"mi-pages","aria-label":label},[previous,count,next]);
     function show(offset) {
       const {start,end} = window.EnthusiaMarketHistory.marketPage(rows.length,size,offset);
+      box.dataset.offset=String(start);
       clear(box);
       for (let i=start;i<end;i++) drawRow(rows[i],i);
       if (rows.length<=size) return;
@@ -258,7 +259,7 @@
     return model.preview ? " · " + sl(r.name) : "";
   }
 
-  function drawWeekRows(list,rows,guild,off,top,showStreak=true) {
+  function drawWeekRows(list,rows,guild,off,top,showStreak=true,index=0) {
       pagedRows(list,rows,5,"Sales rankings",function (r, i) {
         var who = guild ? guildSlot(r) : stallVisual(r.name);
         var row = h("div", { class: "mi-rank" + (i === 0 ? " first" : "") }, [
@@ -270,7 +271,7 @@
         list.appendChild(row);
         var bar = row.firstChild;
         requestAnimationFrame(function () { requestAnimationFrame(function () { bar.style.width = Math.round(r.gold / top * 100) + "%"; }); });
-      });
+      },index);
   }
 
   function weeklyCaption(off,guild,winner,left) {
@@ -305,12 +306,23 @@
     if(data.period==="all"&&data.firstAttributedAt){
       const first=new Date(data.firstAttributedAt).toLocaleDateString("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric"});
       note.textContent=summary+" Ranked sale records start "+first+".";
-    }else note.textContent=summary+" Rankings use the available ledger for this period.";
+    }else note.textContent=summary+" Only recorded sales count. Totals may be incomplete.";
+  }
+
+  let stopRankingUpdates;
+  function watchRankings(refresh) {
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange",refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange",refresh);
+    };
   }
 
   function renderRecordedLeaderboard(el) {
+    stopRankingUpdates?.();
     const {marketDayKey,marketWeekKey}=window.EnthusiaMarketHistory;
-    const now=marketDayKey(),currentWeek=marketWeekKey(now),currentMonth=now.slice(0,7);
+    let now=marketDayKey(),currentWeek=marketWeekKey(now),currentMonth=now.slice(0,7);
     const period=h("select",{class:"field",id:"mi-period"},[
       ["day","Daily"],["week","Weekly"],["month","Monthly"],["all","All time"]
     ].map(([value,text])=>h("option",{value,text})));
@@ -323,7 +335,10 @@
     el.append(h("p",{class:"mi-kick",text:"LEADERBOARD"}),title,
       h("div",{class:"mi-wsel"},[h("label",{class:"f"},[h("span",{text:"Period"}),period]),dateLink,
         h("div",{class:"mi-chips",role:"group","aria-label":"Rank by"},choices)]),note,list,btn);
-    let generation=0;
+    const refresh=h("button",{class:"btn btn-dark",type:"button",text:"Refresh rankings"});
+    const checked=h("span",{class:"mi-sub",role:"status"});
+    note.after(h("div",{class:"mi-wk"},[refresh,checked]));
+    let generation=0,lastCheck=0;
     function dateControl() {
       clear(dateLink);
       dateLink.hidden=wk.period==="all";
@@ -346,23 +361,64 @@
       });
       dateLink.append(h("span",{text:weekly?"Week":monthly?"Month":"Day"}),control);
     }
-    async function draw(){
+    function activeDate(){
+      return {week:currentWeek,day:now,month:currentMonth,all:""}[wk.period];
+    }
+    function updateDate(){
+      const today=marketDayKey();
+      if(today===now)return;
+      if(wk.date===activeDate())wk.date="";
+      now=today;
+      currentWeek=marketWeekKey(now);
+      currentMonth=now.slice(0,7);
+      dateControl();
+    }
+    function showRanking(data,guild,offset){
+      showLeaderboardCoverage(note,data);
+      clear(list);
+      btn.hidden=true;
+      const first=data.leaders[0];
+      if(!first){list.appendChild(h("p",{class:"mi-empty",text:"No ranked "+(guild?"guilds":"stalls")+" for this period."}));return;}
+      drawWeekRows(list,data.leaders,guild,0,first.gold,false,offset);
+      const stall=guild?"":sid(first.name);
+      btn.hidden=!stall;
+      btn.onclick=()=>showOnMap(stall);
+    }
+    function updateLeader(data){
+      if(!data.week || data.week.slice(0,10)!==currentWeek)return;
+      live.splice(0,live.length,...data.leaders);
+      model.currentWeek=data.week;
+      model.stallTotals=Object.fromEntries(data.stallTotals.map(row=>[row.stall,row.gold]));
+      renderWinner();
+    }
+    function rankingStatus(data){
+      if(data.stale)return "Saved sales from "+new Date(data.asOf).toLocaleString();
+      if(data.updatedAt)return "Latest recorded sale "+new Date(data.updatedAt).toLocaleString();
+      return "Checked "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+    }
+    async function draw(keep=false){
+      const previousDate=wk.date;
+      updateDate();
       const id=++generation,guild=wk.mode==="guilds",selected=wk.period,date=wk.date;
       title.textContent=guild?"Guild sales":"Stall sales";
-      btn.hidden=true;
-      note.textContent="Loading recorded sales…";
-      clear(list);
+      refresh.disabled=true;
+      checked.textContent="Checking sales…";
+      if(!keep || previousDate!==date){
+        btn.hidden=true;
+        note.textContent="";
+        clear(list);
+      }
       try{
         const data=await window.EnthusiaMarketDesignLoadLeaderboard(selected,date,guild?"guild":"stall");
-        if(id!==generation)return;
-        showLeaderboardCoverage(note,data);
-        const first=data.leaders[0];
-        if(!first){list.appendChild(h("p",{class:"mi-empty",text:"No ranked "+(guild?"guilds":"stalls")+" for this period."}));return;}
-        drawWeekRows(list,data.leaders,guild,0,first.gold,false);
-        const stall=guild?"":sid(first.name);
-        btn.hidden=!stall;
-        btn.onclick=()=>showOnMap(stall);
-      }catch(error){if(id===generation)note.textContent=error.message;}
+        if(id!==generation || !refresh.isConnected)return;
+        showRanking(data,guild,keep && previousDate===date?Number(list.dataset.offset || 0):0);
+        updateLeader(data);
+        checked.textContent=rankingStatus(data);
+      }catch(error){
+        if(id===generation)checked.textContent="Refresh failed. "+error.message;
+      }finally{
+        if(id===generation){refresh.disabled=false;lastCheck=Date.now();}
+      }
     }
     period.addEventListener("change",()=>{wk.period=period.value;wk.date="";dateControl();draw();});
     choices.forEach((button,index)=>button.addEventListener("click",()=>{
@@ -370,6 +426,11 @@
       choices.forEach(peer=>peer.setAttribute("aria-pressed",String(peer===button)));
       draw();
     }));
+    refresh.addEventListener("click",()=>draw(true));
+    stopRankingUpdates=watchRankings(()=>{
+      if(document.hidden || refresh.disabled || Date.now()-lastCheck<300000)return;
+      if(wk.date===activeDate() || now!==marketDayKey())draw(true);
+    });
     dateControl();draw();
   }
 
