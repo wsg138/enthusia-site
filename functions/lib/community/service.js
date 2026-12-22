@@ -167,7 +167,7 @@ async function stallOfTheWeek(db, category) {
   const cutoff = new Date(Date.now()-15*60000).toISOString();
   const automatic = await db.prepare(`WITH qualified AS (
     SELECT s.id, s.stall, s.gold, s.occurred_at, a.owner_id, a.owner_name, a.representative_uuid
-    FROM market_sales s JOIN market_sale_award_owners a ON a.sale_id=s.id
+    FROM market_stall_sales s JOIN market_stall_owners a ON a.sale_id=s.id
     WHERE a.category=? AND s.occurred_at>=? AND s.occurred_at<?
   ), ranked AS (
     SELECT stall, owner_id FROM qualified GROUP BY stall, owner_id
@@ -182,7 +182,7 @@ async function stallOfTheWeek(db, category) {
     AND json_extract(coverage.payload,'$.awardReady')=1
   WHERE c.id=1 AND c.capture_from<=? AND c.captured_through>=? AND c.observed_at>=?
     AND NOT EXISTS (
-      SELECT 1 FROM market_sales s LEFT JOIN market_sale_award_owners a ON a.sale_id=s.id
+      SELECT 1 FROM market_stall_sales s LEFT JOIN market_stall_owners a ON a.sale_id=s.id
       WHERE a.sale_id IS NULL AND s.occurred_at>=? AND s.occurred_at<?
     )
   ORDER BY q.occurred_at DESC, q.id DESC LIMIT 1`).bind(category,start,end,start,end,cutoff,start,end).first();
@@ -218,7 +218,8 @@ async function salesInsights(db,url,view){
   const now=Date.now(), before=days=>new Date(now-days*86400000).toISOString();
   const priceStart=before(30), priceEnd=new Date(now).toISOString();
   if(view==='history')return json({history:(await priceHistory(db,url,priceStart,priceEnd)).results});
-  const stallTotals=await db.prepare(`SELECT stall,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(*) AS recorded,COUNT(NULLIF(${mode},'')) AS attributed FROM market_sales WHERE occurred_at>=? AND occurred_at<? GROUP BY stall ORDER BY gold DESC,stall ASC`).bind(start,end).all();
+  const ledger=mode==='stall'?'market_stall_sales':'market_sales';
+  const stallTotals=await db.prepare(`SELECT stall,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(*) AS recorded,COUNT(NULLIF(${mode},'')) AS attributed FROM ${ledger} WHERE occurred_at>=? AND occurred_at<? GROUP BY stall ORDER BY gold DESC,stall ASC`).bind(start,end).all();
   const leaders=mode==='stall' ? rankedStalls(stallTotals.results) : await db.prepare(`SELECT ${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM market_sales WHERE occurred_at>=? AND occurred_at<? AND ${mode}<>'' GROUP BY ${mode} ORDER BY gold DESC,${mode} ASC LIMIT 50`).bind(start,end).all();
   const prices=await db.prepare(`SELECT item,SUM(gold)/SUM(quantity) AS price,SUM(quantity) AS quantity,COUNT(*) AS trades,MAX(occurred_at) AS lastSale,
     COUNT(DISTINCT substr(occurred_at,1,10)) AS recordedDays,
@@ -230,10 +231,10 @@ async function salesInsights(db,url,view){
   const older=new Map(previous.results.map(v=>[v.item,v.price]));
   const history=await priceHistory(db,url,priceStart,priceEnd);
   const weeks=await db.prepare(`SELECT ${easternWeekSql} AS week, SUM(COUNT(*)) OVER () AS sales,
-    MAX(MAX(occurred_at)) OVER () AS updatedAt FROM market_sales GROUP BY week ORDER BY week DESC LIMIT 52`).all();
+    MAX(MAX(occurred_at)) OVER () AS updatedAt FROM ${ledger} GROUP BY week ORDER BY week DESC LIMIT 52`).all();
   const recent=weeks.results[0]??{updatedAt:null,sales:0};
   const coverageComplete=salesCoverageComplete;
-  const hall=await db.prepare(`SELECT ${easternWeekSql} AS week,${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM market_sales WHERE ${mode}<>'' GROUP BY week,${mode} ORDER BY week DESC,gold DESC,${mode} ASC LIMIT 1000`).all();
+  const hall=await db.prepare(`SELECT ${easternWeekSql} AS week,${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM ${ledger} WHERE ${mode}<>'' GROUP BY week,${mode} ORDER BY week DESC,gold DESC,${mode} ASC LIMIT 1000`).all();
   const topWeeks=topFiveByWeek(hall.results);
   const selected=start.slice(0,10),streaks=consecutiveTopWeeks(leaders.results,topWeeks,start);
   const recordedSales=stallTotals.results.reduce((sum,row)=>sum+row.recorded,0);

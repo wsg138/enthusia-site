@@ -20,7 +20,7 @@ const page = { protocol: 2, generation, after: null, items: [sale], checkpointCu
 
 function setup(options) {
   const sql = new DatabaseSync(':memory:');
-  for (const file of ['0001_community','0002_market_generation_fence','0003_weekly_stall_awards','0004_market_automatic_awards']) {
+  for (const file of ['0001_community','0002_market_generation_fence','0003_weekly_stall_awards','0004_market_automatic_awards','0006_market_modified_sales']) {
     sql.exec(readFileSync(new URL('../migrations/community/' + file + '.sql', import.meta.url), 'utf8'));
   }
   sql.prepare("INSERT INTO market_generation_state VALUES (1,?,0,'active')").run(generation);
@@ -74,4 +74,15 @@ test('a generation rotation during the transaction and malformed cursors cannot 
   assert.equal((await send(page)).status, 409);
   assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM market_sales').get().n, 0);
   assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM community_snapshots WHERE kind='sales_cursor'").get().n, 0);
+});
+
+test('variant sales keep verified ownership and reject replay as a priced material', async () => {
+  const {sql,send}=setup();
+  const variant={...sale,item:'variant_diamond',awardOwner:{id:generation,name:'Player',representative:generation}};
+  assert.equal((await send({...page,items:[variant]})).status,200);
+  assert.equal(sql.prepare('SELECT count(*) AS n FROM market_sales').get().n,0);
+  assert.equal(sql.prepare('SELECT owner_name FROM market_stall_owners').get().owner_name,'Player');
+  assert.equal(sql.prepare('SELECT gold FROM market_stall_sales').get().gold,30);
+  assert.throws(()=>sql.prepare('INSERT INTO market_sales VALUES (?,?,?,?,?,?,?)').run(sale.id,sale.stall,'','diamond',2,30,sale.occurredAt));
+  sql.close();
 });

@@ -4,6 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {handleCommunity} from '../functions/lib/community/service.js';
 const sql=new DatabaseSync(':memory:');
 sql.exec(await readFile(new URL('../migrations/community/0001_community.sql',import.meta.url),'utf8'));
+sql.exec(await readFile(new URL('../migrations/community/0006_market_modified_sales.sql',import.meta.url),'utf8'));
 const now=Date.now(),insert=sql.prepare('INSERT INTO market_sales VALUES(?,?,?,?,?,?,?)');
 for(const [item,oldPrice,newPrice]of [['diamond',12,14],['emerald',6,4]]){
   for(const days of [55,50,35,25,20,10,2]){

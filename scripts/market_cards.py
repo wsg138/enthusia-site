@@ -37,11 +37,11 @@ def summaries(db, now):
               FROM sales s JOIN leader USING(stall_id)
               LEFT JOIN shop_transactions t ON t.id=s.sale_id AND t.created_at=s.occurred_at
             ), popular AS (
-              SELECT item_key, SUM(quantity) AS sold, SUM(raw_gold) AS earned FROM sales JOIN leader USING(stall_id)
-              GROUP BY item_key
+              SELECT CASE WHEN substr(item_key,1,8)='variant_' THEN substr(item_key,9) ELSE item_key END AS material, SUM(quantity) AS sold, SUM(raw_gold) AS earned FROM sales JOIN leader USING(stall_id)
+              GROUP BY material
             )
-            SELECT stall_id, units, gold, buyers, item_key FROM leader CROSS JOIN purchases CROSS JOIN popular
-            ORDER BY sold DESC, earned DESC, item_key LIMIT 3
+            SELECT stall_id, units, gold, buyers, material FROM leader CROSS JOIN purchases CROSS JOIN popular
+            ORDER BY sold DESC, earned DESC, material LIMIT 3
         """, (start, end)))
         if result:
             stall, quantity, gold, buyers, _ = result[0]
