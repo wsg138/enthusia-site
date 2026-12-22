@@ -396,22 +396,26 @@
       if(data.updatedAt)return "Latest recorded sale "+new Date(data.updatedAt).toLocaleString();
       return "Checked "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
     }
-    async function draw(keep=false){
-      const previousDate=wk.date;
-      updateDate();
-      const id=++generation,guild=wk.mode==="guilds",selected=wk.period,date=wk.date;
+    function prepareRanking(keep,guild){
       title.textContent=guild?"Guild sales":"Stall sales";
       refresh.disabled=true;
       checked.textContent="Checking sales…";
-      if(!keep || previousDate!==date){
+      if(!keep){
         btn.hidden=true;
         note.textContent="";
         clear(list);
       }
+    }
+    async function draw(keep=false){
+      const previousDate=wk.date;
+      updateDate();
+      const retain=keep && previousDate===wk.date;
+      const id=++generation,mode=wk.mode==="guilds"?"guild":"stall";
+      prepareRanking(retain,mode==="guild");
       try{
-        const data=await window.EnthusiaMarketDesignLoadLeaderboard(selected,date,guild?"guild":"stall");
+        const data=await window.EnthusiaMarketDesignLoadLeaderboard(wk.period,wk.date,mode);
         if(id!==generation || !refresh.isConnected)return;
-        showRanking(data,guild,keep && previousDate===date?Number(list.dataset.offset || 0):0);
+        showRanking(data,mode==="guild",retain?Number(list.dataset.offset ?? 0):0);
         updateLeader(data);
         checked.textContent=rankingStatus(data);
       }catch(error){

@@ -29,8 +29,13 @@ async function loadHistory(item){
   finally{item.loading=false;}
 }
 function installLiveLoaders(current){
+  window.EnthusiaMarketDesignLoadLeaderboard=(period,date,mode)=>{
+    return loadRanking(period,date,mode);
+  };
+  window.EnthusiaMarketDesignLoadHistory=loadHistory;
+
   let initial=current;
-  window.EnthusiaMarketDesignLoadLeaderboard=async(period,date,mode)=>{
+  async function loadRanking(period,date,mode){
     const snapshot=initial;
     initial=null;
     const options={cache:'no-store',signal:AbortSignal.timeout(15000)};
@@ -41,8 +46,7 @@ function installLiveLoaders(current){
     const params=new URLSearchParams({view:'leaderboard',period,mode});
     if(date)params.set('date',date);
     return api('insights?'+params,options);
-  };
-  window.EnthusiaMarketDesignLoadHistory=loadHistory;
+  }
 }
 async function loadGuildBanners() {
   const { items } = await api('guilds', { signal: AbortSignal.timeout(5000) });
