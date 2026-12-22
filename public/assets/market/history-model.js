@@ -84,3 +84,19 @@ export function marketPage(total,size,index){
   const start=Math.floor(Math.max(0,Math.min(index,last))/size)*size;
   return {start,end:Math.min(total,start+size)};
 }
+
+export function marketRankingLoader(current,api,marketWeekKey){
+  let initial=current;
+  return async function loadRanking(period,date,mode){
+    const snapshot=initial;
+    initial=null;
+    const options={cache:'no-store',signal:AbortSignal.timeout(15000)};
+    if(period==='week' && mode==='stall' && date===marketWeekKey()){
+      const data=snapshot?.week?.slice(0,10)===date ? snapshot : await api('insights',options);
+      if(data.week.slice(0,10)===date)return {...data,period,mode,coverageComplete:false};
+    }
+    const params=new URLSearchParams({view:'leaderboard',period,mode});
+    if(date)params.set('date',date);
+    return api('insights?'+params,options);
+  };
+}

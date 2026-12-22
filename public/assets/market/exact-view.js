@@ -406,18 +406,25 @@
         clear(list);
       }
     }
-    async function draw(keep=false){
+    function beginRanking(keep){
       const previousDate=wk.date;
       updateDate();
       const retain=keep && previousDate===wk.date;
       const id=++generation,mode=wk.mode==="guilds"?"guild":"stall";
       prepareRanking(retain,mode==="guild");
+      return {retain,id,mode};
+    }
+    function applyRanking(data,mode,retain){
+      showRanking(data,mode==="guild",retain?Number(list.dataset.offset ?? 0):0);
+      updateLeader(data);
+      checked.textContent=rankingStatus(data);
+    }
+    async function draw(keep=false){
+      const {retain,id,mode}=beginRanking(keep);
       try{
         const data=await window.EnthusiaMarketDesignLoadLeaderboard(wk.period,wk.date,mode);
         if(id!==generation || !refresh.isConnected)return;
-        showRanking(data,mode==="guild",retain?Number(list.dataset.offset ?? 0):0);
-        updateLeader(data);
-        checked.textContent=rankingStatus(data);
+        applyRanking(data,mode,retain);
       }catch(error){
         if(id===generation)checked.textContent="Refresh failed. "+error.message;
       }finally{
