@@ -111,3 +111,15 @@ test('modified sales raise stall totals without moving prices or material histor
   await assert.rejects(db.batch(salesStatements(db,{items:[{...modified,gold:200}]})));
   sql.close();
 });
+
+test('D1 modified sales migration can run again and protects existing material IDs', t => {
+  const {sql} = setup();
+  t.after(() => sql.close());
+  sql.prepare('INSERT INTO market_sales VALUES (?,?,?,?,?,?,?)')
+    .run(sale.id, sale.stall, '', sale.item, sale.quantity, sale.gold, sale.occurredAt);
+  sql.exec(readFileSync(new URL('../migrations/community/0006_market_modified_sales.sql', import.meta.url), 'utf8'));
+  assert.throws(() => sql.prepare('INSERT INTO market_modified_sales VALUES (?,?,?,?,?,?,?)')
+    .run(sale.id, sale.stall, '', 'variant_diamond', 1, 99, sale.occurredAt), /sale already priced/);
+  assert.equal(sql.prepare('SELECT sum(gold) AS total FROM market_stall_sales').get().total, sale.gold);
+  assert.equal(sql.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
+});
