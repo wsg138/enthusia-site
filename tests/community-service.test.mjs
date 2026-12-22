@@ -1,4 +1,3 @@
-import { salesStatements } from '../functions/lib/community/persistence.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
@@ -740,21 +739,4 @@ test('Market charts read only one item and default summaries reuse recorded prev
     stored.saved-=86400000;
     assert.equal((await get()).status,503);
   } finally {sql.close();}
-});
-
-test('modified sales raise stall totals without moving prices or material history',async()=>{
-  const {db,sql}=database();
-  const occurredAt=new Date(Date.now()-1000).toISOString();
-  const sale={id:'one',stall:'stall1',guild:'',item:'diamond',quantity:1,gold:2,occurredAt};
-  const modified={...sale,id:'two',item:'variant_diamond',gold:100};
-  await db.batch(salesStatements(db,{items:[sale,modified,modified]}));
-  assert.equal(sql.prepare('SELECT SUM(gold) AS gold FROM market_sales').get().gold,2);
-  const summary=await (await request(db,'insights')).json();
-  assert.equal(summary.prices.length,1);
-  assert.equal(summary.prices[0].price,2);
-  const rank=await (await handleCommunity({request:new Request('https://site.example/api/community/insights?view=leaderboard&period=all&mode=stall'),params:{path:'insights'},env:{COMMUNITY_DB:db}},dependencies)).json();
-  assert.equal(rank.leaders[0].gold,102);
-  assert.equal(rank.recordedSales,2);
-  await assert.rejects(db.batch(salesStatements(db,{items:[{...modified,gold:200}]})));
-  sql.close();
 });

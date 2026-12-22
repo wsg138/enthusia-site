@@ -1,3 +1,4 @@
+import { salesStatements } from '../functions/lib/community/persistence.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
@@ -84,5 +85,29 @@ test('variant sales keep verified ownership and reject replay as a priced materi
   assert.equal(sql.prepare('SELECT owner_name FROM market_stall_owners').get().owner_name,'Player');
   assert.equal(sql.prepare('SELECT gold FROM market_stall_sales').get().gold,30);
   assert.throws(()=>sql.prepare('INSERT INTO market_sales VALUES (?,?,?,?,?,?,?)').run(sale.id,sale.stall,'','diamond',2,30,sale.occurredAt));
+  sql.close();
+});
+
+test('modified sales raise stall totals without moving prices or material history',async()=>{
+  const {env,sql}=setup();
+  const db=env.COMMUNITY_DB;
+  const insights=async(query='')=>{
+    const request=new Request('https://market.example/api/community/insights'+query);
+    const response=await handleCommunity({request,env,params:{path:['insights']}});
+    assert.equal(response.status,200);
+    return response.json();
+  };
+  const occurredAt=new Date(Date.now()-1000).toISOString();
+  const sale={id:'one',stall:'stall1',guild:'',item:'diamond',quantity:1,gold:2,occurredAt};
+  const modified={...sale,id:'two',item:'variant_diamond',gold:100};
+  await db.batch(salesStatements(db,{items:[sale,modified,modified]}));
+  assert.equal(sql.prepare('SELECT SUM(gold) AS gold FROM market_sales').get().gold,2);
+  const summary=await insights();
+  assert.equal(summary.prices.length,1);
+  assert.equal(summary.prices[0].price,2);
+  const rank=await insights('?view=leaderboard&period=all&mode=stall');
+  assert.equal(rank.leaders[0].gold,102);
+  assert.equal(rank.recordedSales,2);
+  await assert.rejects(db.batch(salesStatements(db,{items:[{...modified,gold:200}]})));
   sql.close();
 });
