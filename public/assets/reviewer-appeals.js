@@ -463,13 +463,19 @@ function displayPage(page, previous) {
   moreButton.hidden = !page.cursor;
 }
 
-function requestPage(previous, signal) {
-  const status = statusFilter.value;
-  if (status !== "ALL" && !Object.keys(statusNames).includes(status)) throw new Error("Invalid appeal status");
-
+function appealQuery(previous) {
+  const status = ["ALL", ...Object.keys(statusNames)].find(key => key === statusFilter.value);
+  if (!status) throw new Error("Invalid appeal status");
   const params = new URLSearchParams({ status });
-  if (previous) params.set("cursor", previous.cursor);
-  return fetch("/api/reviewer/appeals?" + params.toString(), {
+  if (previous) {
+    if (!validCursorToken(previous.cursor)) throw new Error("Invalid appeal cursor");
+    params.set("cursor", previous.cursor);
+  }
+  return params.toString();
+}
+
+function requestPage(previous, signal) {
+  return fetch(`/api/reviewer/appeals?${appealQuery(previous)}`, {
     mode: "same-origin", credentials: "same-origin", redirect: "manual",
     headers: { accept: "application/json" }, signal
   });
