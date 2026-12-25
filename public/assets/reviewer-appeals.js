@@ -475,10 +475,17 @@ function appealQuery(previous) {
 }
 
 function requestPage(previous, signal) {
-  return fetch(`/api/reviewer/appeals?${appealQuery(previous)}`, {
+  const endpoint = new URL("/api/reviewer/appeals", document.location.origin);
+  endpoint.search = appealQuery(previous);
+  const request = new Request(endpoint, {
     mode: "same-origin", credentials: "same-origin", redirect: "manual",
     headers: { accept: "application/json" }, signal
   });
+  const target = new URL(request.url);
+  if (target.origin !== document.location.origin || target.pathname !== "/api/reviewer/appeals") {
+    throw new Error("Unexpected appeal endpoint");
+  }
+  return request;
 }
 
 function showLogin() {
@@ -501,7 +508,7 @@ async function pageFailure(response, signal) {
 }
 
 async function fetchPage(previous, signal) {
-  const response = await requestPage(previous, signal);
+  const response = await fetch(requestPage(previous, signal));
   if (signal.aborted) return;
   if (response.type === "opaqueredirect" || response.redirected) {
     clearQueue("Your account is not authorized to review appeals.");

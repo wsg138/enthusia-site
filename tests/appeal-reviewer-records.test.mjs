@@ -33,7 +33,7 @@ test("claim and reopen use the displayed appeal's UUID and version, never the ca
   const b = { ...a, id: "123e4567-e89b-12d3-a456-426614174002", version: 4, player: "Second" };
   let rows = [a, b], reads = 0;
   const writes = [];
-  t.mock.method(globalThis, "fetch", async (path, options) => {
+  t.mock.method(globalThis, "fetch", async (path, options = path) => {
     if (options.method === "POST") {
       writes.push([path, JSON.parse(options.body).expectedVersion]);
       return { status: 409 };
@@ -89,13 +89,14 @@ test("reviewer pages use a status-scoped cursor and keep exact record identity",
   const page = (appeals, nextCursor = null, canReopen = true) => Response.json({ appeals, nextCursor, canReopen });
   const replies = [page(rows, "next_A-1")], reads = [], writes = [];
   const destinations = [];
-  t.mock.method(globalThis, "fetch", async (path, options) => {
+  t.mock.method(globalThis, "fetch", async (path, options = path) => {
     if (options.method === "POST") {
       writes.push([path, JSON.parse(options.body).expectedVersion]);
       return { status: 409 };
     }
-    assert.match(path, /^\/api\/reviewer\/appeals\?status=/);
-    const destination = new URL(path, origin);
+    assert.ok(path instanceof Request);
+    assert.equal(path.method, "GET");
+    const destination = new URL(path.url);
     destinations.push(destination);
     reads.push([String(destination), options.credentials, options.signal, options.mode, options.redirect]);
     return replies.shift();
