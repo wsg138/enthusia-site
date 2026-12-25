@@ -57,5 +57,23 @@ function initSalesHistory() {
   prev.addEventListener('click', () => load(page - 1));
   next.addEventListener('click', () => load(page + 1));
   retry.addEventListener('click', () => load(page));
-  load(1);
+  const toggle = byId('history-link');
+  let initialized = false;
+  function expand(open) {
+    section.hidden = !open;
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.textContent = open ? 'Hide lifetime sales' : 'Browse lifetime sales';
+    if (open && !initialized) {
+      initialized = true;
+      load(1);
+    }
+  }
+  function followHistoryLink() {
+    if (location.hash !== '#market-sales-history') return;
+    expand(true);
+    section.scrollIntoView();
+  }
+  toggle.addEventListener('click',()=>expand(section.hidden));
+  window.addEventListener('hashchange',followHistoryLink);
+  followHistoryLink();
 }

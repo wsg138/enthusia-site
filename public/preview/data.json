@@ -1227,7 +1227,7 @@
           "kind": "roadmap",
           "slug": "king-of-the-hill",
           "title": "King of the Hill at WinterFell",
-          "body": "Kirky won our first Guild KOTH on December 12! Regular matches roll 50/50 for Solo or Guild, with no more than two of the same type in a row. You can score even while the hill is contested. Check /koth schedule for the next fight.",
+          "body": "Kirky won our first Guild KOTH on December 12! KOTH starts daily at 3 PM Eastern. Regular matches roll 50/50 for Solo or Guild, with no more than two of the same type in a row. You can score even while the hill is contested. Check /koth schedule for the next fight.",
           "category": "pvp",
           "tags": [
             "live",
@@ -1240,7 +1240,7 @@
           "kind": "roadmap",
           "slug": "christmas-spawn-and-warzone",
           "title": "Christmas at Spawn",
-          "body": "Find all 25 peppermints before January 1. Use /holidays hint if you get stuck and /holidays guild to see who’s been helping your Guild. Open a door each day through December 24 with /advent.",
+          "body": "Find all 25 peppermints before January 1. Use /holidays hint if you get stuck and /holidays guild to see who’s been helping your Guild. Open Door 25 with /advent for The Giver’s letter.",
           "category": "world",
           "tags": [
             "live",
@@ -1370,11 +1370,11 @@
           "kind": "roadmap",
           "slug": "weekend-blitz",
           "title": "Weekend Blitz",
-          "body": "Planned for Friday, December 18 at 1 PM EST. Blitz starts Guild-only, with short rounds back to back. Win the most rounds to take the series. Blitz is scheduled to replace regular KOTH Friday through Sunday.",
+          "body": "Friday through Sunday, Blitz runs four rounds five minutes apart. Friday and Saturday mix Solo and Guild rounds. Sunday features Guild Control.",
           "category": "pvp",
           "tags": [
-            "next",
-            "stage:Coming next"
+            "live",
+            "stage:Live now"
           ],
           "target": "https://enthusia.info/events",
           "verification": "verified"
@@ -1383,11 +1383,11 @@
           "kind": "roadmap",
           "slug": "secret-santa",
           "title": "Secret Santa gift reveal",
-          "body": "Already signed up? Send your gift before December 23. Gifts will be revealed on Christmas Day.",
+          "body": "Gift submissions closed on December 23. The gift reveal was scheduled for midnight Eastern on Christmas Day.",
           "category": "world",
           "tags": [
-            "next",
-            "stage:Coming next"
+            "live",
+            "stage:Live now"
           ],
           "target": "",
           "verification": "verified"
@@ -5812,13 +5812,13 @@
     "guildquests": {
       "kind": "guildquests",
       "schemaVersion": 1,
-      "generatedAt": "2026-11-19T05:20:11.929Z",
+      "generatedAt": "2026-12-25T06:36:42.986Z",
       "currentWeekId": "sample-current",
       "items": [
         {
           "id": "sample-current",
-          "startsAt": "2026-11-16T00:00:00.000Z",
-          "endsAt": "2026-11-23T00:00:00.000Z",
+          "startsAt": "2026-12-21T00:00:00.000Z",
+          "endsAt": "2026-12-28T00:00:00.000Z",
           "fullSetBonusExperience": 1500,
           "guilds": [
             {
@@ -6144,8 +6144,8 @@
         },
         {
           "id": "sample-previous",
-          "startsAt": "2026-11-09T00:00:00.000Z",
-          "endsAt": "2026-11-16T00:00:00.000Z",
+          "startsAt": "2026-12-14T00:00:00.000Z",
+          "endsAt": "2026-12-21T00:00:00.000Z",
           "fullSetBonusExperience": 1500,
           "guilds": [
             {

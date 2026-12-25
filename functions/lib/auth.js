@@ -1,6 +1,6 @@
 import { isCanonicalUuid } from "./validation.js";
 import { getCompetitionIdentitySession, SESSION_TTL_SECONDS } from "./competitions/identity.js";
-import { refreshDiscordRoleSnapshot } from "./competitions/discord-role-refresh.js";
+import { DiscordRoleRefreshUnavailable, refreshDiscordRoleSnapshot } from "./competitions/discord-role-refresh.js";
 
 import { NetworkAccountLookupError } from "./competitions/network-accounts.js";
 
@@ -202,7 +202,8 @@ export async function authenticateRequest(request, env, verifier = verifyAccessJ
         }
       }
     } catch (error) {
-      if (error instanceof NetworkAccountLookupError) discordError = error;
+      discordError = error instanceof NetworkAccountLookupError
+        ? error : new DiscordRoleRefreshUnavailable("Stored Discord staff roles are unavailable");
       // Access authentication remains available while the Discord session store is unavailable.
     }
   }

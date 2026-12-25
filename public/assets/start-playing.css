@@ -1,0 +1,56 @@
+/* Enthusia SMP - Start playing. Layout only: colours, frames and buttons come from enthusia.css. */
+.jg-wrap{max-width:1240px;margin:0 auto;padding:0 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}
+.jg-wrap *{box-sizing:border-box}
+.jg-wrap p,.jg-wrap ol,.jg-wrap ul{margin:0}
+.jg-head{display:flex;flex-direction:column;gap:8px}
+.jg-dev{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.jg-join{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:stretch}
+.jg-steps{list-style:none;padding:0;display:grid;gap:12px}
+.jg-steps li{display:flex;align-items:center;gap:16px;padding:12px 16px;background:var(--row)}
+.jg-steps .slot{width:52px;height:52px;font-size:26px;line-height:26px}
+.jg-steps b{display:block;font-weight:400;font-size:22px;line-height:28px;color:var(--head)}
+.jg-steps li>span:last-child{color:var(--muted)}
+.jg-card{padding:28px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.jg-card>div:not(.jg-btns){display:grid;gap:6px;color:var(--muted)}
+.jg-card .field{font-size:20px;line-height:28px;overflow-wrap:anywhere}
+.jg-btns{display:flex;flex-wrap:wrap;gap:12px}
+.jg-join .guide-console{grid-column:1/-1}
+/* first hour */
+.jg-prog{padding:16px 20px;display:grid;gap:10px}
+.jg-prog>div:first-child{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:22px;line-height:28px;color:var(--head)}
+.jg-segs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.jg-todo{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.jg-todo li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:start;padding:10px 12px}
+.jg-todo li.done summary{color:var(--muted)}
+.jg-wrap summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-size:20px;line-height:26px;color:var(--head)}
+.jg-wrap summary::-webkit-details-marker{display:none}
+.jg-plus{color:var(--kick);font-size:24px;line-height:24px}
+details[open]>summary>.jg-plus{transform:rotate(45deg)}
+.jg-body{display:grid;gap:6px;padding:2px 0 10px;color:var(--muted)}
+.jg-body p{line-height:26px}.jg-body .cmd{margin:6px 6px 0 0}
+.jg-links{display:flex;flex-wrap:wrap;gap:0 20px}.jg-links a{display:inline-flex;align-items:center;min-height:44px}
+.jg-wrap .cmd{display:inline-block;padding:2px 10px;line-height:26px;border:0;font-family:inherit;font-size:16px}
+.jg-wrap button.cmd{cursor:pointer;min-height:40px;text-align:left}
+.jg-wrap button.cmd:hover,.jg-wrap button.cmd.ok{background:var(--gold);color:#3a0d0a}
+.jg-pair{display:inline-flex;flex-wrap:wrap;gap:4px;flex-shrink:0}
+/* look something up */
+.jg-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.jg-panel{display:flex;flex-direction:column;gap:20px}
+#commands .f{flex:none!important;width:100%;max-width:420px;text-align:left}
+#commands .tabs{justify-content:flex-start!important}
+#commands .cmds{display:grid;gap:8px}
+@media(min-width:900px){#commands .cmds{grid-template-columns:1fr 1fr;gap:8px 16px}}
+.jg-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:start}
+.jg-one{display:grid;gap:12px}
+.jg-fold{padding:4px 20px}
+.jg-list{padding:20px 24px}.jg-list h3{margin:0 0 8px;font-size:22px;line-height:28px;color:#1f7a35}.jg-list.no h3{color:#b3201a}
+.jg-list ul{list-style:none;padding:0;display:grid;gap:4px}.jg-list li{line-height:28px}
+.jg-sub{margin:0;font-size:24px;line-height:32px;color:var(--head)}
+.jg-live{display:flex;align-items:center;gap:12px;color:var(--good)}.jg-week{color:var(--kick)}
+#warzone .wz-col{background:var(--row);padding:20px}
+.jg-help{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;padding-top:24px;border-top:4px solid var(--edge)}
+.jg-help p{flex:1 1 320px}.jg-help b{font-weight:400;color:var(--head)}
+#commands,#systems,#warzone,#mods,#faq,#join,#guide-title,#guides{scroll-margin-top:96px}
+@media(max-width:800px){.jg-join{grid-template-columns:minmax(0,1fr);gap:16px}.jg-card{order:-1;padding:20px}.jg-todo,.jg-two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.jg-wrap{padding:0 12px;gap:20px}.jg-dev{gap:8px}.jg-dev .dev{padding:12px 14px;font-size:20px;line-height:26px}.jg-dev .dev span{font-size:14px;line-height:19px}.jg-card .btn{flex:1 1 auto}
+ .jg-steps li{padding:8px 10px;gap:12px}.jg-steps .slot{width:44px;height:44px;font-size:22px}.jg-steps b{font-size:19px;line-height:25px}.jg-tabs{gap:6px}.jg-tabs .chip{padding:6px 12px}.jg-fold{padding:2px 14px}}

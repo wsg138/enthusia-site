@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html data-preview-root="./" lang="en" class="no-js">
 <head>
+<script src="./fixtures.js"></script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <style>[hidden]:not([hidden=until-found i]){display:none!important}img{max-width:100%}</style>
-<script src="./fixtures.js"></script>
-<meta name="robots" content="noindex,nofollow,noarchive">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Enthusia SMP | Survival Server</title>
@@ -25,6 +24,7 @@
 <meta name="description" content="Explore Enthusia SMP, its community, server history and player features.">
 <link rel="stylesheet" href="../assets/exact-design.css">
 <link rel="stylesheet" href="../assets/market/exact-insights.css"><link rel="stylesheet" href="../assets/site-refinements.css?v=header-20261119">
+<link rel="stylesheet" href="../assets/home-view.css?v=256c8916"><link rel="stylesheet" href="../assets/player-model.css?v=306b4050"><link rel="stylesheet" href="../assets/foot-fold.css?v=072f82d1"><link rel="stylesheet" href="../assets/pick-menu.css?v=365a0774"><meta name="robots" content="noindex,nofollow,noarchive">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -61,8 +61,10 @@
 <div role="group" aria-label="Community"><strong>Community</strong>
 <a href="guilds.html">Guilds</a>
 <a href="guildquests.html">Guild quests</a>
+<a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -126,36 +128,27 @@
 <div class="crenel" style="position: relative"></div>
 </section>
 
-<section id="happening" class="s-cream" aria-label="Happening now" style="padding: 32px 0 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px">
-<a class="btn btn-dark row" href="competitions/detail.html?competition=build" style="justify-content: space-between; padding: 16px 24px; text-align: left"><span style="display: flex; flex-direction: column; gap: 4px"><span class="tag tag-gold" style="align-self: flex-start">Coming up</span><span style="font-size: 24px; line-height: 32px">Build Competition</span><span style="color: var(--muted)">Entries open soon. Voting opens October 14.</span></span><span aria-hidden="true" style="font-size: 24px">&gt;</span></a>
-<a class="btn btn-dark row" href="news.html" style="justify-content: space-between; padding: 16px 24px; text-align: left"><span style="display: flex; flex-direction: column; gap: 4px"><span class="tag tag-red" style="align-self: flex-start">Latest news</span><span style="font-size: 24px; line-height: 32px">Chapter 2 is live</span><span style="color: var(--muted)">October 2, 2026 - Fain</span></span><span aria-hidden="true" style="font-size: 24px">&gt;</span></a>
+<section id="happening" class="s-cream hm-band" style="padding: 32px 0 0" aria-label="Happening now"><div class="hm-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box">
+<div class="tip hm-status" role="group" aria-label="Live server status">
+<div><small>Status</small><b class="hm-on"><span class="live unknown" data-status="dot"></span><span data-status="state" role="status" aria-live="polite">Checking</span></b></div>
+<div><small>Players online</small><b data-status="count" aria-live="polite">--</b></div>
+<div><small>Version<span class="hm-wide"> · 1.17+ can join</span></small><b>26.4</b></div>
 </div>
-</section>
+<div class="hm-cards"><a class="btn btn-dark row" href="roadmap.html" style="justify-content: space-between; text-align: left"><span style="display: flex; flex-direction: column; gap: 4px"><span class="tag tag-gold" style="align-self: flex-start">Coming up</span><span class="hm-big">Build Competition</span><span style="color: var(--muted)">Being rescheduled. The new date will be announced.</span></span><span aria-hidden="true" style="font-size: 24px">&gt;</span></a><a class="btn btn-dark row" href="news.html" style="justify-content: space-between; text-align: left"><span style="display: flex; flex-direction: column; gap: 4px"><span class="tag tag-red" style="align-self: flex-start">Latest news</span><span class="hm-big">Chapter 2 is live</span><span style="color: var(--muted)">October 2, 2026 - Fain</span></span><span aria-hidden="true" style="font-size: 24px">&gt;</span></a></div>
+</div></section>
 
-<section class="s-cream" aria-label="Live server status" style="padding: 32px 0 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box">
-<div class="tip" style="padding: 4px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr))">
-<div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 4px"><span style="color: var(--muted)">Status</span><span style="display: flex; align-items: center; gap: 12px; font-size: 24px; line-height: 32px; color: var(--good)"><span class="live unknown" data-status="dot"></span><span data-status="state" role="status" aria-live="polite">Checking</span></span></div>
-<div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; background: var(--row)"><span style="color: var(--muted)">Players online</span><span style="font-size: 24px; line-height: 32px; color: var(--accent)" data-status="count" aria-live="polite">--</span></div>
-<div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 4px"><span style="color: var(--muted)">Version · 1.17+ can join</span><span style="font-size: 24px; line-height: 32px; color: var(--accent)">26.2</span></div>
-</div>
-</div>
-</section>
-
-<section id="video" class="s-cream" aria-labelledby="video-title" style="padding: 32px 0 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box">
-<div class="tip fret" style="padding: 28px; display: flex; flex-wrap: wrap; align-items: stretch; gap: 24px">
+<section id="video" class="s-cream hm-band" style="padding: 32px 0 0" aria-labelledby="video-title"><div class="hm-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box">
+<div class="tip fret" style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 24px">
 <div style="flex: 2 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <div class="frame" data-vid="frame" style="position: relative; aspect-ratio: 16 / 9; overflow: hidden">
 <img class="vid-poster" data-vid="poster" src="../assets/design/posters/72aL_0jTz6M.jpg" alt="">
 <button class="vid-play" type="button" aria-label="Play the video" data-vid-action="play"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7,4 20,12 7,20" fill="#3a0d0a" stroke="#3a0d0a" stroke-width="2" stroke-linejoin="miter"></polygon></svg></button>
 <span class="vid-len" data-vid="length">26:03</span>
 </div>
-<div class="tabs" role="group" aria-label="Browse the weekly rotation" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
-<button class="chip" type="button" data-vid-action="prev">Previous week</button>
+<div class="tabs hm-weeks" role="group" aria-label="Browse the weekly rotation" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<button class="chip" type="button" data-vid-action="prev">Previous<span class="hm-wide"> week</span></button>
 <button class="chip" type="button" aria-pressed="true" data-vid-action="now">This week</button>
-<button class="chip" type="button" data-vid-action="next">Next week</button>
+<button class="chip" type="button" data-vid-action="next">Next<span class="hm-wide"> week</span></button>
 </div>
 </div>
 <div class="c-sm" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px">
@@ -178,22 +171,18 @@
 </div>
 </div>
 </div>
-</div>
-</section>
+</div></section>
 
-<section class="s-cream" aria-labelledby="mstrip-title" style="padding: 32px 0 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
-<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
-<div style="display: flex; flex-direction: column; gap: 4px"><p style="color: var(--kick); letter-spacing: 2px">MARKET THIS WEEK</p><h2 id="mstrip-title" style="font-size: 32px; line-height: 40px; color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">At the Market</h2></div>
-<a class="btn btn-gold" href="market.html">Open the market map</a>
-</div>
+<section class="s-cream hm-band" style="padding: 32px 0 0" aria-labelledby="mstrip-title"><div class="hm-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box">
+<div class="hm-head"><h2 id="mstrip-title" class="hm-title">At the Market</h2><a class="btn btn-gold" href="market.html">Open the market map</a></div>
 <div class="mi-strip" id="mi-strip"></div>
-</div>
-</section>
+<div class="hm-head hm-second"><h2 class="hm-title">Around the server</h2></div>
+<div class="hm-tiles"><a class="hm-tile" href="guilds.html"><span class="hm-shot"><img src="../assets/screenshots/slide-20.webp" alt="" loading="lazy" decoding="async"></span><b>Guilds</b><span class="hm-fact" data-hm="guilds">Banners, levels and members</span></a><a class="hm-tile" href="halloffame.html"><span class="hm-shot"><img src="../assets/screenshots/slide-05.webp" alt="" loading="lazy" decoding="async"></span><b>Hall of Fame</b><span class="hm-fact" data-hm="hall">Champions and trophies</span></a><a class="hm-tile" href="timeline.html"><span class="hm-shot"><img src="../assets/screenshots/slide-03.webp" alt="" loading="lazy" decoding="async"></span><b>Timeline</b><span class="hm-fact" data-hm="timeline">The story so far</span></a><a class="hm-tile" href="matches.html"><span class="hm-shot"><img src="../assets/screenshots/duel-arena.webp" alt="" loading="lazy" decoding="async"></span><b>Matches</b><span class="hm-fact" data-hm="matches">See how each duel was won</span></a></div>
+</div></section>
 
 <div class="home-community-band">
 <div class="home-community-sections s-cream">
-<section id="warzone" class="tip fret-lg" aria-labelledby="warzone-title">
+<section id="warzone" class="tip" aria-labelledby="warzone-title">
 <div class="home-warzone-header">
 <div style="display: flex; flex-direction: column; gap: 8px">
 <p style="color: var(--kick); letter-spacing: 2px"><span data-b-text="wzWeek"></span></p>
@@ -208,11 +197,12 @@
 <div class="wz-col"><h3>Weekly duel wins</h3><p>Unavailable</p></div>
 </div>
 </section>
-<section id="leaderboards" class="tip fret" aria-labelledby="community-title">
+<section id="leaderboards" class="tip" aria-labelledby="community-title">
 <h2 id="community-title" class="t-h2">Leaderboards</h2>
 <div role="group" aria-label="Choose a leaderboard" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px">
 <button class="chip" type="button" aria-pressed="true" data-switch="lb" data-value="playtime">Playtime</button>
 <button class="chip" type="button" aria-pressed="false" data-switch="lb" data-value="balance">Balance</button>
+<button class="chip" type="button" aria-pressed="false" data-switch="lb" data-value="guilds">Guilds</button>
 </div>
 
 <div class="swap" data-switch-panel="lb" data-value="playtime" data-board="playtime-active-all" data-limit="5">
@@ -224,38 +214,42 @@
 <ol class="lb-list" data-board-rows hidden></ol>
 <div class="board-state" data-board-state><p>Loading the leaderboard...</p></div>
 </div>
+<div class="swap hide" data-switch-panel="lb" data-value="guilds" data-board="guilds" data-limit="5">
+<ol class="lb-list" data-board-rows hidden></ol>
+<div class="board-state" data-board-state><p>Loading the leaderboard...</p></div>
+</div>
 
 <div style="display: flex; justify-content: center"><a class="btn btn-dark" href="leaderboards.html">All leaderboards</a></div>
 </section>
-<section class="tip fret" aria-labelledby="faq-title">
+<section class="tip" aria-labelledby="faq-title">
 <h2 id="faq-title" class="t-h2">FAQ</h2>
-<details class="panel" open="">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 24px; color: var(--head)">What versions can I join on?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
-<p class="swap" style="padding: 0 24px 24px; color: var(--muted)">The main server version is 26.2, and any version 1.17 or above can join. The server updates toward the newest Minecraft version over time.</p>
+<details class="panel hm-ask" name="faq">
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--head)">What versions can I join on?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
+<p class="swap" style="color: var(--muted)">Enthusia supports Minecraft Java 26.4. Players on Java 1.17 and newer can join.</p>
 </details>
-<details class="panel">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 24px; color: var(--head)">Is the server pay-to-win?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
-<p class="swap" style="padding: 0 24px 24px; color: var(--muted)">No. The store has two non-P2W ranks: a $5 permanent rank and a $10 monthly rank. Ranked players can also spend in-game gold or money to start events.</p>
+<details class="panel hm-ask" name="faq">
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--head)">Is the server pay-to-win?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
+<p class="swap" style="color: var(--muted)">No. The store has two non-P2W ranks: a $5 permanent rank and a $10 monthly rank. Ranked players can also spend in-game gold or money to start events.</p>
 </details>
-<details class="panel">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 24px; color: var(--head)">Can I grief things?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
-<p class="swap" style="padding: 0 24px 24px; color: var(--muted)">Yes. Raiding, griefing, and base hunting are part of the server. Build with that risk in mind.</p>
+<details class="panel hm-ask" name="faq">
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--head)">Can I grief things?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
+<p class="swap" style="color: var(--muted)">Yes. Raiding, griefing, and base hunting are part of the server. Build with that risk in mind.</p>
 </details>
-<details class="panel">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 24px; color: var(--head)">Are there any events?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
-<p class="swap" style="padding: 0 24px 24px; color: var(--muted)">See the <a href="events.html">event calendar</a> for upcoming events, active competitions, and results.</p>
+<details class="panel hm-ask" name="faq">
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--head)">Are there any events?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
+<p class="swap" style="color: var(--muted)">See the <a href="events.html">event calendar</a> for upcoming events, active competitions, and results.</p>
 </details>
-<details class="panel">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 24px; color: var(--head)">Where are the rules?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
-<p class="swap" style="padding: 0 24px 24px; color: var(--muted)">You can read the full rule list on the <a href="rules.html">Rules page</a>.</p>
+<details class="panel hm-ask" name="faq">
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--head)">Where are the rules?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
+<p class="swap" style="color: var(--muted)">You can read the full rule list on the <a href="rules.html">Rules page</a>.</p>
 </details>
-<details class="panel">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 24px; color: var(--head)">How do I report a player or a bug?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
-<p class="swap" style="padding: 0 24px 24px; color: var(--muted)">Join the <a href="https://discord.gg/5ccgDCmNSc" data-link-target="discord" target="_blank" rel="noopener">Discord</a> and open a ticket, or use /report in game.</p>
+<details class="panel hm-ask" name="faq">
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--head)">How do I report a player or a bug?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
+<p class="swap" style="color: var(--muted)">Join the <a href="https://discord.gg/5ccgDCmNSc" data-link-target="discord" target="_blank" rel="noopener">Discord</a> and open a ticket, or use /report in game.</p>
 </details>
-<details class="panel">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 24px; color: var(--head)">Where can I get more detailed server info?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
-<p class="swap" style="padding: 0 24px 24px; color: var(--muted)">For deeper info on mechanics, features, and guides, check the <a href="https://enthusia.miraheze.org/wiki/Main_Page" data-link-target="wiki" target="_blank" rel="noopener">Enthusia wiki</a>.</p>
+<details class="panel hm-ask" name="faq">
+<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--head)">Where can I get more detailed server info?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
+<p class="swap" style="color: var(--muted)">For deeper info on mechanics, features, and guides, check the <a href="https://enthusia.miraheze.org/wiki/Main_Page" data-link-target="wiki" target="_blank" rel="noopener">Enthusia wiki</a>.</p>
 </details>
 </section>
 </div>
@@ -295,6 +289,7 @@
 <a href="guildquests.html">Guild quests</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -315,7 +310,6 @@
 <a href="store.html">Store</a>
 <a href="account.html">Account</a>
 <a href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Discord</a>
-<a href="404.html">404 page</a>
 
 </nav>
 
@@ -333,6 +327,6 @@
 </div>
 </div>
 
-<script src="../assets/site-config.js?v=bedrock-20261102" defer></script><script src="../assets/enthusia.js?v=bedrock-20261102" defer></script><script src="../assets/video-rotation.js" defer></script><script src="../assets/video-of-the-week.js" defer></script><script src="../assets/guild-banner-renderer.js" defer></script><script src="../assets/page-leaderboards.js" defer></script><script type="module" src="../assets/market/exact-insights.js?v=stall-integrity-20261102"></script><script type="module" src="../assets/guide-warzone.js"></script><script type="module" src="../assets/exact-home.js?v=3"></script>
-<script type="module" src="../assets/staff-navigation.js"></script></body>
+<script src="../assets/site-config.js?v=4ef8912b" defer></script><script src="../assets/enthusia.js?v=bedrock-20261102" defer></script><script src="../assets/video-rotation.js" defer></script><script src="../assets/video-of-the-week.js" defer></script><script src="../assets/guild-banner-renderer.js" defer></script><script src="../assets/page-leaderboards.js?v=5b26c2f4" defer></script><script type="module" src="../assets/market/exact-insights.js?v=lazy-banners"></script><script type="module" src="../assets/guide-warzone.js"></script><script type="module" src="../assets/exact-home.js?v=3"></script>
+<script type="module" src="../assets/staff-navigation.js"></script><script type="module" src="../assets/home-view.js?v=b68cea63"></script><script src="../assets/foot-fold.js?v=7f718951" defer></script><script src="../assets/player-model.js?v=38f19d0b" defer></script><script src="../assets/pick-menu.js?v=a405ca06" defer></script></body>
 </html>

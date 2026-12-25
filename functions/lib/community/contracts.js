@@ -1,3 +1,4 @@
+import {projectMarketCards} from './market-cards.js';
 export const CONTENT_KINDS = new Set(['news','changelog','roadmap','timeline','halloffame','creators','museum','achievements','polls']);
 import { projectGuildQuests } from '../../../public/assets/guild-quests-model.js';
 import { projectPrestige } from '../live-prestige.js';
@@ -190,6 +191,7 @@ function kothSnapshot(input) {
   return {schemaVersion:1,generatedAt,items};
 }
 export function projectSnapshot(kind,input) {
+  if(kind==='market-cards')return projectMarketCards(input);
   if(kind==='koth')return kothSnapshot(input);
   if(kind==='monthly-votes')return projectMonthlyVotes(input);
   if (kind==='prestige') {
@@ -226,7 +228,7 @@ export async function verifyProducer(request,env,body,now=Date.now()) {
   const message=encoder.encode(`${time}\n${nonce}\n${new URL(request.url).pathname}\n${body}`);
   let kind;
   try { kind=JSON.parse(body)?.kind; } catch { /* The caller reports malformed JSON after authentication. */ }
-  if(kind==='monthly-votes'||kind==='koth')return false;
+  if(kind==='monthly-votes'||kind==='koth'||kind==='market-cards')return false;
   if(kind==='guild-rosters')return validHmac(env.GUILD_ROSTER_INGEST_SECRET,bytes,message);
   if(await validHmac(env.COMMUNITY_INGEST_SECRET,bytes,message))return true;
   return kind==='warzone'&&await validHmac(env.WARZONE_INGEST_SECRET,bytes,message);

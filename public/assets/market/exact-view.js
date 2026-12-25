@@ -89,6 +89,19 @@
 
   /* ---------- Stall of the Week ---------- */
 
+  function cardData(row) {
+    var stall = window.EnthusiaMarketMap?.getSnapshot()?.stalls.find(st=>st.id===row.name);
+    var record = row.category === "guild" ? null : winners.find(w=>w.name===row.name && w.week===row.week);
+    return window.EnthusiaMarketWeeklyCard({...record,...row},stall);
+  }
+
+  function appendStats(el,row) {
+    if (Number.isFinite(row.buyers)) {
+      el.appendChild(h("p",{text:row.buyers.toLocaleString("en-US") + (row.buyers===1 ? " unique buyer" : " unique buyers")}));
+    }
+    if (row.best?.length) el.appendChild(h("p",{text:"Best sellers: " + row.best.map(item=>item[0]).join(", ")}));
+  }
+
   function renderWeeklyFeature(el) {
     var feature = window.EnthusiaMarketHistory.marketWeeklyFeature(model, model.weeklyAward);
     var stall = feature.stall;
@@ -97,11 +110,14 @@
       return;
     }
     var labels = {winner:"CONFIRMED WINNER", leading:"LEADING THIS WEEK", recorded:"RECORDED LEADER LAST WEEK"};
+    if (feature.kind !== "leading") {
+      stall = cardData({...stall,week:stall.week || model.weeklyAward.week,confirmed:feature.kind==="winner"});
+    }
     var visual = feature.kind === "leading"
       ? stallVisual(stall.name)
-      : head(stall.representativeUuid || stall.name, 64);
+      : head(stall.player || stall.name, 64);
     var summary = feature.kind === "winner"
-      ? stall.ownerName
+      ? stall.ownerName || displayName(stall.name)
       : gold(stall.gold) + " raw gold in recorded sales";
     el.replaceChildren(
       h("div", {class:"mi-wk"}, [
@@ -114,9 +130,10 @@
           h("h3", {class:"mi-name", text:displayName(stall.name)}),
           h("p", {class:"mi-sub", text:summary})
         ])
-      ]),
-      h("div", {class:"mi-wk"}, [mapButton(stall.name)])
+      ])
     );
+    if (feature.kind === "leading") el.appendChild(h("div", {class:"mi-wk"}, [mapButton(stall.name)]));
+    else { appendStats(el,stall); appendActions(el,stall); }
   }
 
   function renderWinner() {
@@ -158,6 +175,10 @@
       wins(w.name) > 1 ? h("span", { class: "tag tag-dark", text: "Stall of the Week " + wins(w.name) + " times" }) : null
     ]);
     el.insertBefore(honours, el.querySelector(".meta"));
+    appendActions(el,{...w,player:w.name,ownerName:w.name,period:range(-1)});
+  }
+
+  function appendActions(el,w) {
     var share = h("button", { class: "btn btn-dark", type: "button", "aria-expanded": "false", text: "Share card" });
     var panel = h("div", { class: "mi-share", hidden: "" });
     share.addEventListener("click", function () {
@@ -166,13 +187,13 @@
       share.setAttribute("aria-expanded", open ? "true" : "false");
       if (open && !panel.firstChild) buildShare(w, panel);
     });
-    el.appendChild(h("div", { style: "display:flex;flex-wrap:wrap;gap:12px" }, [mapButton(w.name), share]));
+    el.appendChild(h("div", { class:"mi-card-actions" }, [mapButton(w.name), share]));
     el.appendChild(panel);
   }
 
   /* ---------- share card: a picture players can post on Discord ---------- */
 
-  function drawCard(w) {return window.EnthusiaMarketDrawShareCard(w,{gold,range,sl,displayName,preview:model.preview});}
+  function drawCard(w) {return window.EnthusiaMarketDrawShareCard(w,{gold,sl:model.preview?sl:displayName,displayName});}
   function buildShare(w, panel) {
     panel.appendChild(h("p", { class: "mi-sub", text: "Making the picture..." }));
     drawCard(w).then(function (canvas) {
@@ -180,19 +201,19 @@
       var url;
       try { url = canvas.toDataURL("image/png"); } catch { url = ""; }
       if (!url) { panel.appendChild(h("p", { class: "mi-sub", text: "The picture could not be made in this browser." })); return; }
-      var img = h("img", { class: "mi-share-img", alt: "Stall of the Week card for " + w.name + ": " + gold(w.gold) + " raw gold earned", width: "1200", height: "630" });
+      var img = h("img", { class: "mi-share-img", alt: "Stall of the Week card for " + (w.ownerName || displayName(w.name)) + ", " + w.period, width: "1200", height: "630" });
       img.src = url;
-      var save = h("a", { class: "btn btn-gold", href: url, download: "enthusia-stall-of-the-week.png", text: "Save picture" });
+      var save = h("a", { class: "btn btn-gold", href: url, download: "enthusia-" + w.name + "-" + (w.week || "weekly") + ".png", text: "Save picture" });
       var copy = h("button", { class: "btn btn-dark", type: "button", text: "Copy link" });
       copy.addEventListener("click", function () {
-        var link = location.origin + location.pathname + "#stall=" + encodeURIComponent(w.name);
+        var link = location.origin + location.pathname + "#stall=" + encodeURIComponent(sid(w.name) || w.name);
         var done = function () { copy.textContent = "Link copied"; };
         if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, function () { copy.textContent = link; }); else copy.textContent = link;
       });
       panel.appendChild(img);
-      panel.appendChild(h("div", { style: "display:flex;flex-wrap:wrap;gap:12px" }, [save, copy]));
+      panel.appendChild(h("div", { class:"mi-card-actions" }, [save, copy]));
       panel.appendChild(h("p", { class: "mi-sub", text: "Post it in Discord or anywhere else. The link opens this stall on the map." }));
-    });
+    }).catch(function () { panel.textContent = "Couldn’t create the picture. Reload the page to try again."; });
   }
 
   var wk = { off: 0, mode: "stalls", period: "week", date: "" };
@@ -206,19 +227,51 @@
     return n >= 2 ? h("span", { class: "tag tag-gold mi-streak", title: "In the top five " + n + " weeks in a row", text: n + " week streak" }) : null;
   }
 
-  function drawWeekRows(list,rows,guild,off,top,showStreak=true) {
-      rows.forEach(function (r, i) {
+  function pagedRows(box, rows, size, label, drawRow, index = 0) {
+    const previous = h("button",{class:"btn btn-dark",type:"button",text:"Previous"});
+    const next = h("button",{class:"btn btn-dark",type:"button",text:"Next"});
+    const count = h("span",{role:"status"});
+    const nav = h("nav",{class:"mi-pages","aria-label":label},[previous,count,next]);
+    function show(offset) {
+      const {start,end} = window.EnthusiaMarketHistory.marketPage(rows.length,size,offset);
+      box.dataset.offset=String(start);
+      clear(box);
+      for (let i=start;i<end;i++) drawRow(rows[i],i);
+      if (rows.length<=size) return;
+      count.textContent = (start+1)+"–"+end+" of "+rows.length;
+      previous.disabled = start===0;
+      next.disabled = end===rows.length;
+      previous.onclick = ()=>move(start-size,previous);
+      next.onclick = ()=>move(end,next);
+      box.appendChild(nav);
+    }
+    function move(offset,button) {
+      show(offset);
+      const target = button.disabled ? nav.querySelector("button:enabled") : button;
+      target.focus({preventScroll:true});
+      if (box.getBoundingClientRect().top<0) box.scrollIntoView({block:"start"});
+    }
+    show(index);
+  }
+
+  function rankingLabel(r,guild) {
+    if (guild) return " · " + (r.stalls ?? "?") + (r.stalls === 1 ? " stall" : " stalls");
+    return model.preview ? " · " + sl(r.name) : "";
+  }
+
+  function drawWeekRows(list,rows,guild,off,top,showStreak=true,index=0) {
+      pagedRows(list,rows,5,"Sales rankings",function (r, i) {
         var who = guild ? guildSlot(r) : stallVisual(r.name);
         var row = h("div", { class: "mi-rank" + (i === 0 ? " first" : "") }, [
           h("span", { class: "bar", style: "width:0" }),
           h("span", { class: "n", text: "#" + (i + 1) }), who,
-          h("span", { style: "min-width:0;overflow-wrap:anywhere" }, [h("b", { style: "font-weight:400", text: guild ? r.name : displayName(r.name) }), h("span", { class: "mi-sub", text: guild ? " · " + (r.stalls??"?") + (r.stalls === 1 ? " stall" : " stalls") : model.preview ? " · " + sl(r.name) : "" }), guild||!showStreak ? null : streakTag(r.name, off)]),
+          h("span", { style: "min-width:0;overflow-wrap:anywhere" }, [h("b", { style: "font-weight:400", text: guild ? r.name : displayName(r.name) }), h("span", { class: "mi-sub", text: rankingLabel(r,guild) }), guild||!showStreak ? null : streakTag(r.name, off)]),
           h("span", { class: "g", text: gold(r.gold) + " raw gold" })
         ]);
         list.appendChild(row);
         var bar = row.firstChild;
         requestAnimationFrame(function () { requestAnimationFrame(function () { bar.style.width = Math.round(r.gold / top * 100) + "%"; }); });
-      });
+      },index);
   }
 
   function weeklyCaption(off,guild,winner,left) {
@@ -253,12 +306,23 @@
     if(data.period==="all"&&data.firstAttributedAt){
       const first=new Date(data.firstAttributedAt).toLocaleDateString("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric"});
       note.textContent=summary+" Ranked sale records start "+first+".";
-    }else note.textContent=summary+" Rankings use the available ledger for this period.";
+    }else note.textContent=summary+" Only recorded sales count. Totals may be incomplete.";
+  }
+
+  let stopRankingUpdates;
+  function watchRankings(refresh) {
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange",refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange",refresh);
+    };
   }
 
   function renderRecordedLeaderboard(el) {
+    stopRankingUpdates?.();
     const {marketDayKey,marketWeekKey}=window.EnthusiaMarketHistory;
-    const now=marketDayKey(),currentWeek=marketWeekKey(now),currentMonth=now.slice(0,7);
+    let now=marketDayKey(),currentWeek=marketWeekKey(now),currentMonth=now.slice(0,7);
     const period=h("select",{class:"field",id:"mi-period"},[
       ["day","Daily"],["week","Weekly"],["month","Monthly"],["all","All time"]
     ].map(([value,text])=>h("option",{value,text})));
@@ -271,7 +335,10 @@
     el.append(h("p",{class:"mi-kick",text:"LEADERBOARD"}),title,
       h("div",{class:"mi-wsel"},[h("label",{class:"f"},[h("span",{text:"Period"}),period]),dateLink,
         h("div",{class:"mi-chips",role:"group","aria-label":"Rank by"},choices)]),note,list,btn);
-    let generation=0;
+    const refresh=h("button",{class:"btn btn-dark",type:"button",text:"Refresh rankings"});
+    const checked=h("span",{class:"mi-sub",role:"status"});
+    note.after(h("div",{class:"mi-wk"},[refresh,checked]));
+    let generation=0,lastCheck=0;
     function dateControl() {
       clear(dateLink);
       dateLink.hidden=wk.period==="all";
@@ -294,23 +361,75 @@
       });
       dateLink.append(h("span",{text:weekly?"Week":monthly?"Month":"Day"}),control);
     }
-    async function draw(){
-      const id=++generation,guild=wk.mode==="guilds",selected=wk.period,date=wk.date;
-      title.textContent=guild?"Guild sales":"Stall sales";
-      btn.hidden=true;
-      note.textContent="Loading recorded sales…";
+    function activeDate(){
+      return {week:currentWeek,day:now,month:currentMonth,all:""}[wk.period];
+    }
+    function updateDate(){
+      const today=marketDayKey();
+      if(today===now)return;
+      if(wk.date===activeDate())wk.date="";
+      now=today;
+      currentWeek=marketWeekKey(now);
+      currentMonth=now.slice(0,7);
+      dateControl();
+    }
+    function showRanking(data,guild,offset){
+      showLeaderboardCoverage(note,data);
       clear(list);
+      btn.hidden=true;
+      const first=data.leaders[0];
+      if(!first){list.appendChild(h("p",{class:"mi-empty",text:"No ranked "+(guild?"guilds":"stalls")+" for this period."}));return;}
+      drawWeekRows(list,data.leaders,guild,0,first.gold,false,offset);
+      const stall=guild?"":sid(first.name);
+      btn.hidden=!stall;
+      btn.onclick=()=>showOnMap(stall);
+    }
+    function updateLeader(data){
+      if(!data.week || data.week.slice(0,10)!==currentWeek)return;
+      live.splice(0,live.length,...data.leaders);
+      model.currentWeek=data.week;
+      model.stallTotals=Object.fromEntries(data.stallTotals.map(row=>[row.stall,row.gold]));
+      renderWinner();
+    }
+    function rankingStatus(data){
+      if(data.stale)return "Saved sales from "+new Date(data.asOf).toLocaleString();
+      if(data.updatedAt)return "Latest recorded sale "+new Date(data.updatedAt).toLocaleString();
+      return "Checked "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+    }
+    function prepareRanking(keep,guild){
+      title.textContent=guild?"Guild sales":"Stall sales";
+      refresh.disabled=true;
+      checked.textContent="Checking sales…";
+      if(!keep){
+        btn.hidden=true;
+        note.textContent="";
+        clear(list);
+      }
+    }
+    function beginRanking(keep){
+      const previousDate=wk.date;
+      updateDate();
+      const retain=keep && previousDate===wk.date;
+      const id=++generation,mode=wk.mode==="guilds"?"guild":"stall";
+      prepareRanking(retain,mode==="guild");
+      return {retain,id,mode};
+    }
+    function applyRanking(data,mode,retain){
+      showRanking(data,mode==="guild",retain?Number(list.dataset.offset ?? 0):0);
+      updateLeader(data);
+      checked.textContent=rankingStatus(data);
+    }
+    async function draw(keep=false){
+      const {retain,id,mode}=beginRanking(keep);
       try{
-        const data=await window.EnthusiaMarketDesignLoadLeaderboard(selected,date,guild?"guild":"stall");
-        if(id!==generation)return;
-        showLeaderboardCoverage(note,data);
-        const first=data.leaders[0];
-        if(!first){list.appendChild(h("p",{class:"mi-empty",text:"No ranked "+(guild?"guilds":"stalls")+" for this period."}));return;}
-        drawWeekRows(list,data.leaders,guild,0,first.gold,false);
-        const stall=guild?"":sid(first.name);
-        btn.hidden=!stall;
-        btn.onclick=()=>showOnMap(stall);
-      }catch(error){if(id===generation)note.textContent=error.message;}
+        const data=await window.EnthusiaMarketDesignLoadLeaderboard(wk.period,wk.date,mode);
+        if(id!==generation || !refresh.isConnected)return;
+        applyRanking(data,mode,retain);
+      }catch(error){
+        if(id===generation)checked.textContent="Refresh failed. "+error.message;
+      }finally{
+        if(id===generation){refresh.disabled=false;lastCheck=Date.now();}
+      }
     }
     period.addEventListener("change",()=>{wk.period=period.value;wk.date="";dateControl();draw();});
     choices.forEach((button,index)=>button.addEventListener("click",()=>{
@@ -318,6 +437,11 @@
       choices.forEach(peer=>peer.setAttribute("aria-pressed",String(peer===button)));
       draw();
     }));
+    refresh.addEventListener("click",()=>draw(true));
+    stopRankingUpdates=watchRankings(()=>{
+      if(document.hidden || refresh.disabled || Date.now()-lastCheck<300000)return;
+      if(wk.date===activeDate() || now!==marketDayKey())draw(true);
+    });
     dateControl();draw();
   }
 
@@ -349,16 +473,17 @@
     drawWeek();
   }
 
-  function hallCard(row) {
+  function hallCard(result) {
+    var row = cardData(result);
     var date = new Date(row.week + "T00:00:00Z");
     var week = date.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric", timeZone:"UTC"});
     var label = "Recorded stall leader";
     if (row.confirmed) label = row.category === "guild" ? "Confirmed guild stall winner" : "Confirmed stall winner";
-    return h("div", {class:"panel mi-card"}, [
+    var card = h("div", {class:"panel mi-card"}, [
       h("p", {class:"tag tag-plain", text:"Week of " + week}),
       h("p", {class:"mi-sub", text:label}),
       h("div", {class:"mi-who"}, [
-        head(row.representativeUuid || row.name, 40, "sm"),
+        head(row.player || row.name, 64),
         h("div", {}, [
           h("b", {text:displayName(row.name)}),
           row.ownerName ? h("span", {class:"mi-sub", text:row.ownerName}) : null
@@ -366,6 +491,9 @@
       ]),
       Number.isFinite(row.gold) ? h("p", {text:gold(row.gold) + " raw gold in recorded sales"}) : null
     ]);
+    appendStats(card,row);
+    appendActions(card,row);
+    return card;
   }
 
   function renderLiveHall(el) {
@@ -392,6 +520,7 @@
         h("p", { text: gold(w.gold) + " raw gold" }),
         streak(w.name, -(i + 2)) >= 2 ? h("span", { class: "tag tag-gold mi-streak", style: "align-self:flex-start", text: streak(w.name, -(i + 2)) + " week streak" }) : null
       ]);
+      appendActions(card,{...w,player:w.name,ownerName:w.name,period:range(-(i+2))});
       el.appendChild(card);
     });
   }
@@ -459,14 +588,14 @@
     return slot;
   }
 
-  function renderRows() {
+  function renderRows(index = 0) {
     var box = $("mi-rows"), list = visible();
     clear(box);
     if (!list.length) {
       box.appendChild(h("p", { class: "mi-empty", text: "No items match. Try another search." }));
       return;
     }
-    list.forEach(function (it) {
+    pagedRows(box,list,8,"Item prices",function (it) {
       var days = model.preview ? spark(it) : recordedDays(it);
       if (model.preview) days.setAttribute("class", "mi-spark hs");
       var row = h("button", { class: "mi-row mi-grid", type: "button", "aria-pressed": it.name === state.sel ? "true" : "false" }, [
@@ -476,9 +605,9 @@
         change(it.d7, "h7"),
         days
       ]);
-      row.addEventListener("click", function () { state.sel = it.name; state.idx = it.days.length-1; renderRows(); renderDetail(); });
+      row.addEventListener("click", function () { state.sel = it.name; state.idx = it.days.length-1; box.querySelectorAll(".mi-row").forEach(peer=>peer.setAttribute("aria-pressed",String(peer===row))); renderDetail(); });
       box.appendChild(row);
-    });
+    },index);
   }
 
   function current() {
@@ -498,21 +627,39 @@
     return (it.days[i].day ?? dayLabel(i)) + " · average " + gold(p.avg) + " · low " + gold(p.lo) + " · high " + gold(p.hi) + " raw gold";
   }
 
-  function renderDetail() {
+  function priceTag(label,value) {
+    const style = {up:"tag-good",down:"tag-red",flat:"tag-plain"};
+    return h("span",{class:"tag "+style[dir(value)],text:label+(Number.isFinite(value)?pct(value):"—")});
+  }
+  function renderDetail(refreshed) {
     var it = current(), el = $("mi-detail");
+    const alerts = refreshed && el.querySelector(".mi-alert");
     clear(el);
     if(!it){el.appendChild(h("p",{class:"mi-note",text:"No completed item sales have been exported for the last 30 days."}));return;}
+    priceSummary(el,it);
+    if (it.days.length) renderHistory(el,it);
+    else requestHistory(el,it);
+    el.appendChild(alerts || alertBox(it));
+  }
+
+  function priceSummary(el,it) {
     el.appendChild(h("p", { class: "mi-kick", text: "30 DAY CHART" }));
     el.appendChild(h("h3", { text: it.name }));
     el.appendChild(h("p", { class: "mi-price", text: gold(it.price) + " raw gold each" }));
     el.appendChild(h("div", { class: "mi-wk" }, [
-      h("span", { class: "tag " + (dir(it.d1) === "up" ? "tag-good" : dir(it.d1) === "down" ? "tag-red" : "tag-plain"), text: "24h " + (Number.isFinite(it.d1) ? pct(it.d1) : "—") }),
-      h("span", { class: "tag " + (dir(it.d7) === "up" ? "tag-good" : dir(it.d7) === "down" ? "tag-red" : "tag-plain"), text: (model.preview?"7d ":"30d ") + (Number.isFinite(it.d7) ? pct(it.d7) : "—") })
+      priceTag("24h ",it.d1),priceTag(model.preview?"7d ":"30d ",it.d7)
     ]));
     if (!model.preview && (!Number.isFinite(it.d1) || !Number.isFinite(it.d7))) {
       el.appendChild(h("p", {class: "mi-note", text: "Price changes need recorded sales in both comparison periods."}));
     }
-    if(!it.days.length){el.appendChild(h("p",{class:"mi-note",text:it.loaded?"No completed sales recorded for this item in the last 30 days.":"Loading recorded daily history…"}));el.appendChild(alertBox(it));window.EnthusiaMarketDesignLoadHistory?.(it);return;}
+  }
+
+  function requestHistory(el,it) {
+    el.appendChild(h("p",{class:"mi-note",text:it.loaded?"No completed sales recorded for this item in the last 30 days.":"Loading recorded daily history…"}));
+    if (!it.loaded) window.EnthusiaMarketDesignLoadHistory?.(it);
+  }
+
+  function renderHistory(el,it) {
     state.idx=Math.max(0,Math.min(state.idx<0?it.days.length-1:state.idx,it.days.length-1));
     var c = chart(it), read = h("p", { class: "mi-read", text: readout(it, state.idx) });
     function setIdx(i) { state.idx = Math.max(0, Math.min(it.days.length-1, i)); c.move(state.idx); read.textContent = readout(it, state.idx); }
@@ -532,27 +679,31 @@
     });
     el.appendChild(c.svg);
     el.appendChild(read);
+    historyTotals(el,it);
+  }
+
+  function historyTotals(el,it) {
     var dl = h("dl", { class: "meta" });
     [["Average", gold(it.mean)], [model.preview?"Lowest":"Lowest daily average", gold(it.lo)], [model.preview?"Highest":"Highest daily average", gold(it.hi)], ["Sales", it.sales.toLocaleString("en-US")]].forEach(function (r) {
       dl.appendChild(h("div", {}, [h("dt", { text: r[0] }), h("dd", { text: r[1] })]));
     });
     el.appendChild(dl);
     el.appendChild(h("p", { class: "mi-note", text: model.preview?"The red line is the daily average. The shaded band runs from the day's lowest to highest sale.":"The red line shows recorded daily averages. No individual sale low/high range has been exported." }));
-    el.appendChild(alertBox(it));
   }
 
   /* ---------- price alerts (sent as a Discord message by the Enthusia bot) ---------- */
 
   function itemByName(name){return window.EnthusiaMarketFindItem(items,name);}
   function alertBox(it) {
-    var box=h('div',{class:'mi-alert'},[h('p',{class:'mi-kick',text:'PRICE ALERT'}),h('h3',{text:'Tell me when the price moves'})]);
+    const box = h("details",{class:"mi-alert"},[h("summary",{text:"Price alerts"})]);
     var when=h('select',{class:'field','aria-label':'Alert when the price'},[h('option',{value:'below',text:'drops to or below'})]);
-    var price=h('input',{class:'field',type:'number',min:'0',max:'1000000000000',required:'',step:'any',inputmode:'decimal','aria-label':'Price in raw gold',value:String(it.price*.9)});
+    var price=h('input',{class:'field',type:'number',min:'0',max:'1000000000000',required:'',step:'any',inputmode:'decimal','aria-label':'Price in raw gold',value:String(Number((it.price*.9).toPrecision(4)))});
     var add=h('button',{class:'btn btn-gold',type:'button',text:'Alert me on Discord'}),status=h('p',{class:'mi-sub',role:'status'}),list=h('div',{class:'mi-top'});
     box.appendChild(h('div',{class:'mi-alert-row'},[h('span',{text:it.name}),when,price,h('span',{text:'raw gold'}),add]));box.appendChild(status);box.appendChild(list);
     async function draw(){try{var data=await window.EnthusiaMarketDesignApi('alerts');clear(list);for(const alert of data.items){var remove=h('button',{class:'linkbtn',type:'button',text:'Remove'});remove.addEventListener('click',async()=>{try{await window.EnthusiaMarketDesignApi('alerts',{method:'POST',body:JSON.stringify({item:alert.item,remove:true})});await draw();}catch(error){status.textContent=error.message;}});list.appendChild(h('div',{class:'shop'},[h('span',{text:alert.item+' at or below '+gold(alert.threshold)}),remove]));}}catch(error){if(!document.documentElement.hasAttribute('data-preview-root'))status.textContent=error.message;}}
     add.addEventListener('click',async()=>{price.setCustomValidity('');if(!(Number(price.value)>0))price.setCustomValidity('Enter a price greater than zero.');if(!price.reportValidity())return;add.disabled=true;try{await window.EnthusiaMarketDesignApi('alerts',{method:'POST',body:JSON.stringify({item:it.key??it.name,threshold:Number(price.value)})});status.textContent='Saved. Discord delivery requires the alert worker to be enabled.';await draw();}catch(error){status.textContent=error.message;}finally{add.disabled=false;}});
-    draw();box.appendChild(h('p',{class:'mi-note',text:'Requires your linked Discord account. Delivery is enabled by the server operator.'}));return box;
+    box.addEventListener("toggle",()=>{ if(box.open) draw(); });
+    box.appendChild(h('p',{class:'mi-note',text:'Requires your linked Discord account. Delivery is enabled by the server operator.'}));return box;
   }
   /* ---------- movers + most traded ---------- */
 
@@ -561,7 +712,7 @@
     state.sel = item.name; state.idx = item.days.length-1; state.q = ""; state.sort = "all";
     var q = $("mi-q"); if (q) q.value = "";
     Array.prototype.forEach.call(document.querySelectorAll("[data-mi-sort]"), function (o) { o.setAttribute("aria-pressed", o.getAttribute("data-mi-sort") === "all" ? "true" : "false"); });
-    renderRows(); renderDetail();
+    renderRows(visible().indexOf(item)); renderDetail();
   }
   function moverList(title, kick, list) {
     var card = h("div", { class: "panel mi-card" }, [h("p", { class: "mi-kick", text: kick }), h("h3", { text: title })]);
@@ -745,6 +896,6 @@
     });
   }
   window.EnthusiaMarketDesignHistoryError=(item,message)=>{if(current()===item)$("mi-detail").appendChild(h("p",{class:"mi-note",role:"status",text:message}));};
-  window.EnthusiaMarketDesignRefresh=()=>{renderRows();renderDetail();};
+  window.EnthusiaMarketDesignRefresh=item=>{if(current()===item)renderDetail(true);};
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

@@ -22,6 +22,7 @@ export function staffCapabilities(refresh=false) {
       gallery:gallery.data.authenticated === true && gallery.data.staff?.review === true,
       staffSignInRequired:reviewer.staffSignInRequired === true,
       signedOut:reviewer.status === 401 && gallery.data.authenticated !== true,
+      reviewerUnavailable:!reviewer.status || reviewer.status >= 500,
       unavailable:[reviewer,publisher,gallery].some(result => !result.status || result.status >= 500)
     }));
   }

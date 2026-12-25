@@ -1,6 +1,7 @@
 import { projectSnapshot } from './community/contracts.js';
 
 const keys=new Map([
+  ['market-cards','community/market-cards.json'],
   ['koth','events/winterfell-bloom.json'],
   ['monthly-votes','community/monthly-votes.json'],
   ['guildquests','community/guildquests.json'],

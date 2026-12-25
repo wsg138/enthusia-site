@@ -192,6 +192,9 @@ def main(kind):
             progression, = stable_files(sftp, "plugins/LumaGuilds/progression.yml")
             config = yaml.safe_load(progression)["quests"]
             data = mirror.collect_view(sftp, GUILD_DB, lambda db: quest_snapshot(db, config))
+        elif kind == "market-cards":
+            import market_cards
+            data = market_cards.capture(sftp, mirror)
         elif kind == "koth":
             import koth_mirror
             data = koth_mirror.capture(sftp, mirror, stable_files, GUILD_DB)

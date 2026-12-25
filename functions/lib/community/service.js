@@ -162,7 +162,7 @@ async function stallOfTheWeek(db, category) {
   const cutoff = new Date(Date.now()-15*60000).toISOString();
   const automatic = await db.prepare(`WITH qualified AS (
     SELECT s.id, s.stall, s.gold, s.occurred_at, a.owner_id, a.owner_name, a.representative_uuid
-    FROM market_sales s JOIN market_sale_award_owners a ON a.sale_id=s.id
+    FROM market_stall_sales s JOIN market_stall_owners a ON a.sale_id=s.id
     WHERE a.category=? AND s.occurred_at>=? AND s.occurred_at<?
   ), ranked AS (
     SELECT stall, owner_id FROM qualified GROUP BY stall, owner_id
@@ -177,7 +177,7 @@ async function stallOfTheWeek(db, category) {
     AND json_extract(coverage.payload,'$.awardReady')=1
   WHERE c.id=1 AND c.capture_from<=? AND c.captured_through>=? AND c.observed_at>=?
     AND NOT EXISTS (
-      SELECT 1 FROM market_sales s LEFT JOIN market_sale_award_owners a ON a.sale_id=s.id
+      SELECT 1 FROM market_stall_sales s LEFT JOIN market_stall_owners a ON a.sale_id=s.id
       WHERE a.sale_id IS NULL AND s.occurred_at>=? AND s.occurred_at<?
     )
   ORDER BY q.occurred_at DESC, q.id DESC LIMIT 1`).bind(category,start,end,start,end,cutoff,start,end).first();
@@ -193,19 +193,28 @@ async function priceHistory(db,url,priceStart,priceEnd){
   if(!url.searchParams.get('item'))return {results:[]};
   return db.prepare(`SELECT substr(occurred_at,1,10) AS day,item,SUM(gold)/SUM(quantity) AS price,SUM(quantity) AS quantity FROM market_sales WHERE occurred_at>=? AND occurred_at<=? AND item=? GROUP BY day,item ORDER BY day`).bind(priceStart,priceEnd,url.searchParams.get('item')??'').all();
 }
-async function insights(db,url){
+async function marketHallResponse(db,bucket){
+  const [hall,stats]=await Promise.all([reviewedMarketAwards(db),mirrorRow(bucket,'market-cards')]);
+  if(stats)hall.cards=JSON.parse(stats.payload).items;
+  return json(hall);
+}
+async function insights(db,url,bucket){
   const view = url.searchParams.get('view');
-  if (view === 'stall-hall') return json(await reviewedMarketAwards(db));
+  if (view === 'stall-hall') return marketHallResponse(db,bucket);
   if (view === 'stall-week') return stallOfTheWeek(db, 'player');
   if (view === 'guild-stall-week') return stallOfTheWeek(db, 'guild');
   if (view === 'lifetime-sales') return json(await readLifetimeSales(db,url.searchParams));
   if (view === 'leaderboard') return json(await readMarketLeaderboard(db,url.searchParams));
+  return salesInsights(db,url,view);
+}
+async function salesInsights(db,url,view){
   const [start,end]=marketWeekRange(url.searchParams.get('week'));
   const mode=url.searchParams.get('mode')==='guild'?'guild':'stall';
   const now=Date.now(), before=days=>new Date(now-days*86400000).toISOString();
   const priceStart=before(30), priceEnd=new Date(now).toISOString();
   if(view==='history')return json({history:(await priceHistory(db,url,priceStart,priceEnd)).results});
-  const stallTotals=await db.prepare(`SELECT stall,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(*) AS recorded,COUNT(NULLIF(${mode},'')) AS attributed FROM market_sales WHERE occurred_at>=? AND occurred_at<? GROUP BY stall ORDER BY gold DESC,stall ASC`).bind(start,end).all();
+  const ledger=mode==='stall'?'market_stall_sales':'market_sales';
+  const stallTotals=await db.prepare(`SELECT stall,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(*) AS recorded,COUNT(NULLIF(${mode},'')) AS attributed FROM ${ledger} WHERE occurred_at>=? AND occurred_at<? GROUP BY stall ORDER BY gold DESC,stall ASC`).bind(start,end).all();
   const leaders=mode==='stall' ? rankedStalls(stallTotals.results) : await db.prepare(`SELECT ${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM market_sales WHERE occurred_at>=? AND occurred_at<? AND ${mode}<>'' GROUP BY ${mode} ORDER BY gold DESC,${mode} ASC LIMIT 50`).bind(start,end).all();
   const prices=await db.prepare(`SELECT item,SUM(gold)/SUM(quantity) AS price,SUM(quantity) AS quantity,COUNT(*) AS trades,MAX(occurred_at) AS lastSale,
     COUNT(DISTINCT substr(occurred_at,1,10)) AS recordedDays,
@@ -217,10 +226,10 @@ async function insights(db,url){
   const older=new Map(previous.results.map(v=>[v.item,v.price]));
   const history=await priceHistory(db,url,priceStart,priceEnd);
   const weeks=await db.prepare(`SELECT ${easternWeekSql} AS week, SUM(COUNT(*)) OVER () AS sales,
-    MAX(MAX(occurred_at)) OVER () AS updatedAt FROM market_sales GROUP BY week ORDER BY week DESC LIMIT 52`).all();
+    MAX(MAX(occurred_at)) OVER () AS updatedAt FROM ${ledger} GROUP BY week ORDER BY week DESC LIMIT 52`).all();
   const recent=weeks.results[0]??{updatedAt:null,sales:0};
   const coverageComplete=salesCoverageComplete;
-  const hall=await db.prepare(`SELECT ${easternWeekSql} AS week,${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM market_sales WHERE ${mode}<>'' GROUP BY week,${mode} ORDER BY week DESC,gold DESC,${mode} ASC LIMIT 1000`).all();
+  const hall=await db.prepare(`SELECT ${easternWeekSql} AS week,${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM ${ledger} WHERE ${mode}<>'' GROUP BY week,${mode} ORDER BY week DESC,gold DESC,${mode} ASC LIMIT 1000`).all();
   const topWeeks=topFiveByWeek(hall.results);
   const selected=start.slice(0,10),streaks=consecutiveTopWeeks(leaders.results,topWeeks,start);
   const recordedSales=stallTotals.results.reduce((sum,row)=>sum+row.recorded,0);
@@ -467,7 +476,7 @@ async function routeCommunity(context, parts, dependencies) {
     case 'polls': return pollRoute(context,parts,dependencies);
     case 'alerts': return alertsRoute(context,parts,dependencies);
     case 'insights':
-      return context.request.method==='GET' ? marketSummary(context.env.EVENTS_DATA,context.request,()=>insights(context.env.COMMUNITY_DB,new URL(context.request.url))) : notFound();
+      return context.request.method==='GET' ? marketSummary(context.env.EVENTS_DATA,context.request,()=>insights(context.env.COMMUNITY_DB,new URL(context.request.url),context.env.EVENTS_DATA)) : notFound();
     default: return publicRoute(context,parts);
   }
 }

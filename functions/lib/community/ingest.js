@@ -7,6 +7,13 @@ import {writeLegacySalesBatch} from './sales-generation-fence.js';
 
 export async function ingest(db,request,env,raw){
   const input=JSON.parse(raw);
+  if(input.kind==='market-cards'){
+    const receipt=await verifyCommunityMirror('market-cards',request);
+    if(!receipt)return json({error:'invalid_producer_signature'},401);
+    if(!env.EVENTS_DATA)return json({error:'mirror_unavailable'},503);
+    const saved=await storeMirror(env.EVENTS_DATA,input.kind,input,receipt);
+    return saved ? json({ok:true,received:input.items.length}) : stale(input.kind);
+  }
   if(input.kind==='koth'){
     const receipt=await verifyCommunityMirror('koth',request);
     if(!receipt)return json({error:'invalid_producer_signature'},401);

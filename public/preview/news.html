@@ -135,7 +135,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <link rel="stylesheet" href="../assets/exact-design.css"><link rel="stylesheet" href="../assets/site-refinements.css?v=header-20261119">
 <link rel="stylesheet" href="../assets/news-images.css?v=news-images-20261103">
 <link rel="stylesheet" href="../assets/news-feed.css">
-<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="stylesheet" href="../assets/timeline-view.css?v=44c8a4d0"><link rel="stylesheet" href="../assets/guild-view.css?v=fe20112f"><link rel="stylesheet" href="../assets/store-layout.css"><link rel="stylesheet" href="../assets/player-view.css?v=b2f3b4e5"><link rel="stylesheet" href="../assets/rank-tag.css?v=fb19ae40"><link rel="stylesheet" href="../assets/more-view.css?v=news-covers"><link rel="stylesheet" href="../assets/player-model.css?v=306b4050"><link rel="stylesheet" href="../assets/foot-fold.css?v=072f82d1"><link rel="stylesheet" href="../assets/pick-menu.css?v=365a0774"><meta name="robots" content="noindex,nofollow,noarchive">
 </head>
 <body data-exact-page="news">
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -172,8 +172,10 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <div role="group" aria-label="Community"><strong>Community</strong>
 <a href="guilds.html">Guilds</a>
 <a href="guildquests.html">Guild quests</a>
+<a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -211,19 +213,18 @@ a{color:#b3201a}a:hover{color:#7d120e}
 </div>
 <div class="crenel"></div>
 </section>
-<section class="s-cream" aria-label="Posts" style="padding: 72px 0; flex-grow: 1;">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-<div class="tab-head" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
-<div class="tabs" role="group" aria-label="Filter posts" style="display: flex; flex-wrap: wrap; gap: 12px">
-<button class="chip" type="button" data-b-aria-pressed="{{kAll}}" data-on-click="pickKAll">All posts</button>
-<button class="chip" type="button" data-b-aria-pressed="{{kAnnouncement}}" data-on-click="pickKAnnouncement">Announcements</button>
-<button class="chip" type="button" data-b-aria-pressed="{{kChangelog}}" data-on-click="pickKChangelog">Changelogs</button>
-<button class="chip" type="button" data-b-aria-pressed="{{kEvent}}" data-on-click="pickKEvent">Events</button>
+<section class="s-cream mv-news" aria-label="Posts" style="padding: 72px 0; flex-grow: 1;">
+<div class="gd-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
+<div>
+<div class="mx-pick" role="group" aria-label="Filter posts">
+<button type="button" data-on-click="pickKAll"><span data-mv-pic="book"></span><span>All posts</span></button>
+<button type="button" data-on-click="pickKAnnouncement"><span data-mv-pic="bell"></span><span>Announcements</span></button>
+<button type="button" data-on-click="pickKChangelog"><span data-mv-pic="writable_book"></span><span>Changelogs</span></button>
+<button type="button" data-on-click="pickKEvent"><span data-mv-pic="firework_rocket"></span><span>Events</span></button>
 </div>
 
 </div>
-<div role="group" aria-label="Sort posts by date" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
-<span style="color: var(--muted)">Sort by date</span>
+<div class="mv-chips" role="group" aria-label="Sort posts by date">
 <button class="chip" type="button" data-news-order="newest" aria-pressed="true">Newest first</button>
 <button class="chip" type="button" data-news-order="oldest" aria-pressed="false">Oldest first</button>
 </div>
@@ -302,6 +303,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="guildquests.html">Guild quests</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -322,7 +324,6 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="store.html">Store</a>
 <a href="account.html">Account</a>
 <a href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Discord</a>
-<a href="404.html">404 page</a>
 
 </nav>
 
@@ -342,5 +343,6 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 
-<script src="../assets/site-config.js" defer></script><script src="../assets/enthusia.js" defer></script><script type="module" src="../assets/exact-news.js?v=news-feed-2"></script><script type="module" src="../assets/staff-navigation.js"></script></body>
+<script src="../assets/site-config.js?v=4ef8912b" defer></script><script src="../assets/enthusia.js" defer></script><script type="module" src="../assets/page-icons.js?v=ef484c14"></script>
+<script type="module" src="../assets/exact-news.js?v=news-feed-2"></script><script type="module" src="../assets/staff-navigation.js"></script><script src="../assets/foot-fold.js?v=7f718951" defer></script><script src="../assets/player-model.js?v=38f19d0b" defer></script><script src="../assets/pick-menu.js?v=a405ca06" defer></script></body>
 </html>

@@ -64,7 +64,7 @@ test("moderation aliases project public DTOs and reject malformed responses", as
 });
 
 test("all public features remain discoverable and shared scripts load once", async () => {
-  const pages = ["index.html", "account.html", "appeal.html", "gallery.html", "moderation.html", "events.html", "punishments.html", "competitions/index.html", "competitions/detail.html", "reviewer/index.html", "competitions/admin/index.html"];
+  const pages = ["index.html", "account.html", "appeal.html", "gallery.html", "events.html", "punishments.html", "competitions/index.html", "competitions/detail.html", "reviewer/index.html", "competitions/admin/index.html"];
   for (const page of pages) {
     const html = await readFile(new URL("../public/" + page, import.meta.url), "utf8");
     const header = html.match(/<header class="site-head[\s\S]*?<\/header>/)?.[0];

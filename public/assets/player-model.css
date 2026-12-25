@@ -1,0 +1,8 @@
+/* Enthusia SMP - the 3D player takes exactly the space of the flat picture it replaces. */
+.player-model{position:relative;display:block;flex:none;cursor:pointer}
+.player-model>img{display:block}
+.player-model>canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:none;pointer-events:none;opacity:0}
+.player-model.is-3d>canvas{opacity:1}
+.player-model.is-3d>img{opacity:0}
+/* a swing may reach past the screen edge on a phone; that must not make the page scroll sideways */
+main:has(.player-model){overflow-x:clip}

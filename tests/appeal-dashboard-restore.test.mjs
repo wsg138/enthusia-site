@@ -137,6 +137,25 @@ test("dashboard waits for fresh access on Refresh and restored Back", async t =>
     assert.equal(signIn.hidden, false);
   });
 
+  await t.test("publishing access does not hide expired or temporarily unavailable Appeals", async () => {
+    replies.set(accessReads[1], { editor: true });
+    for (const [status, message] of [
+      [401, "staff_sign_in_required"], [503, "staff_access_temporarily_unavailable"]
+    ]) {
+      replies.set(session, Response.json({ error: message }, { status }));
+      await refresh.click({ type: "click" });
+      reads();
+      assert.equal(dashboard.hidden, false);
+      assert.equal(field("#staff-news-work").hidden, false);
+      assert.equal(field("#staff-appeal-work").hidden, true);
+      assert.equal(field("#staff-dashboard-auth").hidden, false);
+      assert.equal(signIn.hidden, status !== 401);
+      assert.match(prompt.textContent, status === 401 ? /Sign in again/ : /Use Refresh/);
+      assert.deepEqual(counts(), empty);
+    }
+    replies.set(accessReads[1], {});
+  });
+
   replies.set(session, grant);
   replies.set(queueReads[0], { appeals: [row, row] });
   replies.set(competition, { ok: true });

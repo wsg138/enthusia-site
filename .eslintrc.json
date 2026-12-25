@@ -1,0 +1,36 @@
+{
+  "root": true,
+  "extends": "eslint:recommended",
+  "env": { "es2022": true },
+  "parserOptions": { "ecmaVersion": 2022, "sourceType": "module" },
+  "rules": {
+    "no-constant-binary-expression": "error",
+    "no-empty-static-block": "error",
+    "no-new-native-nonconstructor": "error",
+    "no-unused-private-class-members": "error",
+    "no-unused-vars": ["error", { "caughtErrors": "all" }]
+  },
+  "ignorePatterns": [
+    "dist/**", "public/preview/design-reference/**", "wiki-worker-output/**",
+    "background-backups/**", ".wrangler/**", "**/*.cjs", "public/assets/skinview3d.js"
+  ],
+  "overrides": [
+    { "files": ["public/**/*.js", "tools/**/*.js"], "env": { "browser": true } },
+    {
+      "files": ["functions/**/*.js", "cloudflare/competition-jobs/**/*.js", "cloudflare/community-sync/**/*.js", "cloudflare/market-alerts/*.js"],
+      "env": { "worker": true },
+      "globals": { "AbortController": "readonly", "AbortSignal": "readonly", "structuredClone": "readonly" }
+    },
+    {
+      "files": ["scripts/**/*.mjs", "tests/**/*.mjs", "wiki-worker/**/*.mjs", "cloudflare/market-api/**/*.mjs"],
+      "env": { "node": true },
+      "globals": { "WebSocket": "readonly" }
+    },
+    { "files": ["wiki-worker/*.js"], "env": { "browser": true }, "globals": { "mw": "readonly" } },
+    { "files": ["wiki-worker/validate-live-mobile-sidebar-webkit.mjs"], "env": { "browser": true } },
+    {
+      "files": ["functions/lib/appeal-attachments.js", "functions/lib/appeal-content.js", "functions/lib/gallery.js"],
+      "rules": { "no-control-regex": "off" }
+    }
+  ]
+}

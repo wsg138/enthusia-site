@@ -1,0 +1,8 @@
+/* Enthusia SMP - folding footer on phones. */
+.foot-tap{display:none}.foot-links{display:flex;flex-direction:column}
+@media(max-width:620px){
+ .en .site-foot-in{padding:24px 16px 20px;gap:18px}.foot-brand{gap:12px}.foot-brand p{display:none}.foot-cols:has(.foot-folds){display:block;border-bottom:2px solid #7d120e}
+ .foot-folds .foot-wide{display:none}.foot-tap{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:4px 4px;border:0;border-top:2px solid #7d120e;background:none;font:inherit;letter-spacing:2px;color:#ffe9a8;text-align:left;cursor:pointer}
+ .foot-tap::after{content:"";width:14px;height:14px;background:#ffcf1f;clip-path:polygon(37.5% 0,62.5% 0,62.5% 37.5%,100% 37.5%,100% 62.5%,62.5% 62.5%,62.5% 100%,37.5% 100%,37.5% 62.5%,0 62.5%,0 37.5%,37.5% 37.5%)}.foot-tap[aria-expanded=true]::after{clip-path:polygon(0 37.5%,100% 37.5%,100% 62.5%,0 62.5%)}
+ .foot-folds .foot-links{display:none}.foot-folds.open .foot-links{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:0 4px 12px}.foot-legal{border-top:0;padding-top:0;gap:6px;font-size:14px;line-height:20px}
+}

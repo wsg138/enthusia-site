@@ -14,6 +14,7 @@ const statusFilter = document.querySelector("#status");
 const searchInput = document.querySelector("#review-search");
 const refreshButton = document.querySelector("#refresh");
 const queueStatus = document.querySelector("#reviewer-status");
+const signIn = document.querySelector("#reviewer-appeals-sign-in");
 let loadedAppeals = [];
 let canReopen = false;
 
@@ -393,7 +394,10 @@ function renderQueue() {
   if (!appeals.length) root.append(element("div", "card reviewer-empty", "No appeals match this filter."));
 }
 
+let queueRevision = 0;
 async function load() {
+  const revision = ++queueRevision;
+  if (signIn) signIn.hidden = true;
   queueStatus.textContent = "Loading appeals…";
   root.setAttribute("aria-busy", "true");
   refreshButton.disabled = true;
@@ -402,26 +406,43 @@ async function load() {
       credentials: "same-origin",
       headers: { accept: "application/json" }
     });
+    if (revision !== queueRevision) return;
     if (!response.ok) {
+      const failure = [401, 503].includes(response.status) ? await response.json().catch(() => null) : null;
+      if (revision !== queueRevision) return;
       loadedAppeals = [];
       root.replaceChildren();
-      queueStatus.textContent = response.status === 401 || response.status === 403
-        ? "Your account is not authorized to review appeals."
-        : `Appeals could not be loaded (${response.status}).`;
+      if (response.status === 401 && failure?.error === "staff_sign_in_required") {
+        queueStatus.textContent = "Your staff session expired. Sign in again with Discord to restore Appeals.";
+        if (signIn) {
+          signIn.href = "/api/competitions/auth/discord/start?returnTo=%2Freviewer%2Fappeals.html";
+          signIn.hidden = false;
+        }
+      } else if (response.status === 503 && failure?.error === "staff_access_temporarily_unavailable") {
+        queueStatus.textContent = "Staff access could not be checked. Use Refresh to try again.";
+      } else {
+        queueStatus.textContent = [401, 403].includes(response.status)
+          ? "Your account is not authorized to review appeals."
+          : "Appeals could not be loaded. Use Refresh to try again.";
+      }
       return;
     }
     const payload = await response.json();
+    if (revision !== queueRevision) return;
     const rows = Array.isArray(payload) ? payload : payload.appeals ?? [];
     loadedAppeals = rows.filter(row => row && typeof row === "object");
     canReopen = payload.canReopen === true;
     renderQueue();
   } catch {
+    if (revision !== queueRevision) return;
     loadedAppeals = [];
     root.replaceChildren();
     queueStatus.textContent = "The appeal service is not responding. Use Refresh to try again.";
   } finally {
-    root.setAttribute("aria-busy", "false");
-    refreshButton.disabled = false;
+    if (revision === queueRevision) {
+      root.setAttribute("aria-busy", "false");
+      refreshButton.disabled = false;
+    }
   }
 }
 

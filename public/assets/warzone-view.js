@@ -21,7 +21,7 @@ function weekLabel(value) {
 }
 
 function weekPicker(data) {
-  const select=el('select',{'aria-label':'Duel results week',class:'wz-week-picker'});
+  const select=el('select',{'aria-label':'Duel results week',class:'field wz-week-picker'});
   for(const week of data.availableWeeks)select.append(el('option',{value:week,text:weekLabel(week)}));
   select.value=data.weekStart;
   select.addEventListener('change',()=>{

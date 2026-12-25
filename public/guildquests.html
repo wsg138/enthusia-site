@@ -170,8 +170,8 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 </style>
 <link rel="stylesheet" href="assets/exact-design.css"><link rel="stylesheet" href="assets/site-refinements.css?v=header-20261119">
-<link rel="stylesheet" href="assets/guild-quests.css?v=feed-states">
-</head>
+
+<link rel="stylesheet" href="assets/timeline-view.css?v=44c8a4d0"><link rel="stylesheet" href="assets/guild-view.css?v=fe20112f"><link rel="stylesheet" href="assets/player-view.css?v=b2f3b4e5"><link rel="stylesheet" href="assets/quest-view.css?v=1c3428e0"><link rel="stylesheet" href="assets/player-model.css?v=306b4050"><link rel="stylesheet" href="assets/foot-fold.css?v=072f82d1"><link rel="stylesheet" href="assets/pick-menu.css?v=365a0774"></head>
 <body data-guild-quests>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="en">
@@ -210,6 +210,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -239,12 +240,27 @@ a{color:#b3201a}a:hover{color:#7d120e}
 </header>
 
 <main id="main-content">
-<section class="quest-hero s-red"><div class="quest-wrap"><p class="quest-kicker">Guilds · Weekly adventures</p><h1>Guild quests</h1><p>Work together. Complete the weekly objectives, earn guild rewards and climb the quest leaderboards.</p><div class="quest-meta"><span id="quest-clock">Loading rotation…</span><span id="quest-bonus"></span></div></div></section>
-<section class="s-cream"><div class="quest-wrap"><div class="quest-status" id="quest-status" role="status"></div><button type="button" class="btn btn-dark" id="quest-retry">Refresh quests</button><p id="quest-updated"></p>
-<div id="quest-controls" class="quest-controls-hidden" hidden><div class="quest-toolbar"><label>Quest week<select class="field" id="quest-week"></select></label><label>Your guild<select class="field" id="quest-guild"></select></label></div><div class="quest-toolbar"><label>Search objectives<input class="field" type="search" id="quest-search" placeholder="Try mining, fishing, Nether…"></label><label>Reward tier<select class="field" id="quest-tier"><option value="">All tiers</option></select></label></div><p id="quest-results" aria-live="polite"></p></div>
-<div class="quest-layout" id="quest-layout" hidden><div id="quest-catalog" class="quest-catalog"></div><aside id="quest-board" class="panel quest-board" tabindex="-1" aria-label="Selected quest standings"></aside></div>
-<section class="tip fret quest-help"><h2>A week of teamwork</h2><p>Your guild shares progress. Check each objective’s conditions before you start. Rewards and completion are handled by the Minecraft server.</p><p>The reset time comes from the server rotation. Featured quest placement rewards are awarded by the server at reset. Contributions can continue beyond the target.</p><p>Browse your guild’s progress above, or open guild quests in-game. Public standings may include only part of the server’s guild list.</p><a class="btn btn-gold" href="guilds.html">Explore guilds</a></section>
-</div></section></main>
+<section class="hero hero-vars" aria-labelledby="guilds-title">
+<div style="max-width: 1240px; min-height: 240px; margin: 0 auto; padding: 48px 24px 32px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center">
+<p class="tag tag-gold" style="letter-spacing: 2px">GUILDS</p>
+<h1 id="guilds-title" class="t-hero2" style="color: var(--head); text-shadow: 6px 6px 0 var(--head-sh)">GUILD QUESTS</h1>
+<p style="max-width: 700px; padding: 12px 20px; background: rgba(74, 11, 8, 0.8); border: 4px solid #4a0b08">New goals every week. Your guild works on them together for guild XP.</p>
+</div>
+<div class="crenel"></div>
+</section>
+<section class="s-cream" aria-label="Weekly guild quests" style="padding: 72px 0">
+<div class="gd-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px"><p class="exact-status" role="status" data-q-status hidden></p>
+<div class="qv" data-q-view hidden>
+<div class="qv-pick"><label class="f"><span>Your guild</span><select class="field" data-q-guild></select></label><label class="f"><span>Week</span><select class="field" data-q-week></select></label></div>
+<div class="tip fret-sm qv-sum" data-q-sum></div>
+<div class="gd-pic qv-stage" data-q-stage tabindex="-1" aria-live="polite"></div>
+<div class="panel gd-bag"><div class="tl-find"><label class="f"><span>Find a quest</span><input class="field" type="search" data-q-search placeholder="Try fishing" autocomplete="off"></label><label class="f"><span>Tier</span><select class="field" data-q-tier><option value="">All tiers</option></select></label></div>
+<div class="qv-tiles" data-q-tiles></div><p data-q-none hidden></p>
+<div class="tl-foot"><span data-q-count aria-live="polite"></span></div></div></div>
+<div class="tl-line"><p data-q-updated></p><button class="btn btn-dark" type="button" data-q-again>Refresh quests</button></div>
+<div class="tl-next"><p><b>A week of teamwork</b> Everyone in the guild adds to the same total. The server hands out rewards, and placement prizes at the reset. Use /g quests in-game to follow along.</p><div><a class="btn btn-gold" href="guilds.html">Explore guilds</a></div></div></div>
+</section>
+</main>
 
 <footer class="site-foot s-red">
 <div class="site-foot-in">
@@ -280,6 +296,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -300,7 +317,6 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="store.html">Store</a>
 <a href="account.html">Account</a>
 <a href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Discord</a>
-<a href="404.html">404 page</a>
 
 </nav>
 
@@ -322,4 +338,4 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 
-<script src="assets/site-config.js" defer=""></script><script src="assets/enthusia.js" defer=""></script><script src="assets/guild-banner-renderer.js" defer=""></script><script src="assets/market/minecraft/material-icon-manifest.js?v=skull-icon"></script><script type="module" src="assets/guild-quests.js?v=feed-states"></script><script type="module" src="assets/staff-navigation.js"></script></body></html>
+<script src="assets/site-config.js?v=4ef8912b" defer=""></script><script src="assets/enthusia.js" defer=""></script><script src="assets/guild-banner-renderer.js" defer=""></script><script type="module" src="assets/quest-view.js?v=fa1fbd47"></script><script type="module" src="assets/staff-navigation.js"></script><script src="assets/foot-fold.js?v=7f718951" defer></script><script src="assets/player-model.js?v=38f19d0b" defer></script><script src="assets/pick-menu.js?v=a405ca06" defer></script></body></html>

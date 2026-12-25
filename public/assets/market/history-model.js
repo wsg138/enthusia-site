@@ -7,10 +7,15 @@ export function marketStallLabel(value) {
   return match?'Stall '+match[1]:value;
 }
 export function saleItemName(key){return key.replace(/^minecraft:/,'').replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());}
+function weeklyStats(cards,week,winner){
+  const card=cards?.find(value=>value.week===week && value.stall===winner.name);
+  if(!card || card.quantity!==winner.quantity || card.gold!==winner.gold)return {};
+  return {buyers:card.buyers,best:card.best.map(key=>[saleItemName(key)])};
+}
 export function marketHistoryModel(current,previous) {
   const row=value=>({...value,stall:value.name,sales:value.quantity,best:[]});
   return {weeks:current.weeks,currentWeek:current.week,coverageComplete:current.coverageComplete===true,
-    winners:previous.hallOfFame.map(record=>({...row(record.winner),week:record.week})),
+    winners:previous.hallOfFame.map(record=>({...row(record.winner),...weeklyStats(previous.cards,record.week,record.winner),week:record.week})),
     live:current.leaders.map(row),items:current.prices.map(value=>({key:value.item,
       name:saleItemName(value.item),price:value.price,sales:value.quantity,days:[],recordedDays:value.recordedDays,
       price24h:value.price24h,d1:value.change24h??null,d7:value.change,lo:value.price,hi:value.price,mean:value.price})),
@@ -72,4 +77,26 @@ export function marketHall(model, reviewed) {
   const recorded=model.winners.filter(row=>row.week<=lastWeek && !awardedWeeks.has(row.week))
     .map(row=>({...row,category:'player',confirmed:false}));
   return [...confirmed,...recorded].sort((a,b)=>b.week.localeCompare(a.week) || b.category.localeCompare(a.category));
+}
+
+export function marketPage(total,size,index){
+  const last=Math.max(0,total-1);
+  const start=Math.floor(Math.max(0,Math.min(index,last))/size)*size;
+  return {start,end:Math.min(total,start+size)};
+}
+
+export function marketRankingLoader(current,api,marketWeekKey){
+  let initial=current;
+  return async function loadRanking(period,date,mode){
+    const snapshot=initial;
+    initial=null;
+    const options={cache:'no-store',signal:AbortSignal.timeout(15000)};
+    if(period==='week' && mode==='stall' && date===marketWeekKey()){
+      const data=snapshot?.week?.slice(0,10)===date ? snapshot : await api('insights',options);
+      if(data.week.slice(0,10)===date)return {...data,period,mode,coverageComplete:false};
+    }
+    const params=new URLSearchParams({view:'leaderboard',period,mode});
+    if(date)params.set('date',date);
+    return api('insights?'+params,options);
+  };
 }

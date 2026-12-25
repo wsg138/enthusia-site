@@ -151,8 +151,8 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 </style>
 <link rel="stylesheet" href="assets/exact-design.css"><link rel="stylesheet" href="assets/site-refinements.css?v=header-20261119">
-<link rel="stylesheet" href="assets/event-calendar.css">
-</head>
+
+<link rel="stylesheet" href="assets/timeline-view.css?v=44c8a4d0"><link rel="stylesheet" href="assets/guild-view.css?v=fe20112f"><link rel="stylesheet" href="assets/events-view.css?v=1ef2d54b"><link rel="stylesheet" href="assets/player-model.css?v=306b4050"><link rel="stylesheet" href="assets/foot-fold.css?v=072f82d1"><link rel="stylesheet" href="assets/pick-menu.css?v=365a0774"></head>
 <body data-mockup>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="en">
@@ -192,6 +192,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -229,11 +230,33 @@ a{color:#b3201a}a:hover{color:#7d120e}
 </div>
 <div class="crenel"></div>
 </section>
-<section class="s-cream" aria-label="Calendar" style="padding:48px 0"><div class="wrap calendar-wrap">
-<div class="tabs" role="group" aria-label="Calendar status"><button type="button" class="chip" data-period="upcoming" aria-pressed="true">Upcoming</button><button type="button" class="chip" data-period="active" aria-pressed="false">Active</button><button type="button" class="chip" data-period="past" aria-pressed="false">Past</button></div>
-<div class="calendar-layout"><aside class="tip calendar-month" aria-label="Calendar month"><div class="calendar-month-nav"><button type="button" class="chip" data-month="-1" aria-label="Previous month">‹</button><h2 data-month-title></h2><button type="button" class="chip" data-month="1" aria-label="Next month">›</button></div><div class="calendar-days"></div></aside>
-<div><h2 class="t-h2" data-agenda-title>Upcoming</h2><p data-feed-status role="status"></p><div data-agenda aria-live="polite">Loading calendar…</div></div></div>
-<details class="panel calendar-guide"><summary>Event types and guides</summary><h3>Build Competition</h3><p>A themed build contest. The first theme is Halloween, and the community votes on the entries.</p><h3>Mapart Competition</h3><p>Build a map artwork on the server. Accepted entries go on permanent display in the Mapart Museum.</p><h3>Death Duels</h3><p>Duels to the death in the spawn arena with your own rules, wagers and a loot vault for the winner. 2v2 and 3v3 are on the way.</p><h3>King of the Hill</h3><p>Hold the hill to win. Voted in by 91% of the community, and guilds can enter as teams.</p><h3>The End Fight</h3><p>The End opens at a set time and guilds fight on the main island for the Dragon Egg.</p><h3>PvP Tournament</h3><p>A bracket in the Duels Arena. The first was sword PvP with totems and cobwebs, and no maces.</p><h3>End of the World</h3><p>The border shrinks to the Warzone for a one-life final fight. The last player standing is champion.</p><h3>Media Event</h3><p>A video contest with cash prizes and the Media rank for the best videos about the server.</p><h3>Go Touch Grass Day</h3><p>The server shuts for a day of maintenance, and players earn the Grass Toucher tag for a photo of the outdoors.</p><p><a href="competitions/guide.html">Competition guide</a> · <a href="halloffame.html">Hall of Fame</a> · <a href="timeline.html">Server timeline</a> · <a href="https://discord.gg/5ccgDCmNSc">Pitch an event on Discord</a></p></details></div></section>
+<section class="s-cream" aria-label="Calendar" style="padding: 72px 0">
+<div class="ec-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box">
+<div class="ec-stage" data-ec-stage hidden></div>
+<div class="ec-tabs" role="group" aria-label="Calendar status" data-ec-tabs></div>
+<div class="ec-grid">
+<div class="ec-main"><h2 data-ec-title aria-live="polite">Upcoming</h2><p class="ec-note" role="status" data-ec-note>Loading the calendar...</p><ul class="ec-list" role="list" data-ec-list></ul></div>
+<aside class="tip ec-cal" aria-label="Calendar month"><div class="ec-bar"><button type="button" class="chip" aria-label="Previous month" data-ec-prev>&lsaquo;</button><h2 data-ec-month></h2><button type="button" class="chip" aria-label="Next month" data-ec-next>&rsaquo;</button></div><div class="ec-days" data-ec-days></div><div class="ec-key" aria-hidden="true"><span><i></i>Coming up</span><span><i class="won"></i>Past result</span><span>Tap a day for its times</span></div></aside>
+</div>
+</div>
+</section>
+<section class="s-red" aria-labelledby="ec-types" style="padding: 56px 0">
+<div class="ec-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box">
+<h2 id="ec-types" class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Event types</h2>
+<div class="ec-guides" data-ec-guides>
+<article class="tip ec-guide" id="build-competition" data-icon="bricks"><h3>Build Competition</h3><p>A themed build contest. The community votes on the entries. The first one is being rescheduled.</p></article>
+<article class="tip ec-guide" id="mapart-competition" data-icon="filled_map"><h3>Mapart Competition</h3><p>Build a map artwork on the server. Accepted entries go on permanent display in the Mapart Museum.</p></article>
+<article class="tip ec-guide" id="death-duels" data-icon="netherite_sword"><h3>Death Duels</h3><p>Duels to the death in the spawn arena with your own rules, wagers and a loot vault for the winner. 2v2 and 3v3 are on the way.</p></article>
+<article class="tip ec-guide" id="king-of-the-hill" data-icon="golden_helmet"><h3>King of the Hill</h3><p>Hold the hill to win. Voted in by 91% of the community, and guilds can enter as teams.</p></article>
+<article class="tip ec-guide" id="the-end-fight" data-icon="dragon_egg"><h3>The End Fight</h3><p>The End opens at a set time and guilds fight on the main island for the Dragon Egg.</p></article>
+<article class="tip ec-guide" id="pvp-tournament" data-icon="diamond_sword"><h3>PvP Tournament</h3><p>A bracket in the Duels Arena. The first was sword PvP with totems and cobwebs, and no maces.</p></article>
+<article class="tip ec-guide" id="end-of-the-world" data-icon="end_crystal"><h3>End of the World</h3><p>The border shrinks to the Warzone for a one-life final fight. The last player standing is champion.</p></article>
+<article class="tip ec-guide" id="media-event" data-icon="spyglass"><h3>Media Event</h3><p>A video contest with cash prizes and the Media rank for the best videos about the server.</p></article>
+<article class="tip ec-guide" id="go-touch-grass-day" data-icon="grass_block"><h3>Go Touch Grass Day</h3><p>The server shuts for a day of maintenance, and players earn the Grass Toucher tag for a photo of the outdoors.</p></article>
+</div>
+<div class="ec-links"><a class="btn btn-gold" href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Pitch an event on Discord</a><a class="btn btn-dark" href="competitions/guide.html">Competition guide</a><a class="btn btn-dark" href="halloffame.html">Hall of Fame</a><a class="btn btn-dark" href="timeline.html">Server timeline</a></div>
+</div>
+</section>
 </main>
 
 <footer class="site-foot s-red">
@@ -269,6 +292,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="guildquests.html">Guild quests</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -289,7 +313,6 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="store.html">Store</a>
 <a href="account.html">Account</a>
 <a href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Discord</a>
-<a href="404.html">404 page</a>
 
 </nav>
 
@@ -309,5 +332,5 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 
-<script src="assets/site-config.js" defer></script><script src="assets/enthusia.js" defer></script><script src="assets/design-bindings.js" defer></script><script type="module" src="assets/event-calendar.js?v=bloom1"></script><script type="module" src="assets/staff-navigation.js"></script></body>
+<script src="assets/site-config.js?v=4ef8912b" defer></script><script src="assets/enthusia.js" defer></script><script src="assets/design-bindings.js" defer></script><script src="assets/guild-banner-renderer.js"></script><script type="module" src="assets/events-view.js?v=217726a1"></script><script type="module" src="assets/staff-navigation.js"></script><script src="assets/foot-fold.js?v=7f718951" defer></script><script src="assets/player-model.js?v=38f19d0b" defer></script><script src="assets/pick-menu.js?v=a405ca06" defer></script></body>
 </html>

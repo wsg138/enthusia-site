@@ -28,7 +28,7 @@ class Component extends window.DesignController {
     }
     ['live', 'next', 'later'].forEach(function (k) {
       v['n_' + k] = String(count[k]);
-      v['e_' + k] = show(count[k] > 0);
+      v['e_' + k] = show(count[k] === 0);
     });
     var names = { All: 'all', World: 'world', Guilds: 'guilds', Pvp: 'pvp', Building: 'building', Economy: 'economy' };
     Object.keys(names).forEach(function (name) {

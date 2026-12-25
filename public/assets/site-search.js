@@ -121,17 +121,22 @@ function install(header) {
     const founder=name==='Fain' && node.matches('[data-author-name]') && node.parentElement.textContent.includes('Founder');
     return founder ? 'FainNeito' : name;
   }
+  // Guilds can be called "Enthusia", "Guild" or "1", so matching text alone does not make a name.
+  function isPlainText(node,name) {
+    if(node.closest('h1,h2,h3,h4,.hero,.hero-vars,.stat,.slot,.ev .tag,.tl-flow,.tl-bar,.tl-turn,.lb-rank,.lb-cols,thead,dt'))return true;
+    return !/\p{L}/u.test(name) && !node.matches('.lb-name-text,.podium-name');
+  }
   function profileUrl(node,name,staff) {
     if(!name)return null;
     const account = staff && node.matches('h3,p span')
       ? staff.querySelector('a[href*="laby.net/@"]')?.href.split('@').pop() : null;
     const identity=profileKey(node,name,account);
     const kind=profileKind(node,account);
-    if(!kind)return identities.get(identity.toLowerCase());
+    if(!kind)return isPlainText(node,name) ? null : identities.get(identity.toLowerCase());
     return typed[kind]?.get(identity.toLowerCase()) || entry(name,kind+'.html#'+encodeURIComponent(identity)).href;
   }
   function linkLabel(node) {
-    if(!node.matches(labels)||node.childElementCount||node.closest('a,button,label,dialog,form,[contenteditable],.release-body,.news-body,code'))return;
+    if(!node.matches(labels)||node.childElementCount||node.closest('.rk,.mv-tag,.md,a,button,label,dialog,form,[contenteditable],.release-body,.news-body,code'))return;
     const staff=node.closest('.staff-info');
     if(staff && node.matches('p span') && !node.parentElement.textContent.trim().startsWith('Minecraft'))return;
     const name=node.textContent.trim();
@@ -140,7 +145,7 @@ function install(header) {
     node.replaceChildren(el('a',{href:match,class:'identity-link',text:name}));
   }
   function scan(node){
-    if(!node||node.nodeType!==1||node.closest('a,button,dialog,form'))return;
+    if(!node||node.nodeType!==1||node.closest('.rk,.mv-tag,.md,a,button,dialog,form'))return;
     linkLabel(node);for(const child of node.querySelectorAll(labels))linkLabel(child);
   }
   const directories = [['players','Players'],['guilds','Guilds']].map(([kind,group])=>

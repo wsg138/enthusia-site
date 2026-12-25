@@ -133,7 +133,7 @@ npm run check
 npm test
 ```
 
-ESLint 8 is pinned as a development dependency so local checks and the hosted Codacy analyzer use the same configuration. It is installed only inside this project's `node_modules` directory; it does not add a global tool or background service. Delete `node_modules` to remove the local installation, and run `npm ci --ignore-scripts` to restore it from `package-lock.json`.
+Local checks and GitHub Actions use ESLint 10 with `eslint.config.js`. Codacy runs ESLint 8.57 and reads `.eslintrc.json`. Keep the browser, worker and Node environments aligned in both files. The legacy config extends `eslint:recommended` and includes the additional recommended rules available in ESLint 8.
 
 Current test coverage includes site validation plus dedicated competition, Discord-membership, appeal-auth, punishment-site, navigation and potion-preview tests.
 

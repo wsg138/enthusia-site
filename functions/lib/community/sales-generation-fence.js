@@ -1,4 +1,4 @@
-import { salesStatements } from './persistence.js';
+import { modifiedSale, salesStatements } from './persistence.js';
 
 // These statements must be included in the SAME db.batch as every guarded
 // mutation. A failed assertion aborts the entire batch, including earlier work.
@@ -118,7 +118,7 @@ export function buildFencedSalesPage(db, { source, generation, revision, priorCu
   if (!recordAwards) return fencedSalesBatch(db, generation, revision, [checkpointGuard, ...rows, checkpoint, coverage]);
   const awards = page.items.filter(sale => sale.awardOwner).map(sale => {
     const owner = sale.awardOwner;
-    return db.prepare(`INSERT INTO market_sale_award_owners (sale_id, category, owner_id, owner_name, representative_uuid)
+    return db.prepare(`INSERT INTO ${modifiedSale(sale)?'market_modified_owners':'market_sale_award_owners'} (sale_id, category, owner_id, owner_name, representative_uuid)
       VALUES (?, ?, ?, ?, ?) ON CONFLICT(sale_id) DO UPDATE SET owner_id=NULL WHERE
       category<>excluded.category OR owner_id<>excluded.owner_id OR owner_name<>excluded.owner_name OR
       representative_uuid<>excluded.representative_uuid`)

@@ -1,0 +1,12 @@
+/* Enthusia SMP - Store try-on. */
+.st-try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}.st-try [hidden]{display:none!important}.st-try :where(p,h2){margin:0;font-weight:400}
+.gd-pic.st-stage{--pic:url(screenshots/slide-13.webp);background:linear-gradient(transparent 55%,rgba(40,6,4,.8)),var(--pic) center/cover;min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:22px;padding:20px 20px 44px;overflow:hidden}
+.st-stage .store-player{width:120px;height:240px;image-rendering:pixelated;display:block}.st-tag{padding:4px 12px;background:rgba(20,6,4,.72);font-size:20px;line-height:26px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.st-side{padding:24px;display:grid;gap:14px;align-content:start}.st-side h2{font-size:28px;line-height:36px;color:var(--head)}.st-side label{display:grid;gap:4px}.st-side .field{width:100%;box-sizing:border-box}
+.st-ranks{display:flex;gap:8px}.st-ranks .chip{flex:1}.st-say b{font-weight:400;color:var(--head)}.st-say{min-height:52px;line-height:26px}.st-side .chat{margin:0;min-height:52px;box-sizing:border-box;overflow-wrap:anywhere}.st-note{color:var(--muted);font-size:14px;line-height:18px}
+@media(max-width:620px){.rank>div:last-child{padding:16px!important;gap:12px!important}.rank img.px{height:44px!important}.store-compare h2,#store-checkout,#ranks-title{font-size:28px;line-height:34px}}
+@media(max-width:860px){.st-try{grid-template-columns:minmax(0,1fr);gap:0}.st-side{border-top:0;padding:24px 24px}.gd-pic.st-stage{min-height:300px;padding-bottom:28px;gap:24px}.st-stage .store-player{width:88px;height:176px}.st-side .tl-slots{grid-template-columns:repeat(7,minmax(0,1fr))}.st-side .tl-slots .tl-slot img{width:32px;height:32px}.st-side h2{font-size:22px;line-height:28px}.st-tag{font-size:17px}}
+
+.st-bigtag{width:calc(var(--w)*6px);height:auto;align-self:flex-start;image-rendering:pixelated}
+@media(max-width:620px){.st-bigtag{width:calc(var(--w)*4px)}}
+@media(max-width:620px){.st-side .tl-slots{grid-template-columns:repeat(5,minmax(0,1fr))}}

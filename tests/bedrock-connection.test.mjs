@@ -42,10 +42,11 @@ test("connection copy buttons use the selected edition and show the copied addre
 
 test("join instructions show the Bedrock address for Bedrock and consoles", async () => {
   const html = await readFile(new URL("../public/join.html", import.meta.url), "utf8");
-  const bedrock = html.split('data-switch-panel="device" data-value="bedrock"')[1];
-  assert.ok(bedrock);
-  const section = bedrock.split("</section>")[0];
-  assert.match(section, /Enter bedrock\.enthusia\.net and port 19132/);
-  assert.match(section, /data-copy-ip="bedrock"/);
-  assert.doesNotMatch(section, />enthusia\.net</);
+  const card = html.split('data-copy-ip="bedrock"')[0].split("Open the Servers tab")[1];
+  assert.ok(card);
+  assert.match(card, /bedrock\.enthusia\.net/);
+  assert.match(card, /19132/);
+  assert.doesNotMatch(card, />enthusia\.net</);
+  assert.match(html, /minecraft:\?addExternalServer=[^"|]+\|bedrock\.enthusia\.net:19132"/);
+  assert.match(html.split('class="guide-console')[1], /bedrock\.enthusia\.net/);
 });

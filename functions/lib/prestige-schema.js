@@ -204,6 +204,75 @@ export default {
         }
       }
     },
+    "armorPiece": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["m"],
+      "properties": {
+        "m": {
+          "type": "string",
+          "enum": ["leather", "chainmail", "copper", "iron", "golden", "diamond", "netherite"]
+        },
+        "t": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9_]{1,64}$",
+          "description": "Trim pattern"
+        },
+        "c": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9_]{1,64}$",
+          "description": "Trim material"
+        },
+        "dye": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 16777215
+        },
+        "asset": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9_./-]{1,64}$",
+          "description": "Custom equipment texture, without its namespace"
+        }
+      }
+    },
+    "statue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["armor"],
+      "description": "What the guild's Hall statue wears in-game. Sent by LumaGuilds when web_api.prestige_statues is on.",
+      "properties": {
+        "skinId": {
+          "anyOf": [{ "$ref": "#/$defs/uuid" }, { "type": "null" }]
+        },
+        "skin": {
+          "type": ["string", "null"],
+          "maxLength": 32
+        },
+        "title": {
+          "type": ["string", "null"],
+          "enum": ["gilded", "ember", "winged", "tidal", "radiant", "crowned", null]
+        },
+        "color": {
+          "type": ["string", "null"],
+          "enum": ["gilded", "ember", "winged", "tidal", "radiant", "crowned", null]
+        },
+        "plinth": {
+          "type": ["string", "null"],
+          "enum": ["gilded", "ember", "winged", "tidal", "radiant", "crowned", null]
+        },
+        "armor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["head", "chest", "legs", "feet"],
+          "properties": {
+            "head": { "$ref": "#/$defs/armorPiece" },
+            "chest": { "$ref": "#/$defs/armorPiece" },
+            "legs": { "$ref": "#/$defs/armorPiece" },
+            "feet": { "$ref": "#/$defs/armorPiece" }
+          }
+        }
+      }
+    },
     "guild": {
       "type": "object",
       "additionalProperties": false,
@@ -258,6 +327,9 @@ export default {
         },
         "banner": {
           "$ref": "#/$defs/banner"
+        },
+        "statue": {
+          "$ref": "#/$defs/statue"
         },
         "history": {
           "type": "array",

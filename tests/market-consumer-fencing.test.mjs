@@ -9,6 +9,7 @@ import { handleCommunity } from '../functions/lib/community/service.js';
 function database(migrated = true) {
   const sql = new DatabaseSync(':memory:');
   sql.exec(readFileSync(new URL('../migrations/community/0001_community.sql', import.meta.url), 'utf8'));
+  sql.exec(readFileSync(new URL('../migrations/community/0006_market_modified_sales.sql', import.meta.url), 'utf8'));
   if (migrated) {
     sql.exec(readFileSync(new URL('../migrations/community/0002_market_generation_fence.sql', import.meta.url), 'utf8'));
     sql.exec(readFileSync(new URL('../migrations/community/0003_weekly_stall_awards.sql', import.meta.url), 'utf8'));

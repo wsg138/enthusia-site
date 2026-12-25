@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ["dist/**","public/preview/design-reference/**","wiki-worker-output/**","background-backups/**",".wrangler/**","**/*.cjs"] },
+  { ignores: ["dist/**","public/preview/design-reference/**","wiki-worker-output/**","background-backups/**",".wrangler/**","**/*.cjs","public/assets/skinview3d.js"] },
   js.configs.recommended,
   { languageOptions: { ecmaVersion: 2022, sourceType: 'module' } },
   {

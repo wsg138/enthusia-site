@@ -1,7 +1,8 @@
 import { authenticateRequest, canReview } from "../../lib/auth.js";
 import { appealLifecycleByIds } from "../../lib/appeal-lifecycle-repository.js";
 import { appealDetailsByIds } from "../../lib/appeal-repository.js";
-import { forbidden, json, methodNotAllowed, serviceUnavailable, unauthorized } from "../../lib/responses.js";
+import { reviewerAuthFailure } from "../../lib/reviewer-auth-response.js";
+import { forbidden, json, methodNotAllowed, serviceUnavailable } from "../../lib/responses.js";
 import { reviewerRank, signedStaffRequest, staffApiResponse } from "../../lib/staff-api.js";
 
 const REOPEN_RANKS = new Set(["ADMIN", "FOUNDER"]);
@@ -21,7 +22,7 @@ async function localAppealDetails(db, appealIds) {
 
 export async function onRequestGet(context) {
   let session;
-  try { session = await authenticateRequest(context.request, context.env); } catch { return unauthorized(); }
+  try { session = await authenticateRequest(context.request, context.env); } catch (error) { return reviewerAuthFailure(error); }
   if (!canReview(session, context.env)) return forbidden();
   const actorRank = reviewerRank(session);
   if (!actorRank) return forbidden();

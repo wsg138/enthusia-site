@@ -23,3 +23,7 @@
   background:linear-gradient(90deg,#980aff,#9a00a5);
   color:#fff;
 }
+
+/* Builders tab: with the staff cards filtered out, the Builders section moves up under the tabs. */
+section:has(> div > .staff-grid.hide) {padding-bottom:0 !important;border-bottom:0 !important;box-shadow:none}
+section:has(> div > .staff-grid.hide) + section {padding-top:32px !important;border-top:0;box-shadow:none}

@@ -1,4 +1,4 @@
-import { api,el,link } from './community-dom.js';
+import { api,el } from './community-dom.js';
 import { formattedDate,notice } from './exact-markup.js';
 import { createHistoryOrder } from './history-order.js';
 import { restoreTimelineScreenshots } from './timeline-screenshots.js';
@@ -6,7 +6,7 @@ import { timelineDisplayBody, timelineReleaseTitle } from './timeline-content.js
 import { renderHallOfFame } from './halloffame-render.js';
 const kind=document.body.dataset.exactCollection,params=new URL(location.href).searchParams;
 const demo=kind==='timeline'&&params.get('timeline-restore-demo')==='1'||kind==='halloffame'&&params.get('halloffame-live-demo')==='1';
-const preview=document.documentElement.hasAttribute('data-preview-root')&&!demo&&kind!=='roadmap';
+const preview=document.documentElement.hasAttribute('data-preview-root')&&!demo;
 const controls=new Map(['timeline','changelog','roadmap','halloffame','creators','museum','achievements'].map(name=>[name,new URL('./exact-controls/'+name+'.js',import.meta.url)]));
 const prefixes=new Map([['timeline','e'],['changelog','l'],['roadmap','i'],['halloffame','t'],['creators','vd'],['museum','m'],['achievements','t']]);
 const templates=new Map([...document.querySelectorAll('template[data-collection-template]')].map(node=>[Number(node.dataset.variant),node]));
@@ -27,21 +27,8 @@ function model(items){
   if(kind==='museum')return items.map(item=>[item.category?.toLowerCase()??'community',item.category??'Community','Not exported','Not exported']);
   return items.map(item=>item.category==='Retired'?'retired':'earn');
 }
-function populateRoadmap(node,item){
-  const areas={pvp:'PvP',world:'World',guilds:'Guilds',building:'Building',economy:'Economy'};
-  node.querySelector('.tag').textContent=areas[item.category?.toLowerCase()]??'Community';
-  node.querySelector('h4').textContent=item.title;
-  node.querySelector('p').textContent=item.body;
-  if(item.target){
-    const labels={events:'Event calendar',gallery:'Community Gallery',market:'Market map',prestige:'Hall of Prestige',
-      account:'My account',achievements:'Achievements',museum:'Mapart Museum'};
-    const label=labels[item.target.split('/').pop()]??'View details';
-    node.append(link(item.target,label,'roadmap-link'));
-  }
-}
 function populate(node,item){
   if(preview)return;
-  if(kind==='roadmap')return populateRoadmap(node,item);
   const body=kind==='timeline'?timelineDisplayBody(item.body):item.body;
   const title=node.querySelector('h2,h3,.vtitle')??node.querySelector('strong,b,.tag'),description=node.querySelector('p'),image=node.querySelector('img');
   for(const leaf of [...node.querySelectorAll('*')])if(!leaf.children.length&&!['IMG','BUTTON'].includes(leaf.tagName))leaf.textContent='';
@@ -211,7 +198,6 @@ async function start(){
       window.EnthusiaMuseumSelection=index=>{const item=items[index];if(!item||!detail)return;detail.querySelector('h3').textContent=item.title;detail.querySelector(':scope>p:nth-of-type(2)').textContent=item.body;for(const dd of detail.querySelectorAll('dd'))if(!dd.querySelector('[data-b-text]'))dd.textContent='Unavailable';const image=detail.querySelector('.map');image.style.backgroundImage=item.image?'url("'+item.image+'")':'none';image.style.backgroundSize='contain';image.replaceChildren();};
     }
     const script=document.createElement('script');const control=controls.get(kind);
-    if(kind==='roadmap')control.searchParams.set('v','phase2');
     if(kind==='timeline'||kind==='changelog')control.searchParams.set('v','history-order-20261102');
     script.src=control.href;script.onerror=()=>notice('Page controls are unavailable.');document.body.append(script);
   }catch(error){const section=sections[1];if(section){section.hidden=false;section.replaceChildren(el('div',{class:'panel exact-empty'},[el('p',{role:'status',text:error.message})]));}}

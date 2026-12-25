@@ -28,7 +28,7 @@ async function verifiedCoverage(db, start, end, mode) {
     JOIN community_snapshots feed ON feed.kind='sales_coverage'
       AND json_extract(feed.payload,'$.awardReady')=1 AND json_extract(feed.payload,'$.generation')=c.generation
     WHERE c.id=1 AND c.capture_from<=? AND c.captured_through>=? AND NOT EXISTS (
-      SELECT 1 FROM market_sales s LEFT JOIN market_sale_award_owners a ON a.sale_id=s.id
+      SELECT 1 FROM market_stall_sales s LEFT JOIN market_stall_owners a ON a.sale_id=s.id
       WHERE s.occurred_at>=? AND s.occurred_at<? AND (a.sale_id IS NULL OR s.stall='' ${missing})
     )`).bind(start,end,start,end).first();
   return evidence?.verified === 1;
@@ -43,13 +43,14 @@ export async function readMarketLeaderboard(db, params, now = new Date()) {
   const calendarEnd = next ? marketDayStart(next).toISOString() : null;
   const through = now.toISOString();
   const end = calendarEnd && calendarEnd < through ? calendarEnd : through;
+  const ledger=mode==='stall'?'market_stall_sales':'market_sales';
   const [ranked, total, coverageComplete] = await Promise.all([
     db.prepare(`SELECT ${mode} AS name,SUM(gold) AS gold,COUNT(DISTINCT NULLIF(stall,'')) AS stalls
-      FROM market_sales WHERE occurred_at>=? AND occurred_at<? AND ${mode}<>''
+      FROM ${ledger} WHERE occurred_at>=? AND occurred_at<? AND ${mode}<>''
       GROUP BY ${mode} ORDER BY gold DESC,${mode} ASC LIMIT 50`).bind(start,end).all(),
     db.prepare(`SELECT COUNT(*) AS recordedSales,COUNT(*) FILTER(WHERE ${mode}<>'') AS attributedSales,
       MIN(occurred_at) FILTER(WHERE ${mode}<>'') AS firstAttributedAt
-      FROM market_sales WHERE occurred_at>=? AND occurred_at<?`).bind(start,end).first(),
+      FROM ${ledger} WHERE occurred_at>=? AND occurred_at<?`).bind(start,end).first(),
     calendarEnd && end === calendarEnd && start < end ? verifiedCoverage(db,start,end,mode) : false,
   ]);
   return {period,mode,day,next,coverageComplete,...total,leaders:ranked.results};

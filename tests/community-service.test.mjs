@@ -10,6 +10,7 @@ import { guildQuestPreview } from '../scripts/guild-quests-preview-data.mjs';
 function database(){
   const sql=new DatabaseSync(':memory:');sql.exec(readFileSync(new URL('../migrations/community/0001_community.sql',import.meta.url),'utf8'));
   sql.exec(readFileSync(new URL('../migrations/community/0002_market_generation_fence.sql',import.meta.url),'utf8'));
+  sql.exec(readFileSync(new URL('../migrations/community/0006_market_modified_sales.sql',import.meta.url),'utf8'));
   const db={prepare(query){let values=[];return {bind(...v){values=v;return this;},async first(){return sql.prepare(query).get(...values)??null;},async all(){return {results:sql.prepare(query).all(...values)};},async run(){const r=sql.prepare(query).run(...values);return {meta:{changes:Number(r.changes)}};}};},async batch(statements){sql.exec('BEGIN');try{const r=[];for(const s of statements)r.push(await s.run());sql.exec('COMMIT');return r;}catch(e){sql.exec('ROLLBACK');throw e;}}};
   return {db,sql};
 }
@@ -752,10 +753,12 @@ test('the Phase 2 roadmap updates October cards and respects newer staff edits',
   assert.equal(cards.find(item=>item.slug==='king-of-the-hill').tags.at(0),'live');
   assert.equal(cards.find(item=>item.slug==='christmas-spawn-and-warzone').tags.at(0),'live');
   assert.equal(cards.some(item=>item.slug==='halloween-spawn-and-warzone'),false);
-  assert.equal(cards.find(item=>item.slug==='weekend-blitz').tags.at(0),'next');
+  assert.equal(cards.find(item=>item.slug==='weekend-blitz').tags.at(0),'live');
   assert.equal(cards.find(item=>item.slug==='mapart-competition').tags.at(0),'later');
   assert.equal(new Set(cards.map(item=>item.slug)).size,cards.length);
   assert.equal((await list('admin/roadmap')).length,4);
+  add.run('roadmap','winter-market','archived','{}',5,'staff','2026-12-25T00:00:00Z');
+  assert.equal((await list('roadmap')).some(item=>item.slug==='winter-market'),false);
   sql.exec("UPDATE community_records SET revision=5 WHERE slug='king-of-the-hill'");
   assert.equal((await list('roadmap')).find(item=>item.slug==='king-of-the-hill').body,'October');
   sql.exec("UPDATE community_records SET status='archived' WHERE revision=4");

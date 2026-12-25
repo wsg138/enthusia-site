@@ -5,12 +5,12 @@ function card(slug, stage, category, title, body, path = '') {
     target:path ? 'https://enthusia.info/'+path : '', verification:'verified'};
 }
 
-// Sources: Phase 2 announcement, WinterFell announcement and December 11–15 changelogs.
+// Sources: Phase 2 announcement, WinterFell announcement and December 11–25 changelogs.
 export const chapterTwoRoadmap = [
   card('king-of-the-hill','live','pvp','King of the Hill at WinterFell',
-    'Kirky won our first Guild KOTH on December 12! Regular matches roll 50/50 for Solo or Guild, with no more than two of the same type in a row. You can score even while the hill is contested. Check /koth schedule for the next fight.', 'events'),
+    'Kirky won our first Guild KOTH on December 12! KOTH starts daily at 3 PM Eastern. Regular matches roll 50/50 for Solo or Guild, with no more than two of the same type in a row. You can score even while the hill is contested. Check /koth schedule for the next fight.', 'events'),
   card('christmas-spawn-and-warzone','live','world','Christmas at Spawn',
-    'Find all 25 peppermints before January 1. Use /holidays hint if you get stuck and /holidays guild to see who’s been helping your Guild. Open a door each day through December 24 with /advent.'),
+    'Find all 25 peppermints before January 1. Use /holidays hint if you get stuck and /holidays guild to see who’s been helping your Guild. Open Door 25 with /advent for The Giver’s letter.'),
   card('winter-market','live','economy','Winter Market',
     'Browse 50 stalls with /finditem. Switch between For Sale and Buy Orders, then pick a listing for directions. You can also search for Silent Snow and Forgotten Melody by name.', 'market'),
   card('guild-prestige-and-seasonal-elo','live','guilds','Guild Prestige and Mastery',
@@ -29,10 +29,10 @@ export const chapterTwoRoadmap = [
     'Send letters and packages even when your friends are offline. Catch up on announcements and changelogs with /mail inbox announcements.'),
   card('new-donor-perks','live','economy','Donor perks',
     'Devotees can put mapart on shields and Avid players can sign items. Check the Store for the full list of rank perks.'),
-  card('weekend-blitz','next','pvp','Weekend Blitz',
-    'Planned for Friday, December 18 at 1 PM EST. Blitz starts Guild-only, with short rounds back to back. Win the most rounds to take the series. Blitz is scheduled to replace regular KOTH Friday through Sunday.', 'events'),
-  card('secret-santa','next','world','Secret Santa gift reveal',
-    'Already signed up? Send your gift before December 23. Gifts will be revealed on Christmas Day.'),
+  card('weekend-blitz','live','pvp','Weekend Blitz',
+    'Friday through Sunday, Blitz runs four rounds five minutes apart. Friday and Saturday mix Solo and Guild rounds. Sunday features Guild Control.', 'events'),
+  card('secret-santa','live','world','Secret Santa gift reveal',
+    'Gift submissions closed on December 23. The gift reveal was scheduled for midnight Eastern on Christmas Day.'),
   card('frontier-compatibility','next','world','Ruined Frontier',
     'Frontier is paused while we work on Java 26.4 compatibility. We haven’t announced a reopening date.'),
   card('mapart-competition','later','building','Mapart Competition',
@@ -52,8 +52,10 @@ const imported = item => item.revision === 4 && item.updatedAt?.startsWith('2026
 const additions = new Set(['winter-market','community-gallery','account-linking','weekend-blitz',
   'secret-santa','frontier-compatibility','crown-of-sorrow']);
 
-export function publicRoadmap(items) {
+export async function publicRoadmap(items, db) {
   if (!items.some(imported)) return items;
+  const existing = await db.prepare("SELECT slug FROM community_records WHERE kind='roadmap'").all();
+  const reserved = new Set(existing.results.map(row => row.slug));
   const remaining = new Map(items.map(item => [item.slug, item]));
   const cards = [];
   for (const update of chapterTwoRoadmap) {
@@ -61,7 +63,7 @@ export function publicRoadmap(items) {
     if (source) {
       cards.push(imported(source) ? {...source, ...update} : source);
       remaining.delete(update.slug);
-    } else if (additions.has(update.slug)) {
+    } else if (additions.has(update.slug) && !reserved.has(update.slug)) {
       cards.push(update);
     }
   }

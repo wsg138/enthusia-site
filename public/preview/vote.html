@@ -14,8 +14,8 @@
 <link rel="stylesheet" href="../assets/enthusia.css">
 
 <link rel="stylesheet" href="../assets/exact-design.css">
-<link rel="stylesheet" href="../assets/site-refinements.css?v=header-20261119">
-<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="stylesheet" href="../assets/site-refinements.css?v=voter-profiles">
+<link rel="stylesheet" href="../assets/vote-view.css?v=18f76209"><link rel="stylesheet" href="../assets/player-model.css?v=306b4050"><link rel="stylesheet" href="../assets/foot-fold.css?v=072f82d1"><link rel="stylesheet" href="../assets/pick-menu.css?v=365a0774"><meta name="robots" content="noindex,nofollow,noarchive">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -52,8 +52,10 @@
 <div role="group" aria-label="Community"><strong>Community</strong>
 <a href="guilds.html">Guilds</a>
 <a href="guildquests.html">Guild quests</a>
+<a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -92,48 +94,25 @@
 <div class="crenel"></div>
 </section>
 <section class="s-cream" aria-labelledby="vote-title" style="padding: 72px 0">
-<div style="max-width: 960px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">VOTE FOR ENTHUSIA</p>
-<h2 id="vote-title" class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Help the server grow</h2>
+<div class="vt-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box">
+<section class="tip fret-sm vt-list" aria-labelledby="vote-title">
+<div class="vt-head"><div><h2 id="vote-title">Help the server grow</h2><p data-v-line role="status">11 sites. Vote on as many as you like.</p></div><b data-v-count hidden></b></div>
+<div class="vt-bar" data-v-bar aria-hidden="true" hidden></div>
+<div class="vt-tools" data-v-tools hidden><label>Your Minecraft name, copied for you at each site<input class="field" data-v-name type="text" maxlength="17" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Steve"></label><button class="btn btn-gold" type="button" data-v-next>Open next site</button></div>
+<ol class="vt-sites" role="list"><li><a class="vt-site" href="https://minecraft-servers.gg/server/7920-play-enthusia-info/vote" target="_blank" rel="noopener"><span class="slot vt-no" aria-hidden="true">1</span><span class="vt-name">Minecraft-servers.gg</span><span class="vt-go">Vote</span></a></li><li><a class="vt-site" href="https://minecraft.buzz/vote/enthusia" target="_blank" rel="noopener"><span class="slot vt-no" aria-hidden="true">2</span><span class="vt-name">Minecraft.buzz</span><span class="vt-go">Vote</span></a></li><li><a class="vt-site" href="https://minecraft-serverlist.com/server/5770/vote" target="_blank" rel="noopener"><span class="slot vt-no" aria-hidden="true">3</span><span class="vt-name">Minecraft-ServerList.com</span><span class="vt-go">Vote</span></a></li><li><a class="vt-site" href="https://minecraftservers.org/vote/690289" target="_blank" rel="noopener"><span class="slot vt-no" aria-hidden="true">4</span><span class="vt-name">MinecraftServers.org</span><span class="vt-go">Vote</span></a></li><li><a class="vt-site" href="https://minecraft-server-list.com/server/521793/vote/" target="_blank" rel="noopener"><span class="slot vt-no" aria-hidden="true">5</span><span class="vt-name">Minecraft-server-list.com</span><span class="vt-go">Vote</span></a></li><li><a class="vt-site" href="https://minecraft-mp.com/server/366134/vote/" target="_blank" rel="noopener"><span class="slot vt-no" aria-hidden="true">6</span><span class="vt-name">Minecraft-MP</span><span class="vt-go">Vote</span></a></li><li><a class="vt-site" href="https://mcserver-list.com/vote/67" target="_blank" rel="noopener"><span class="slot vt-no" aria-hidden="true">7</span><span class="vt-name">MCServer-List.com</span><span class="vt-go">Vote</span></a></li><li><a class="vt-site" href="https://minecraftservers.me/server/enthusia.smp.42542/vote" target="_blank" rel="noopener"><span class="slot vt-no" aria-hidden="true">8</span><span class="vt-name">MinecraftServers.me</span><span class="vt-go">Vote</span></a></li><li><a class="vt-site" href="https://bestmcserverlist.net/server/enthusia-net/vote" target="_blank" rel="noopener"><span class="slot vt-no" aria-hidden="true">9</span><span class="vt-name">BestMCServerList</span><span class="vt-go">Vote</span></a></li><li><a class="vt-site" href="https://craftvote.com/server/enthusia-smp/vote" target="_blank" rel="noopener"><span class="slot vt-no" aria-hidden="true">10</span><span class="vt-name">CraftVote</span><span class="vt-go">Vote</span></a></li><li><a class="vt-site" href="https://minelist.net/vote/5462" target="_blank" rel="noopener"><span class="slot vt-no" aria-hidden="true">11</span><span class="vt-name">MineList.net<small>Listing only</small></span><span class="vt-go">Vote</span></a></li></ol>
+<div class="vt-foot"><p>MineList.net votes don’t count toward the all-sites bonus.<span data-v-note hidden> Ticks are saved on this device and clear at midnight. They show sites you opened, not votes received.</span></p><button class="btn btn-dark" type="button" data-v-reset hidden>Clear ticks</button></div>
+</section>
+<section class="panel vt-top" id="top-voters" aria-labelledby="top-voters-title">
+<h2 id="top-voters-title">Top voters</h2>
+<p>Top 10 by votes recorded on SMP. <span data-v-left>Standings reset on the first day of each month at midnight UTC.</span></p>
+<div data-monthly-vote-picker hidden>
+<label>Month <select class="field" data-monthly-vote-select></select>
+</label>
 </div>
-<p style="color: var(--muted)">Choose any listing below to cast a vote and help more players discover Enthusia SMP.</p>
-<div class="tip fret-sm" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px"><span>Listings opened this visit</span><span aria-live="polite" style="color: var(--accent)" data-vote-count>0 / 5</span></div>
-<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px"><span class="seg" data-vote-seg></span><span class="seg" data-vote-seg></span><span class="seg" data-vote-seg></span><span class="seg" data-vote-seg></span><span class="seg" data-vote-seg></span></div>
-</div>
-<div style="display: flex; flex-direction: column; gap: 12px">
-<article class="panel row vrow" data-vote style="padding: 16px 24px 16px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px">
-<div class="slot" style="width: 64px; height: 64px; color: var(--head); font-size: 24px; line-height: 24px">01</div>
-<h3 style="flex: 1 1 240px; min-width: 0; font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">Minecraft-Servers.gg</h3>
-<span class="tag tag-gold done-tag">Opened</span>
-<a class="btn btn-gold" href="https://minecraft-servers.gg/server/7920-play-enthusia-info/vote" target="_blank" rel="noopener">Open voting page</a>
-</article>
-<article class="panel row vrow" data-vote style="padding: 16px 24px 16px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px">
-<div class="slot" style="width: 64px; height: 64px; color: var(--head); font-size: 24px; line-height: 24px">02</div>
-<h3 style="flex: 1 1 240px; min-width: 0; font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">Minecraft.Buzz</h3>
-<span class="tag tag-gold done-tag">Opened</span>
-<a class="btn btn-gold" href="https://minecraft.buzz/vote/enthusia" target="_blank" rel="noopener">Open voting page</a>
-</article>
-<article class="panel row vrow" data-vote style="padding: 16px 24px 16px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px">
-<div class="slot" style="width: 64px; height: 64px; color: var(--head); font-size: 24px; line-height: 24px">03</div>
-<h3 style="flex: 1 1 240px; min-width: 0; font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">Minecraft-ServerList.com</h3>
-<span class="tag tag-gold done-tag">Opened</span>
-<a class="btn btn-gold" href="https://minecraft-serverlist.com/server/5770" target="_blank" rel="noopener">Open voting page</a>
-</article>
-<article class="panel row vrow" data-vote style="padding: 16px 24px 16px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px">
-<div class="slot" style="width: 64px; height: 64px; color: var(--head); font-size: 24px; line-height: 24px">04</div>
-<h3 style="flex: 1 1 240px; min-width: 0; font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">MinecraftServers.org</h3>
-<span class="tag tag-gold done-tag">Opened</span>
-<a class="btn btn-gold" href="https://minecraftservers.org/vote/690289" target="_blank" rel="noopener">Open voting page</a>
-</article>
-<article class="panel row vrow" data-vote style="padding: 16px 24px 16px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px">
-<div class="slot" style="width: 64px; height: 64px; color: var(--head); font-size: 24px; line-height: 24px">05</div>
-<h3 style="flex: 1 1 240px; min-width: 0; font-size: 24px; line-height: 32px; color: var(--head); overflow-wrap: anywhere">Minecraft-Server-List.com</h3>
-<span class="tag tag-gold done-tag">Opened</span>
-<a class="btn btn-gold" href="https://minecraft-server-list.com/server/521793/vote/" target="_blank" rel="noopener">Open voting page</a>
-</article>
-</div>
+<p role="status" data-monthly-vote-status style="color: var(--kick)">Loading monthly standings…</p>
+<ol data-monthly-vote-rows role="list" hidden style="gap: 8px; margin: 4px 0 0"></ol>
+
+</section>
 </div>
 </section>
 </main>
@@ -171,6 +150,7 @@
 <a href="guildquests.html">Guild quests</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -191,7 +171,6 @@
 <a href="store.html">Store</a>
 <a href="account.html">Account</a>
 <a href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Discord</a>
-<a href="404.html">404 page</a>
 
 </nav>
 
@@ -212,6 +191,6 @@
 
 
 
-<script src="../assets/site-config.js" defer></script><script src="../assets/enthusia.js" defer></script>
-<script type="module" src="../assets/staff-navigation.js"></script></body>
+<script src="../assets/site-config.js?v=4ef8912b" defer></script><script src="../assets/enthusia.js" defer></script><script type="module" src="../assets/monthly-vote-leaderboard.js?v=vote-history"></script>
+<script type="module" src="../assets/staff-navigation.js"></script><script type="module" src="../assets/vote-view.js?v=93bf882d"></script><script src="../assets/foot-fold.js?v=7f718951" defer></script><script src="../assets/player-model.js?v=38f19d0b" defer></script><script src="../assets/pick-menu.js?v=a405ca06" defer></script></body>
 </html>

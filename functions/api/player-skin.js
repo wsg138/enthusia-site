@@ -66,14 +66,20 @@ async function placeholder(env,url) {
   return new Response(asset.body,{headers:{'content-type':'image/svg+xml','cache-control':'public, max-age=120','x-content-type-options':'nosniff'}});
 }
 
+// The page draws the default skin itself, so there is no stand-in texture to send.
+const noSkin=()=>new Response(null,{status:404,headers:{'cache-control':'public, max-age=120','x-content-type-options':'nosniff'}});
+
 export function createSkinRoute(fetchImpl=fetch) {
   return async function ({request,env,waitUntil}) {
     const url=new URL(request.url);
     const player=(url.searchParams.get('player')??'').trim();
-    const view=url.searchParams.get('view')==='body'?'body':'avatar';
+    const wanted=url.searchParams.get('view');
+    // 'skin' is the whole texture, for the 3D player models; the others are finished pictures.
+    const view=wanted==='skin'?'skin':wanted==='body'?'body':'avatar';
     const size=Number(url.searchParams.get('size'));
     const pixels=[32,40,48,64,72,82,96,128,180].includes(size)?size:64;
-    if(!/^[a-z0-9_.* -]{1,40}$/i.test(player))return placeholder(env,url);
+    const missing=()=>view==='skin'?noSkin():placeholder(env,url);
+    if(!/^[a-z0-9_.* -]{1,40}$/i.test(player))return missing();
     const rawId=UUID.test(player)?compact(player):null;
     const nameKey=player.toLowerCase();
     const id=rawId?(ids.get(rawId)??player):(names.has(nameKey)?names.get(nameKey):aliases.get(nameKey.replace(/^[*.]/,'')));
@@ -82,10 +88,10 @@ export function createSkinRoute(fetchImpl=fetch) {
     const name=JAVA_NAME.test(player)?player.toLowerCase():null;
     const cache=globalThis.caches?.default;
     const cacheUrl=new URL(url.pathname,url);
-    cacheUrl.search=new URLSearchParams({player:id?compact(id):player.toLowerCase(),view,size:String(pixels)});
+    cacheUrl.search=new URLSearchParams({player:id?compact(id):player.toLowerCase(),view,...(view==='skin'?{}:{size:String(pixels)})});
     const cached=await cache?.match(cacheUrl.href);
     if(cached)return cached;
-    const avatarUrl=key=>'https://mc-heads.net/'+view+'/'+key+'/'+pixels;
+    const avatarUrl=key=>'https://mc-heads.net/'+view+'/'+key+(view==='skin'?'':'/'+pixels);
     let image=capture?await fetchImage(avatarUrl(capture),fetchImpl):null;
     if(!image){
       const javaId=id&&compact(id)[12]==='4'?compact(id):name;
@@ -93,7 +99,7 @@ export function createSkinRoute(fetchImpl=fetch) {
       if(identifier&&identifier!==capture)image=await fetchImage(avatarUrl(identifier),fetchImpl);
     }
     if(!image&&!bedrock&&name&&view==='avatar')image=await fetchImage('https://minotar.net/helm/'+name+'/'+pixels,fetchImpl);
-    if(!image)return placeholder(env,url);
+    if(!image)return missing();
     const response=new Response(image,{headers:{'content-type':'image/png','cache-control':'public, max-age=3600','x-content-type-options':'nosniff'}});
     if(cache&&waitUntil)waitUntil(cache.put(cacheUrl.href,response.clone()).catch(()=>{}));
     return response;

@@ -15,7 +15,7 @@
 
 <link rel="stylesheet" href="../assets/exact-design.css"><link rel="stylesheet" href="../assets/site-refinements.css?v=header-20261119">
 <link rel="stylesheet" href="../assets/leaderboard-layout.css">
-<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="stylesheet" href="../assets/timeline-view.css?v=44c8a4d0"><link rel="stylesheet" href="../assets/guild-view.css?v=fe20112f"><link rel="stylesheet" href="../assets/leaderboard-view.css?v=15e75548"><link rel="stylesheet" href="../assets/player-model.css?v=306b4050"><link rel="stylesheet" href="../assets/foot-fold.css?v=072f82d1"><link rel="stylesheet" href="../assets/pick-menu.css?v=365a0774"><meta name="robots" content="noindex,nofollow,noarchive">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -52,8 +52,10 @@
 <div role="group" aria-label="Community"><strong>Community</strong>
 <a href="guilds.html">Guilds</a>
 <a href="guildquests.html">Guild quests</a>
+<a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html" class="active" aria-current="page">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -87,67 +89,20 @@
 <div class="hero-in">
 <p class="tag tag-gold kicker-tag">COMMUNITY</p>
 <h1 id="leaderboards-title" class="t-hero2 hero-title">LEADERBOARDS</h1>
-<p class="hero-lead">Live rankings for playtime, balance, guilds, and top donors.</p>
+<p class="hero-lead">Who has played the most, earned the most and given the most.</p>
 </div>
 <div class="crenel"></div>
 </section>
 
 <section class="s-cream" aria-label="Rankings" style="padding: 72px 0">
-<div class="wrap stack">
-<div class="tab-head" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
-<div class="tabs" role="group" aria-label="Choose a leaderboard" style="display: flex; flex-wrap: wrap; gap: 12px">
-<button class="chip" type="button" aria-pressed="true" data-switch="board" data-value="playtime">Playtime</button>
-<button class="chip" type="button" aria-pressed="false" data-switch="board" data-value="balance">Balance</button>
-<button class="chip" type="button" aria-pressed="false" data-switch="board" data-value="guilds">Guilds</button>
-<button class="chip" type="button" aria-pressed="false" data-switch="board" data-value="donors">Top Donors</button>
-</div>
-<p style="display: flex; align-items: center; gap: 12px; color: var(--good)"><span class="live"></span>Live from the server</p>
-</div>
-<div class="swap board-panel" data-switch-panel="board" data-value="playtime" data-board="playtime-active-all" data-limit="10" data-layout="podium">
-<p class="muted">Top players by active playtime.</p>
-<div class="board-body">
-<div class="top3-wrap"><h2 class="top3-heading">Top 3</h2><div class="podium staff" data-board-podium aria-label="Top three" hidden></div></div>
-<div class="tip fret board-card">
-<div class="lb-cols"><span>Player</span><span>Hours</span></div>
-<ol class="lb-list" data-board-rows hidden></ol>
-<div class="board-state" data-board-state><p>Loading the leaderboard...</p></div>
-</div>
-</div>
-</div>
-<div class="swap board-panel hide" data-switch-panel="board" data-value="balance" data-board="balance-active-all" data-limit="10" data-layout="podium">
-<p class="muted">Richest players on the server.</p>
-<div class="board-body">
-<div class="top3-wrap"><h2 class="top3-heading">Top 3</h2><div class="podium staff" data-board-podium aria-label="Top three" hidden></div></div>
-<div class="tip fret board-card">
-<div class="lb-cols"><span>Player</span><span>Dollars</span></div>
-<ol class="lb-list" data-board-rows hidden></ol>
-<div class="board-state" data-board-state><p>Loading the leaderboard...</p></div>
-</div>
-</div>
-</div>
-<div class="swap board-panel hide" data-switch-panel="board" data-value="guilds" data-board="guilds" data-limit="5" data-layout="podium">
-<p class="muted">Top guilds by level.</p>
-<div class="board-body">
-<div class="top3-wrap"><h2 class="top3-heading">Top 3</h2><div class="podium staff" data-board-podium aria-label="Top three" hidden></div></div>
-<div class="tip fret board-card">
-<div class="lb-cols"><span>Guild</span><span>Level</span></div>
-<ol class="lb-list" data-board-rows hidden></ol>
-<div class="board-state" data-board-state><p>Loading the leaderboard...</p></div>
-</div>
-</div>
-</div>
-<div class="swap board-panel hide" data-switch-panel="board" data-value="donors" data-board="donators-all-time" data-limit="5" data-layout="list">
-<p class="muted">Top supporters.</p>
-<div class="board-body">
-<div class="podium staff" data-board-podium aria-label="Top three" hidden></div>
-<div class="tip fret board-card">
-<div class="lb-cols"><span>Player</span><span>Support</span></div>
-<ol class="lb-list" data-board-rows hidden></ol>
-<div class="board-state" data-board-state><p>Loading the leaderboard...</p></div>
-</div>
-</div>
-</div>
-</div>
+<div class="gd-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box"><div class="lx">
+<div class="mx-pick" role="group" aria-label="Choose a leaderboard" data-l-pick></div>
+<article class="gd-pic mh-feature lx-stage" data-l-stage></article>
+<label class="f" style="display: grid; gap: 6px"><span>Find your rank</span><input class="field" type="search" data-l-search placeholder="Player or guild name" autocomplete="off" style="width: 100%; box-sizing: border-box; min-height: 52px"></label>
+<div class="lx-found" data-l-found aria-live="polite"></div>
+<ol class="lx-list" data-l-list></ol>
+<button class="chip" type="button" data-l-more hidden style="justify-self: center">Show more</button>
+</div></div>
 </section>
 </main>
 
@@ -184,6 +139,7 @@
 <a href="guildquests.html">Guild quests</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -204,7 +160,6 @@
 <a href="store.html">Store</a>
 <a href="account.html">Account</a>
 <a href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Discord</a>
-<a href="404.html">404 page</a>
 
 </nav>
 
@@ -226,5 +181,5 @@
 
 
 
-<script src="../assets/site-config.js" defer></script><script src="../assets/enthusia.js" defer></script><script src="../assets/guild-banner-renderer.js" defer></script><script src="../assets/page-leaderboards.js?v=donor-skins-20261103" defer></script><script type="module" src="../assets/staff-navigation.js"></script></body>
+<script src="../assets/site-config.js?v=4ef8912b" defer></script><script src="../assets/enthusia.js" defer></script><script src="../assets/guild-banner-renderer.js" defer></script><script src="../assets/page-leaderboards.js?v=5b26c2f4" defer></script><script type="module" src="../assets/leaderboard-view.js?v=0eccacc3"></script><script type="module" src="../assets/staff-navigation.js"></script><script src="../assets/foot-fold.js?v=7f718951" defer></script><script src="../assets/player-model.js?v=38f19d0b" defer></script><script src="../assets/pick-menu.js?v=a405ca06" defer></script></body>
 </html>

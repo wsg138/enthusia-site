@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { onRequestGet as reviewerSession } from "../functions/api/reviewer/session.js";
+import { onRequestGet as reviewerQueue } from "../functions/api/reviewer/appeals.js";
 import { onRequestGet as gallerySession } from "../functions/api/gallery/session.js";
 import { createIdentitySession } from "../functions/lib/competitions/identity.js";
 import { d1, migratedDatabase } from "./support/d1-sqlite.mjs";
@@ -115,4 +116,34 @@ test("an actually expired staff sign-in remains denied and asks only for a fresh
   assert.equal(denied.status, 401);
   assert.deepEqual(await denied.json(), { error: "staff_sign_in_required" });
   assert.equal(denied.headers.has("set-cookie"), false);
+});
+
+test("reviewer session and queue distinguish store outages, expiry and actual denial", async t => {
+  const recent = await context(t, 5);
+  const expired = await context(t, 481);
+  const queues = [
+    [reviewerSession, "/api/reviewer/session"],
+    [reviewerQueue, "/api/reviewer/appeals"]
+  ];
+  for (const [handler, path] of queues) {
+    const unavailable = recent.make(path);
+    unavailable.env = { ...unavailable.env, COMPETITIONS_DB: {
+      prepare() { throw new Error("private storage error"); }
+    } };
+    const outage = await handler(unavailable);
+    assert.equal(outage.status, 503);
+    assert.deepEqual(await outage.json(), { error: "staff_access_temporarily_unavailable" });
+    assert.equal(outage.headers.get("cache-control"), "no-store");
+    assert.equal(outage.headers.has("set-cookie"), false);
+    const timeout = await handler(expired.make(path));
+    assert.equal(timeout.status, 401);
+    assert.deepEqual(await timeout.json(), { error: "staff_sign_in_required" });
+    assert.equal(timeout.headers.has("set-cookie"), false);
+    const anonymous = recent.make(path);
+    anonymous.request = new Request(anonymous.request.url);
+    const denied = await handler(anonymous);
+    assert.equal(denied.status, 401);
+    assert.deepEqual(await denied.json(), { error: "authentication_required" });
+  }
+  assert.equal((await (await reviewerSession(recent.make("/api/reviewer/session"))).json()).appeals, true);
 });

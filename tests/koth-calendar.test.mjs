@@ -8,21 +8,19 @@ function slots(now) {
 const normal = 'King of the Hill · WinterFell';
 const blitz = 'Weekend Blitz · WinterFell';
 
-test('WinterFell starts Sunday afternoon and Friday morning is still normal', () => {
-  assert.equal(slots('2026-12-01T00:00Z').length, 0);
-  assert.deepEqual(slots('2026-12-13T06:00Z'), [
-    [normal, '2026-12-13T18:00:00.000Z'], [blitz, '2026-12-18T18:00:00.000Z']
+test('King of the Hill runs once a day at 3 PM Eastern from Monday to Thursday', () => {
+  assert.deepEqual(slots('2026-12-21T06:00Z'), [
+    [normal, '2026-12-21T20:00:00.000Z'], [blitz, '2026-12-25T20:00:00.000Z']
   ]);
-  assert.deepEqual(slots('2026-12-18T09:59Z'), [
-    [normal, '2026-12-18T10:00:00.000Z'], [blitz, '2026-12-18T18:00:00.000Z']
-  ]);
+  assert.deepEqual(slots('2026-12-21T20:00Z')[0], [normal, '2026-12-22T20:00:00.000Z']);
 });
-test('Blitz replaces regular slots through Sunday evening in Eastern time', () => {
-  assert.deepEqual(slots('2026-12-21T01:59Z'), [
-    [blitz, '2026-12-21T02:00:00.000Z'], [normal, '2026-12-21T10:00:00.000Z']
-  ]);
-  assert.deepEqual(slots('2026-12-21T02:00Z')[0], [normal, '2026-12-21T10:00:00.000Z']);
+test('Weekend Blitz replaces it from Friday to Sunday', () => {
+  for (const day of [25, 26, 27]) {
+    assert.deepEqual(slots(`2026-12-${day}T19:59Z`)[0], [blitz, `2026-12-${day}T20:00:00.000Z`]);
+  }
+  assert.deepEqual(slots('2026-12-27T20:00Z')[0], [normal, '2026-12-28T20:00:00.000Z']);
 });
-test('local 5 AM follows the Eastern daylight saving transition', () => {
-  assert.deepEqual(slots('2027-03-14T08:10Z')[0], [blitz, '2027-03-14T09:00:00.000Z']);
+test('3 PM follows the Eastern daylight saving transition', () => {
+  assert.deepEqual(slots('2027-03-13T20:00Z')[0], [blitz, '2027-03-14T19:00:00.000Z']);
+  assert.deepEqual(slots('2027-11-06T19:00Z')[0], [blitz, '2027-11-07T20:00:00.000Z']);
 });

@@ -1,31 +1,19 @@
-// Public rotation from SMP EnthusiaKOTH/config.yml at 6b875183, schedule.weekly.
+// One match a day at 3 PM Eastern: King of the Hill on weekdays, Weekend Blitz from Friday to Sunday.
 // These are scheduled starts only. Live cancellations and results belong to the server.
-const normalFrom = Date.parse('2026-12-13T13:00:00-05:00');
-const blitzFrom = Date.parse('2026-12-18T13:00:00-05:00');
-const hour = 3600000;
-const eastern = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', hourCycle: 'h23'
-});
-const weekend = new Set(['Fri', 'Sat', 'Sun']);
-const slots = new Set(['05', '13', '21']);
+const START = '15', WEEKEND = new Set(['Fri', 'Sat', 'Sun']), hour = 3600000;
+const eastern = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', hourCycle: 'h23' });
 
+/* The next start of each kind. */
 export function nextKothSlots(now) {
-  // Walk real hours so DST and Sunday evening's UTC date cannot shift the rotation.
-  const first = Math.max(normalFrom, (Math.floor(now.getTime() / hour) + 1) * hour);
-  const end = now.getTime() + 7 * 24 * hour;
-  const next = new Map();
-  for (let time = first; time <= end && next.size < 2; time += hour) {
-    const date = new Date(time);
-    const parts = Object.fromEntries(eastern.formatToParts(date).map(part => [part.type, part.value]));
-    if (!slots.has(parts.hour)) continue;
-    const blitz = time >= blitzFrom && weekend.has(parts.weekday);
-    if (next.has(blitz)) continue;
-    next.set(blitz, {
-      id: blitz ? 'winterfell-blitz' : 'winterfell-koth',
-      period: 'upcoming', label: 'Scheduled', timed: true, date,
+  // Walk real hours so daylight saving cannot shift the start.
+  const next = new Map(), first = (Math.floor(now.getTime() / hour) + 1) * hour;
+  for (let time = first; time <= first + 8 * 24 * hour && next.size < 2; time += hour) {
+    const date = new Date(time), parts = Object.fromEntries(eastern.formatToParts(date).map(part => [part.type, part.value]));
+    if (parts.hour !== START) continue;
+    const blitz = WEEKEND.has(parts.weekday);
+    if (!next.has(blitz)) next.set(blitz, { id: blitz ? 'winterfell-blitz' : 'winterfell-koth', period: 'upcoming', label: 'Scheduled', timed: true, date,
       title: blitz ? 'Weekend Blitz · WinterFell' : 'King of the Hill · WinterFell',
-      summary: 'Next scheduled start in your local time. Check /koth schedule in-game for changes.'
-    });
+      summary: (blitz ? 'Friday to Sunday' : 'Monday to Thursday') + ' at 3 PM Eastern, shown in your local time. Check /koth schedule in-game for changes.' });
   }
   return [...next.values()];
 }

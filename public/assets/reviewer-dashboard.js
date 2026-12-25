@@ -1,4 +1,4 @@
-import {staffCapabilities, hasStaffTools} from './staff-capabilities.js';
+import {staffCapabilities, hasStaffTools} from './staff-capabilities.js?v=appeals-access';
 const authRoot = document.querySelector("#staff-dashboard-auth");
 const accessStatus = document.querySelector("#staff-dashboard-access");
 const signIn = document.querySelector("#staff-dashboard-sign-in");
@@ -97,14 +97,18 @@ async function loadCompetitionStatus(revision) {
   }
 }
 
+function showStaffSignIn(message) {
+  accessStatus.textContent = message;
+  signIn.href = "/api/competitions/auth/discord/start?returnTo=%2Freviewer%2F";
+  signIn.hidden = false;
+}
+
 async function showDashboard(access, revision) {
   if (!hasStaffTools(access)) {
     if (access.staffSignInRequired || access.signedOut) {
-      accessStatus.textContent = access.staffSignInRequired
+      showStaffSignIn(access.staffSignInRequired
         ? "Your staff session expired. Sign in again with Discord to restore staff access."
-        : "Sign in with Discord to open the staff dashboard.";
-      signIn.href = "/api/competitions/auth/discord/start?returnTo=%2Freviewer%2F";
-      signIn.hidden = false;
+        : "Sign in with Discord to open the staff dashboard.");
     } else {
       accessStatus.textContent = access.unavailable ? "Staff access could not be checked. Refresh to try again." : "This account does not have access to staff website tools.";
     }
@@ -113,7 +117,9 @@ async function showDashboard(access, revision) {
   const { appeals, competitions } = access;
   document.querySelector('#staff-news-work').hidden = !access.publishing;
   document.querySelector('#staff-gallery-work').hidden = !access.gallery;
-  authRoot.hidden = true;
+  authRoot.hidden = !(access.staffSignInRequired || access.reviewerUnavailable);
+  if (access.staffSignInRequired) showStaffSignIn("Sign in again with Discord to restore Appeals and other expired staff tools.");
+  else if (access.reviewerUnavailable) accessStatus.textContent = "Appeals access could not be checked. Use Refresh to try again.";
   dashboard.hidden = false;
   appealWork.hidden = !appeals;
   competitionWork.hidden = !competitions;
