@@ -68,3 +68,17 @@ test('reader authenticates, rejects redirects, and distinguishes fresh, stale an
   assert.equal(await readPrestige(env,null,()=>new Response(null,{status:401}),clock),null);
   assert.equal(await readPrestige(env,null,()=>Response.redirect('https://example.org/login'),clock),null);
 });
+
+test('a guild may send what its statue wears, and nothing outside that contract', () => {
+  const piece={m:'netherite',t:'silence',c:'diamond',dye:null,asset:null};
+  const statue={skinId:'de063b44-fec7-4aeb-b9da-f14ff10ebbff',skin:'ToxikFlame11',title:'tidal',color:null,plinth:'gilded',
+    armor:{head:{...piece,t:null,c:null,asset:'crown_of_sorrow'},chest:piece,legs:{m:'leather',t:null,c:null,dye:0x3d7bff,asset:null},feet:piece}};
+  const dressed=structuredClone(sample);
+  dressed.guilds[0].statue=statue;
+  assert.deepEqual(projectPrestige(dressed).guilds[0].statue,statue);
+  for (const change of [s=>{s.armor.head.m='bedrock';}, s=>{s.plinth='obsidian';}, s=>{s.armor.chest.t='<b>';}, s=>{delete s.armor.feet;}, s=>{s.owner='hidden';}]) {
+    const invalid=structuredClone(dressed);
+    change(invalid.guilds[0].statue);
+    assert.throws(()=>projectPrestige(invalid), /invalid_prestige/);
+  }
+});

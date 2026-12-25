@@ -147,8 +147,8 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 </style>
 <link rel="stylesheet" href="assets/exact-design.css"><link rel="stylesheet" href="assets/site-refinements.css?v=header-20261119">
-</head>
-<body data-exact-polls="">
+<link rel="stylesheet" href="assets/timeline-view.css?v=44c8a4d0"><link rel="stylesheet" href="assets/guild-view.css?v=fe20112f"><link rel="stylesheet" href="assets/store-layout.css"><link rel="stylesheet" href="assets/player-view.css?v=b2f3b4e5"><link rel="stylesheet" href="assets/rank-tag.css?v=fb19ae40"><link rel="stylesheet" href="assets/more-view.css?v=6da8bd18"><link rel="stylesheet" href="assets/player-model.css?v=306b4050"><link rel="stylesheet" href="assets/foot-fold.css?v=072f82d1"><link rel="stylesheet" href="assets/pick-menu.css?v=365a0774"></head>
+<body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="en">
 
@@ -186,6 +186,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -214,112 +215,19 @@ a{color:#b3201a}a:hover{color:#7d120e}
 </div>
 </header>
 
-<main id="main-content" class="page-main">
+<main id="main-content">
 <section class="hero hero-vars" aria-labelledby="polls-title">
 <div style="max-width: 1240px; min-height: 240px; margin: 0 auto; padding: 48px 24px 32px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center">
 <p class="tag tag-gold" style="letter-spacing: 2px">NEWS</p>
 <h1 id="polls-title" class="t-hero2" style="color: var(--head); text-shadow: 6px 6px 0 var(--head-sh)">POLLS</h1>
-<p style="max-width: 700px; padding: 12px 20px; background: rgba(74, 11, 8, 0.8); border: 4px solid #4a0b08">The community votes on what gets built. Every question and every result is here.</p>
+<p style="max-width: 700px; padding: 12px 20px; background: rgba(74, 11, 8, 0.8); border: 4px solid #4a0b08">The community votes on what gets built. See what each vote turned into.</p>
 </div>
 <div class="crenel"></div>
 </section>
-<section class="s-cream" aria-label="Open poll" style="padding: 72px 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">OPEN NOW</p>
-<h2 class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Have your say</h2>
-</div>
-<template id="exact-poll-template"><div class="tip fret-lg" style="padding: 40px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px" data-b-class="tip fret-lg {{openShow}}">
-<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="tag tag-gold">Open</span><span class="tag tag-dark">Closes [date]</span></div>
-<h3 style="font-size: 32px; line-height: 40px; color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">[Poll question]</h3>
-<p>[One or two lines on what is being decided, and what happens if it passes]</p>
-<p style="color: var(--muted)">Sign in with Discord to vote. One vote per linked account.</p>
-</div>
-<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
-<button class="opt" type="button" data-b-aria-pressed="{{v0}}" data-on-click="vote0"><span>[Option one]</span><span><span data-b-text="m0"></span></span></button>
-<button class="opt" type="button" data-b-aria-pressed="{{v1}}" data-on-click="vote1"><span>[Option two]</span><span><span data-b-text="m1"></span></span></button>
-<button class="opt" type="button" data-b-aria-pressed="{{v2}}" data-on-click="vote2"><span>[Option three]</span><span><span data-b-text="m2"></span></span></button>
-<p aria-live="polite" style="color: var(--muted)"><span data-b-text="voteLine"></span></p>
-</div>
-</div></template><div id="exact-active-polls"></div>
-<div class="panel" style="padding: 40px 28px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center" data-b-class="panel {{closedShow}}">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">No poll is open right now</h3>
-<p style="color: var(--muted)">New polls are announced on Discord. The results of every past poll are below.</p>
-<a class="btn btn-gold" href="https://discord.gg/5ccgDCmNSc">Join the Discord</a>
-</div>
-</div>
-</section>
-<section class="s-red" aria-label="Past polls" style="padding: 72px 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">RESULTS</p>
-<h2 class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">What you decided</h2>
-</div>
-<p style="max-width: 760px">Where the announcement gave a percentage it is shown. The rest passed without a published count.</p>
-<div class="eq" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px"><template id="exact-poll-history"><article class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="color: var(--muted)">May 2026</span><span class="tag tag-good">Passed</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Should the Warzone get weekly rotating kits?</h3>
-<p style="color: var(--muted)">[Vote count]</p>
-<p class="shop" style="justify-content: flex-start">Warzone Rotators arrived in August 2026.</p>
-</article><article class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="color: var(--muted)">12 Jan 2026</span><span class="tag tag-good">Passed</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Should we add Death Duels?</h3>
-<div style="display: flex; align-items: center; gap: 12px">
-<div class="bar" role="img" aria-label="78 percent yes"><span style="width: 78%"></span></div>
-<span style="font-size: 24px; line-height: 32px; color: var(--head); white-space: nowrap">78% yes</span>
-</div>
-<p class="shop" style="justify-content: flex-start">Death Duels arrived on 16 May 2026.</p>
-</article><article class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="color: var(--muted)">12 Jan 2026</span><span class="tag tag-good">Passed</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Should we add package mail?</h3>
-<div style="display: flex; align-items: center; gap: 12px">
-<div class="bar" role="img" aria-label="66 percent yes"><span style="width: 66%"></span></div>
-<span style="font-size: 24px; line-height: 32px; color: var(--head); white-space: nowrap">66% yes</span>
-</div>
-<p class="shop" style="justify-content: flex-start">EnthusiaExpress mail arrived with Chapter 2 on 2 October 2026.</p>
-</article><article class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="color: var(--muted)">Dec 2025</span><span class="tag tag-good">Moved to 26 December</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">When should the End open?</h3>
-<p style="color: var(--muted)">[Vote count]</p>
-<p class="shop" style="justify-content: flex-start">The End event was voted back from Christmas Eve, and opened on 26 December 2025.</p>
-</article><article class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="color: var(--muted)">Sep to Oct 2025</span><span class="tag tag-good">Passed</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Should the server have KOTH?</h3>
-<div style="display: flex; align-items: center; gap: 12px">
-<div class="bar" role="img" aria-label="91 percent yes"><span style="width: 91%"></span></div>
-<span style="font-size: 24px; line-height: 32px; color: var(--head); white-space: nowrap">91% yes</span>
-</div>
-<p class="shop" style="justify-content: flex-start">KOTH opened at Haunted Hill with the first beta, and returns later in Chapter 2.</p>
-</article><article class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="color: var(--muted)">Sep to Oct 2025</span><span class="tag tag-good">Passed</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Should there be a virtual bank?</h3>
-<p style="color: var(--muted)">[Vote count]</p>
-<p class="shop" style="justify-content: flex-start">The bank arrived on 23 January 2026.</p>
-</article><article class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="color: var(--muted)">Sep to Oct 2025</span><span class="tag tag-good">Passed</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Should players build their own market stalls?</h3>
-<p style="color: var(--muted)">[Vote count]</p>
-<p class="shop" style="justify-content: flex-start">Stalls are fully customisable by the players who rent them.</p>
-</article><article class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="color: var(--muted)">Sep to Oct 2025</span><span class="tag tag-good">A 50-plot market</span></div>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">How big should the Market be?</h3>
-<p style="color: var(--muted)">[Vote count]</p>
-<p class="shop" style="justify-content: flex-start">The Market opened with 44 stalls in the Final Open Beta.</p>
-</article></template></div>
-</div>
-</section>
-<section class="s-cream" aria-label="How polls work" style="padding: 72px 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-
-<div class="grid3 eq">
-<div class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Big features go to a vote</h3><p>KOTH, the bank, Death Duels, mail and the Warzone rotation all started as polls.</p></div>
-<div class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Passed is not the same as shipped</h3><p>A feature that passes joins the roadmap. Each result here says what happened next.</p><a href="roadmap.html" style="display: flex; align-items: center; min-height: 44px; margin-top: auto">Roadmap</a></div>
-<div class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px"><h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Suggest the next one</h3><p>Ideas start in the suggestions channel on Discord. The best ones become polls.</p><a href="https://discord.gg/5ccgDCmNSc" style="display: flex; align-items: center; min-height: 44px; margin-top: auto">Suggest it on Discord</a></div>
-</div>
-</div>
+<section class="s-cream" aria-label="Polls" style="padding: 72px 0">
+<div class="gd-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px"><div class="mv"><div class="mv" data-mv-open aria-live="polite"></div>
+<div class="tip fret-sm mv-shut" data-mv-closed hidden><span data-mv-pic="writable_book"></span><div><h2>No poll is open right now</h2><p>New polls are announced on Discord. The results of every past poll are below.</p></div><a class="btn btn-gold" href="https://discord.gg/5ccgDCmNSc">Join the Discord</a></div>
+<div class="mv" data-mv-results><div class="mv-title"><h2 class="t-h2">What you decided</h2><p>Where the announcement gave a percentage, it is shown.</p></div><ul class="mv-list" data-mv-past><li class="panel mv-poll"><span data-mv-pic="netherite_sword"></span><div><small>May 2026</small><h3>Should the Warzone get weekly rotating kits?</h3><span class="tag tag-good">Passed</span><p>Warzone Rotators arrived in August 2026.</p></div></li><li class="panel mv-poll"><span data-mv-pic="iron_sword"></span><div><small>12 Jan 2026</small><h3>Should we add Death Duels?</h3><div class="mv-row top"><span>Passed</span><b>78% yes</b><i class="mv-bar" style="--w:78%" aria-hidden="true"></i></div><p>Death Duels arrived on 16 May 2026.</p></div></li><li class="panel mv-poll"><span data-mv-pic="chest"></span><div><small>12 Jan 2026</small><h3>Should we add package mail?</h3><div class="mv-row top"><span>Passed</span><b>66% yes</b><i class="mv-bar" style="--w:66%" aria-hidden="true"></i></div><p>EnthusiaExpress mail arrived with Chapter 2 on 2 October 2026.</p></div></li><li class="panel mv-poll"><span data-mv-pic="ender_eye"></span><div><small>Dec 2025</small><h3>When should the End open?</h3><span class="tag tag-good">Moved to 26 December</span><p>The End event was voted back from Christmas Eve, and opened on 26 December 2025.</p></div></li><li class="panel mv-poll"><span data-mv-pic="golden_helmet"></span><div><small>Sep to Oct 2025</small><h3>Should the server have KOTH?</h3><div class="mv-row top"><span>Passed</span><b>91% yes</b><i class="mv-bar" style="--w:91%" aria-hidden="true"></i></div><p>KOTH opened at Haunted Hill with the first beta, and is back in Chapter 2, every day at 3 PM Eastern.</p></div></li><li class="panel mv-poll"><span data-mv-pic="raw_gold"></span><div><small>Sep to Oct 2025</small><h3>Should there be a virtual bank?</h3><span class="tag tag-good">Passed</span><p>The bank arrived on 23 January 2026.</p></div></li><li class="panel mv-poll"><span data-mv-pic="bricks"></span><div><small>Sep to Oct 2025</small><h3>Should players build their own market stalls?</h3><span class="tag tag-good">Passed</span><p>Stalls are fully customisable by the players who rent them.</p></div></li><li class="panel mv-poll"><span data-mv-pic="emerald"></span><div><small>Sep to Oct 2025</small><h3>How big should the Market be?</h3><span class="tag tag-good">A 50-plot market</span><p>The Market opened with 44 stalls in the Final Open Beta.</p></div></li></ul></div><div class="tl-next"><p><b>Passed is not the same as shipped</b> A feature that passes joins the roadmap. Ideas start in the suggestions channel on Discord, and the best ones become polls.</p><div><a class="btn btn-gold" href="https://discord.gg/5ccgDCmNSc">Suggest it on Discord</a><a class="btn btn-dark" href="roadmap.html">Roadmap</a></div></div></div></div>
 </section>
 </main>
 
@@ -356,6 +264,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="guildquests.html">Guild quests</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -376,7 +285,6 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="store.html">Store</a>
 <a href="account.html">Account</a>
 <a href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Discord</a>
-<a href="404.html">404 page</a>
 
 </nav>
 
@@ -398,4 +306,4 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 
-<script src="assets/site-config.js" defer=""></script><script src="assets/enthusia.js" defer=""></script><script type="module" src="assets/exact-polls.js"></script><script type="module" src="assets/staff-navigation.js"></script></body></html>
+<script src="assets/site-config.js?v=4ef8912b" defer=""></script><script src="assets/enthusia.js" defer=""></script><script type="module" src="assets/polls-view.js?v=090eb9c0"></script><script type="module" src="assets/staff-navigation.js"></script><script src="assets/foot-fold.js?v=7f718951" defer></script><script src="assets/player-model.js?v=38f19d0b" defer></script><script src="assets/pick-menu.js?v=a405ca06" defer></script></body></html>

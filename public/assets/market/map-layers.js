@@ -159,7 +159,7 @@
     function select(id) {
       requested = id;
       current = layerById(id).id;
-      try { const url = new URL(location.href); if (current === "default") url.searchParams.delete("layer"); else url.searchParams.set("layer", current); history.replaceState(null, "", url); } catch (error) { /* the layer still works without a shareable URL */ }
+      try { const url = new URL(location.href); if (current === "default") url.searchParams.delete("layer"); else url.searchParams.set("layer", current); history.replaceState(null, "", url); } catch { /* the layer still works without a shareable URL */ }
       render();
     }
     map.subscribe(render);

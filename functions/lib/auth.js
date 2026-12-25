@@ -1,11 +1,13 @@
 import { isCanonicalUuid } from "./validation.js";
 import { getCompetitionIdentitySession, SESSION_TTL_SECONDS } from "./competitions/identity.js";
-import { refreshDiscordRoleSnapshot } from "./competitions/discord-role-refresh.js";
+import { DiscordRoleRefreshUnavailable, refreshDiscordRoleSnapshot } from "./competitions/discord-role-refresh.js";
 
 import { NetworkAccountLookupError } from "./competitions/network-accounts.js";
 
 const encoder = new TextEncoder();
 const DISCORD_ROLE_MAX_AGE_MS = 60 * 60 * 1000;
+export class StaffDiscordSignInRequired extends Error {}
+
 const DISCORD_STAFF_LOGIN_MAX_AGE_MS = 8 * 60 * 60 * 1000;
 const DISCORD_STAFF_ROLE_BINDINGS = Object.freeze([
   Object.freeze(["founder", "DISCORD_FOUNDER_ROLE_IDS"]),
@@ -158,7 +160,7 @@ function requireRecentDiscordStaffLogin(session, now, publishingDiscordId) {
     ? SESSION_TTL_SECONDS * 1000 : DISCORD_STAFF_LOGIN_MAX_AGE_MS;
   if(!Number.isFinite(authenticatedAt)||authenticatedAt>now+5*60*1000
       ||now-authenticatedAt>=maxAge)
-    throw new Error("Staff login expired; sign in again");
+    throw new StaffDiscordSignInRequired("Staff login expired; sign in again");
 }
 
 export function buildDiscordStaffSession(session, env, now = Date.now(), publishingDiscordId = null) {
@@ -200,7 +202,8 @@ export async function authenticateRequest(request, env, verifier = verifyAccessJ
         }
       }
     } catch (error) {
-      if (error instanceof NetworkAccountLookupError) discordError = error;
+      discordError = error instanceof NetworkAccountLookupError
+        ? error : new DiscordRoleRefreshUnavailable("Stored Discord staff roles are unavailable");
       // Access authentication remains available while the Discord session store is unavailable.
     }
   }

@@ -36,7 +36,7 @@
     return node;
   }
   function reducedMotion() {
-    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (error) { return false; }
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; }
   }
   function formatNumber(value) { return new Intl.NumberFormat("en-US").format(value); }
 
@@ -110,8 +110,8 @@
       area.style.left = "-9999px";
       doc.body.append(area);
       area.select();
-      var ok = false;
-      try { ok = doc.execCommand("copy"); } catch (error) { ok = false; }
+      var ok;
+      try { ok = doc.execCommand("copy"); } catch { ok = false; }
       area.remove();
       if (ok) resolve(); else reject(new Error("copy failed"));
     });
@@ -431,8 +431,8 @@
   var SKINS = ["sculk"];
 
   function initSkin() {
-    var name = "";
-    try { name = new URLSearchParams(window.location.search).get("skin") || ""; } catch (error) { name = ""; }
+    var name;
+    try { name = new URLSearchParams(window.location.search).get("skin") || ""; } catch { name = ""; }
     name = name || root.getAttribute("data-skin") || "";
     if (SKINS.indexOf(name) === -1) return;
     var script = doc.currentScript || selectOne('script[src*="assets/enthusia.js"]');

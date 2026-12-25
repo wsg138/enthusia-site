@@ -1,3 +1,4 @@
+import { nextKothSlots, kothEntries } from './koth-calendar.js?v=bloom1';
 import { el } from './community-dom.js';
 
 const periods = { upcoming:'Upcoming', active:'Active', past:'Past' };
@@ -16,6 +17,23 @@ let month = new Date(today.getFullYear(),today.getMonth(),1);
 let period = new URL(location.href).searchParams.get('status');
 if (!Object.hasOwn(periods,period)) period = 'upcoming';
 let entries = [];
+const unpublished = new Set();
+const missing = [];
+
+function feedStatus() {
+  const notices = [];
+  if (delayed) notices.push('KOTH updates are delayed. Check /koth in-game.');
+  const latest = koth.find(row=>row.period==='past');
+  if (period === 'upcoming' && latest) notices.push(['Latest WinterFell match',latest.label,latest.summary,latest.date.toLocaleString()].filter(Boolean).join(' · '));
+  if (period === 'upcoming' && unpublished.has('Event schedule')) {
+    notices.push('Other server event times haven’t been posted yet.');
+  }
+  if (period === 'past' && unpublished.has('Event results')) {
+    notices.push('Recent server results haven’t been posted yet.');
+  }
+  if (missing.length) notices.push('Temporarily unavailable: ' + missing.join(', ') + '.');
+  return notices.join(' ');
+}
 const one = selector => document.querySelector(selector);
 const format = date => date.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
 
@@ -45,7 +63,9 @@ function renderMonth(rows) {
   }
 }
 function render(selectMonth=false) {
-  const rows = entries.filter(row=>row.period===period).sort((a,b)=>{
+  const rows = entries.concat(koth.filter(row=>row.period!=='active' || Date.now()-row.date<=300000)).filter(row=>row.period===period);
+  if (period === 'upcoming') rows.push(...nextKothSlots(new Date()));
+  rows.sort((a,b)=>{
     if (!a.date || !b.date) return Number(!!b.date)-Number(!!a.date);
     return period==='past'?b.date-a.date:a.date-b.date;
   });
@@ -53,6 +73,7 @@ function render(selectMonth=false) {
     const first=rows.find(row=>row.date)?.date || today;
     month=new Date(first.getFullYear(),first.getMonth(),1);
   }
+  one('[data-feed-status]').textContent = feedStatus();
   one('[data-agenda-title]').textContent=periods[period];
   for (const button of document.querySelectorAll('[data-period]')) button.setAttribute('aria-pressed',String(button.dataset.period===period));
   const cards=rows.map(row=>{
@@ -81,15 +102,23 @@ async function load() {
     ['Event results','/api/events/stats',data=>data.recentEvents.map(item=>({title:item.eventType,date:validDate(item.date),period:'past',summary:item.winner?'Winner · '+item.winner:'',label:'Result'}))],
     ['Historical results',new URL('event-results.json',import.meta.url),data=>data.map(item=>({...item,date:validDate(item.date+'T12:00:00'),period:'past',label:'Result'}))]
   ];
-  const results=await Promise.allSettled(sources.map(async ([,url,convert])=>convert(await json(url))));
-  const missing=[];
+  unpublished.clear();
+  missing.length = 0;
+  const results = await Promise.allSettled(sources.map(async ([name, url, convert]) => {
+    const data = await json(url);
+    if (data.status === 'unpublished') {
+      unpublished.add(name);
+      return [];
+    }
+    if (data.ok === false) throw new Error('Feed unavailable');
+    return convert(data);
+  }));
   entries=[];
   results.forEach((result,i)=>{
     if(result.status==='fulfilled') entries.push(...result.value);
     else missing.push(sources[i][0]);
   });
   entries.forEach((row,i)=>{row.id='calendar-entry-'+i;});
-  one('[data-feed-status]').textContent=missing.length?'Unavailable: '+missing.join(', ')+'.':'';
   render(true);
 }
 for(const button of document.querySelectorAll('[data-period]')) button.addEventListener('click',()=>{
@@ -100,4 +129,27 @@ for(const button of document.querySelectorAll('[data-period]')) button.addEventL
 for(const button of document.querySelectorAll('[data-month]')) button.addEventListener('click',()=>{
   month.setMonth(month.getMonth()+Number(button.dataset.month));render();
 });
+let koth = [];
+let delayed = false;
+let refreshing = false;
+async function refreshKoth() {
+  if (refreshing || document.hidden) return;
+  refreshing = true;
+  try {
+    const data = await json('/api/events/koth');
+    const rows = kothEntries(data.matches,new Date());
+    if (!data.stale || rows.length) koth = rows;
+    delayed = data.stale;
+  } catch {
+    delayed = true;
+  } finally {
+    refreshing = false;
+    render();
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshKoth();
+});
+setInterval(refreshKoth,60000);
 load();
+refreshKoth();

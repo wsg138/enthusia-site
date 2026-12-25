@@ -136,7 +136,7 @@ export async function runCompetitionScheduledJobs(env, now = new Date()) {
   );
   const lifecycle = await advanceAutomaticCompetitionStates(env.COMPETITIONS_DB, nowDate, { limit: 100 });
 
-  let notifications = [];
+  let notifications;
   try {
     notifications = await drainCompetitionNotifications(env, env.COMPETITIONS_DB, { limit: 100 });
   } catch (error) {

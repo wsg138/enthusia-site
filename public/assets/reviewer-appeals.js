@@ -15,6 +15,7 @@ const searchInput = document.querySelector("#review-search");
 const refreshButton = document.querySelector("#refresh");
 const queueStatus = document.querySelector("#reviewer-status");
 const moreButton = document.querySelector("#load-more-appeals");
+const signIn = document.querySelector("#reviewer-appeals-sign-in");
 const cards = new WeakMap();
 let queue = null;
 let pending = null;
@@ -466,9 +467,9 @@ function requestPage(previous, signal) {
   const status = statusFilter.value;
   if (status !== "ALL" && !Object.keys(statusNames).includes(status)) throw new Error("Invalid appeal status");
   const origin = document.location.origin;
-  const url = new URL("/api/reviewer/appeals", origin);
-  url.searchParams.set("status", status);
-  if (previous) url.searchParams.set("cursor", previous.cursor);
+  const params = new URLSearchParams({ status });
+  if (previous) params.set("cursor", previous.cursor);
+  const url = new URL("/api/reviewer/appeals?" + params, origin);
   if (url.origin !== origin || url.pathname !== "/api/reviewer/appeals") {
     throw new Error("Unexpected appeal endpoint");
   }
@@ -481,6 +482,22 @@ function requestPage(previous, signal) {
 async function fetchPage(previous, signal) {
   const response = await requestPage(previous, signal);
   if (signal.aborted) return;
+  if (response.status === 401 || response.status === 503) {
+    const failure = await response.json().catch(() => null);
+    if (signal.aborted) return;
+    if (response.status === 401 && failure?.error === "staff_sign_in_required") {
+      clearQueue("Your staff session expired. Sign in again with Discord to restore Appeals.");
+      if (signIn) {
+        signIn.href = "/api/competitions/auth/discord/start?returnTo=%2Freviewer%2Fappeals.html";
+        signIn.hidden = false;
+      }
+      return;
+    }
+    if (response.status === 503 && failure?.error === "staff_access_temporarily_unavailable") {
+      clearQueue("Staff access could not be checked. Use Refresh to try again.");
+      return;
+    }
+  }
   if (response.status === 401 || response.status === 403 || response.type === "opaqueredirect" || response.redirected) {
     clearQueue("Your account is not authorized to review appeals.");
     return;
@@ -491,6 +508,7 @@ async function fetchPage(previous, signal) {
 }
 
 function startLoad(append) {
+  if (signIn) signIn.hidden = true;
   pending?.abort();
   pending = new AbortController();
   if (append) moreButton.textContent = "Loading more…";

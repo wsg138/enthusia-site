@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/exact-design.css">
 <link rel="stylesheet" href="../assets/site-refinements.css?v=header-20261119">
 <link rel="stylesheet" href="../assets/join-guide.css">
-<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="stylesheet" href="../assets/start-playing.css?v=b850b70b"><link rel="stylesheet" href="../assets/player-model.css?v=306b4050"><link rel="stylesheet" href="../assets/foot-fold.css?v=072f82d1"><link rel="stylesheet" href="../assets/pick-menu.css?v=365a0774"><meta name="robots" content="noindex,nofollow,noarchive">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -53,8 +53,10 @@
 <div role="group" aria-label="Community"><strong>Community</strong>
 <a href="guilds.html">Guilds</a>
 <a href="guildquests.html">Guild quests</a>
+<a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -85,204 +87,24 @@
 
 <main id="main-content" class="page-main">
 <section class="hero hero-vars hero-join" aria-labelledby="join-page-title">
-<div style="max-width: 1240px; min-height: 360px; margin: 0 auto; padding: 56px 24px 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center">
+<div style="max-width: 1240px; min-height: 260px; margin: 0 auto; padding: 56px 24px 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center">
 <p class="tag tag-gold" style="letter-spacing: 2px">PLAY</p>
 <h1 id="join-page-title" class="t-hero2" style="color: var(--head); text-shadow: 6px 6px 0 var(--head-sh)">START PLAYING</h1>
-<p style="padding: 8px 16px; background: rgba(74, 11, 8, 0.8); border: 4px solid #4a0b08">Java &amp; Bedrock · Version 26.2 · 1.17+ can join</p>
-<nav class="guide-jumps" aria-label="Player guide sections"><a class="chip" href="#device-title">How to join</a><a class="chip" href="#guide-title">First hour</a><a class="chip" href="#commands">Commands</a><a class="chip" href="#systems">Server guides</a><a class="chip" href="#warzone">Warzone</a><a class="chip" href="#join-faq-title">FAQ</a></nav>
+<p style="padding: 8px 16px; background: rgba(74, 11, 8, 0.8); border: 4px solid #4a0b08">Java 26.4 &amp; Bedrock · Java 1.17+ can join</p>
 </div>
 <div class="crenel"></div>
 </section>
-
-<section class="s-cream" aria-labelledby="device-title" style="padding: 72px 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">STEP BY STEP</p>
-<h2 id="device-title" class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Choose your edition</h2>
-</div>
-<div role="group" aria-label="Choose your edition" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px">
-<button class="dev" type="button" aria-pressed="true" data-switch="device" data-value="java">Java Edition<span>PC, Mac and Linux</span></button>
-<button class="dev" type="button" aria-pressed="false" data-switch="device" data-value="bedrock">Bedrock Edition<span>Windows, mobile and consoles</span></button>
-</div>
-
-<div class="swap" data-switch-panel="device" data-value="java" style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 24px">
-<div style="flex: 3 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
-<article class="panel" style="padding: 20px 24px; display: flex; align-items: center; gap: 20px">
-<div class="slot" style="width: 72px; height: 72px; color: var(--head); font-size: 32px; line-height: 32px">01</div>
-<div style="display: flex; flex-direction: column; gap: 4px"><h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Open Minecraft: Java Edition</h3><p style="color: var(--muted)">The server runs 26.2. Any version from 1.17 up can join.</p></div>
-</article>
-<article class="panel" style="padding: 20px 24px; display: flex; align-items: center; gap: 20px">
-<div class="slot" style="width: 72px; height: 72px; color: var(--head); font-size: 32px; line-height: 32px">02</div>
-<div style="display: flex; flex-direction: column; gap: 4px"><h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Add the server</h3><p style="color: var(--muted)">Choose Multiplayer, then Add Server. Paste enthusia.net as the Server Address and press Done.</p></div>
-</article>
-<article class="panel" style="padding: 20px 24px; display: flex; align-items: center; gap: 20px">
-<div class="slot" style="width: 72px; height: 72px; color: var(--head); font-size: 32px; line-height: 32px">03</div>
-<div style="display: flex; flex-direction: column; gap: 4px"><h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Join</h3><p style="color: var(--muted)">Pick Enthusia SMP from your server list and press Join Server.</p></div>
-</article>
-</div>
-<div class="tip fret-lg" aria-label="What the Add Server screen should look like" style="flex: 2 1 340px; min-width: 0; padding: 32px; display: flex; flex-direction: column; gap: 20px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); text-align: center">Edit Server Info</h3>
-<div style="display: flex; flex-direction: column; gap: 8px"><p style="color: var(--muted)">Server Name</p><p class="field">Enthusia SMP</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><p style="color: var(--muted)">Server Address</p><p class="field">enthusia.net<span class="caret" aria-hidden="true">_</span></p></div>
-<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px"><button class="btn btn-gold" type="button" data-copy-ip>Copy address</button></div>
-</div>
-</div>
-
-<div class="swap hide" data-switch-panel="device" data-value="bedrock" style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 24px">
-<div style="flex: 3 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
-<article class="panel" style="padding: 20px 24px; display: flex; align-items: center; gap: 20px">
-<div class="slot" style="width: 72px; height: 72px; color: var(--head); font-size: 32px; line-height: 32px">01</div>
-<div style="display: flex; flex-direction: column; gap: 4px"><h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Open Minecraft and press Play</h3><p style="color: var(--muted)">Works on Windows, phones and tablets.</p></div>
-</article>
-<article class="panel" style="padding: 20px 24px; display: flex; align-items: center; gap: 20px">
-<div class="slot" style="width: 72px; height: 72px; color: var(--head); font-size: 32px; line-height: 32px">02</div>
-<div style="display: flex; flex-direction: column; gap: 4px"><h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Add the server</h3><p style="color: var(--muted)">Open the Servers tab and scroll down to Add Server. Enter bedrock.enthusia.net and port 19132.</p></div>
-</article>
-<article class="panel" style="padding: 20px 24px; display: flex; align-items: center; gap: 20px">
-<div class="slot" style="width: 72px; height: 72px; color: var(--head); font-size: 32px; line-height: 32px">03</div>
-<div style="display: flex; flex-direction: column; gap: 4px"><h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Save and join</h3><p style="color: var(--muted)">Press Save, then pick Enthusia SMP from the bottom of your server list.</p></div>
-</article>
-</div>
-<div class="tip fret-lg" aria-label="What the Add Server screen should look like" style="flex: 2 1 340px; min-width: 0; padding: 32px; display: flex; flex-direction: column; gap: 20px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head); text-align: center">Add External Server</h3>
-<div style="display: flex; flex-direction: column; gap: 8px"><p style="color: var(--muted)">Server Name</p><p class="field">Enthusia SMP</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><p style="color: var(--muted)">Server Address</p><p class="field">bedrock.enthusia.net</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><p style="color: var(--muted)">Port</p><p class="field">19132<span class="caret" aria-hidden="true">_</span></p></div>
-<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px"><button class="btn btn-gold" type="button" data-copy-ip="bedrock">Copy address</button></div>
-</div>
-<details class="guide-console panel"><summary>Playing on Xbox, PlayStation or Switch?</summary><div style="flex: 3 1 420px; min-width: 0; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<section class="s-cream" id="join" aria-labelledby="device-title" style="padding: 72px 0"><div class="jg-wrap" style="max-width: 1240px"><div class="jg-head"><p style="color: var(--kick); letter-spacing: 2px">STEP 1</p><h2 id="device-title" class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Join the server</h2></div><div role="group" aria-label="Choose your edition" class="jg-dev"><button class="dev" type="button" aria-pressed="true" data-switch="device" data-value="java">Java<span>PC, Mac and Linux</span></button><button class="dev" type="button" aria-pressed="false" data-switch="device" data-value="bedrock">Bedrock<span>Mobile, Windows, console</span></button></div><div class="swap jg-join" data-switch-panel="device" data-value="java"><ol class="jg-steps"><li><span class="slot" aria-hidden="true">1</span><span><b>Open Multiplayer</b>Press Add Server.</span></li><li><span class="slot" aria-hidden="true">2</span><span><b>Paste the address</b>It goes in Server Address. Press Done.</span></li><li><span class="slot" aria-hidden="true">3</span><span><b>Join</b>Pick Enthusia SMP and press Join Server.</span></li></ol><div class="tip fret jg-card" role="group" aria-label="Java server details"><div><p>Server Address</p><p class="field">enthusia.net</p></div><div class="jg-btns"><button class="btn btn-gold" type="button" data-copy-ip="java">Copy address</button></div></div></div><div class="swap jg-join hide" data-switch-panel="device" data-value="bedrock"><ol class="jg-steps"><li><span class="slot" aria-hidden="true">1</span><span><b>Open the Servers tab</b>Press Play first, then scroll to Add Server.</span></li><li><span class="slot" aria-hidden="true">2</span><span><b>Enter the address and port</b>Both are on this card.</span></li><li><span class="slot" aria-hidden="true">3</span><span><b>Save and join</b>Enthusia SMP is at the bottom of your list.</span></li></ol><div class="tip fret jg-card" role="group" aria-label="Bedrock server details"><div><p>Server Address</p><p class="field">bedrock.enthusia.net</p></div><div><p>Port</p><p class="field">19132</p></div><div class="jg-btns"><button class="btn btn-gold" type="button" data-copy-ip="bedrock">Copy address</button><a class="btn btn-dark" href="minecraft:?addExternalServer=Enthusia%20SMP|bedrock.enthusia.net:19132">Add it for me</a></div></div><details class="guide-console panel"><summary>Playing on Xbox, PlayStation or Switch?</summary><div style="flex: 3 1 420px; min-width: 0; padding: 28px; display: flex; flex-direction: column; gap: 16px">
 <h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Consoles need one extra step</h3>
 <p style="color: var(--muted)">Xbox, PlayStation and Switch do not have an Add Server button, so console players connect through a workaround.</p>
 <p style="color: var(--muted)">The method changes between consoles and updates, so ask in the Discord and someone will walk you through the current one.</p>
 <p style="color: var(--muted)">Once you are connected, the address is <span style="color: var(--hi)">bedrock.enthusia.net</span> and the port is <span style="color: var(--hi)">19132</span>.</p>
 <div style="display: flex"><a class="btn btn-red" href="https://discord.gg/5ccgDCmNSc" data-link-target="discord" target="_blank" rel="noopener">Ask for help in Discord</a></div>
-</div></details>
-</div>
-
-</div>
-</section>
-
-<section class="s-cream" id="guide-title" aria-label="Your first hour" style="padding: 72px 0">
-<div style="max-width: 1040px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">YOUR FIRST HOUR</p>
-<h2 class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Seven things to do first</h2>
-</div>
-<div class="tip fret" style="padding: 24px 28px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px">
-<p aria-live="polite" style="font-size: 24px; line-height: 32px; color: var(--head)"><span data-b-text="doneLine"></span></p>
-<button class="linkbtn" type="button" data-on-click="resetSteps">Start over</button>
-</div>
-<div style="display: flex; gap: 4px" aria-hidden="true">
-<span class="seg" data-b-class="seg {{sg0}}"></span><span class="seg" data-b-class="seg {{sg1}}"></span><span class="seg" data-b-class="seg {{sg2}}"></span><span class="seg" data-b-class="seg {{sg3}}"></span><span class="seg" data-b-class="seg {{sg4}}"></span><span class="seg" data-b-class="seg {{sg5}}"></span><span class="seg" data-b-class="seg {{sg6}}"></span>
-</div>
-</div>
-<ol style="display: flex; flex-direction: column; gap: 12px">
-<li class="panel" style="padding: 16px 20px; display: flex; align-items: center; gap: 16px">
-<button class="tick" type="button" aria-label="Mark step 1 as done" data-b-aria-pressed="{{ck0}}" data-on-click="tk0"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0zM2 4h1v1H2zM3 5h1v1H3z"/></svg></button>
-<span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 24px; line-height: 32px; color: var(--head)">1. Read the rules</span><span style="color: var(--muted)">Raiding, griefing and open PvP are allowed in the wilderness. Cheating is not.</span></span>
-<a href="rules.html" style="white-space: nowrap">Rules</a>
-</li>
-<li class="panel" style="padding: 16px 20px; display: flex; align-items: center; gap: 16px">
-<button class="tick" type="button" aria-label="Mark step 2 as done" data-b-aria-pressed="{{ck1}}" data-on-click="tk1"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0zM2 4h1v1H2zM3 5h1v1H3z"/></svg></button>
-<span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 24px; line-height: 32px; color: var(--head)">2. Open your Diary</span><span style="color: var(--muted)">Every player is given a Diary on first join. Write your story in it as you go.</span></span>
-
-</li>
-<li class="panel" style="padding: 16px 20px; display: flex; align-items: center; gap: 16px">
-<button class="tick" type="button" aria-label="Mark step 3 as done" data-b-aria-pressed="{{ck2}}" data-on-click="tk2"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0zM2 4h1v1H2zM3 5h1v1H3z"/></svg></button>
-<span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 24px; line-height: 32px; color: var(--head)">3. Get away from spawn and set a home</span><span style="color: var(--muted)">Spawn and the Market are the only protected areas. Find somewhere quiet, then run /sethome.</span></span>
-
-</li>
-<li class="panel" style="padding: 16px 20px; display: flex; align-items: center; gap: 16px">
-<button class="tick" type="button" aria-label="Mark step 4 as done" data-b-aria-pressed="{{ck3}}" data-on-click="tk3"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0zM2 4h1v1H2zM3 5h1v1H3z"/></svg></button>
-<span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 24px; line-height: 32px; color: var(--head)">4. Bank your first Raw Gold</span><span style="color: var(--muted)">Raw Gold is the currency. /deposit puts it in the bank, where it cannot be looted.</span></span>
-
-</li>
-<li class="panel" style="padding: 16px 20px; display: flex; align-items: center; gap: 16px">
-<button class="tick" type="button" aria-label="Mark step 5 as done" data-b-aria-pressed="{{ck4}}" data-on-click="tk4"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0zM2 4h1v1H2zM3 5h1v1H3z"/></svg></button>
-<span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 24px; line-height: 32px; color: var(--head)">5. Join or start a guild</span><span style="color: var(--muted)">/g menu lists the guilds. /g create [name] starts your own.</span></span>
-<a href="guilds.html" style="white-space: nowrap">Guilds</a>
-<a href="guildquests.html">Guild quests</a>
-</li>
-<li class="panel" style="padding: 16px 20px; display: flex; align-items: center; gap: 16px">
-<button class="tick" type="button" aria-label="Mark step 6 as done" data-b-aria-pressed="{{ck5}}" data-on-click="tk5"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0zM2 4h1v1H2zM3 5h1v1H3z"/></svg></button>
-<span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 24px; line-height: 32px; color: var(--head)">6. Link your Discord</span><span style="color: var(--muted)">Run /link in-game and follow the steps, to unlock linked features on the Discord and this site.</span></span>
-<a href="account.html" style="white-space: nowrap">Your profile</a>
-</li>
-<li class="panel" style="padding: 16px 20px; display: flex; align-items: center; gap: 16px">
-<button class="tick" type="button" aria-label="Mark step 7 as done" data-b-aria-pressed="{{ck6}}" data-on-click="tk6"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0zM2 4h1v1H2zM3 5h1v1H3z"/></svg></button>
-<span style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 24px; line-height: 32px; color: var(--head)">7. Claim your daily reward</span><span style="color: var(--muted)">/daily once a day, and /rewards for the achievements you have earned.</span></span>
-<a href="achievements.html" style="white-space: nowrap">Achievements</a>
-</li>
-</ol>
-<div style="display: flex; flex-wrap: wrap; gap: 12px"><a class="btn btn-gold" href="#device-title">How to connect</a><a class="btn btn-dark" href="plugins.html">About the server</a></div>
-</div>
-</section>
-<section class="s-red" id="systems" aria-label="How the server works" style="padding: 72px 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">HOW THE SERVER WORKS</p>
-<h2 class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">The systems, in a sentence each</h2>
-</div>
-<div class="grid4 eq">
-<div class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Raw Gold</h3>
-<p>The currency is an item: Raw Gold. Bank it with /deposit, take it out with /withdrawl and pay other players with /pay. Gold kept in shulker boxes counts towards your balance.</p>
-<a href="leaderboards.html" style="display: flex; align-items: center; min-height: 44px; margin-top: auto">Richest players</a>
-</div>
-<div class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">The Market</h3>
-<p>Rent a stall at the Market and stock it with shops. One stall per player. Every stall and its stock can be searched from this site.</p>
-<a href="market.html" style="display: flex; align-items: center; min-height: 44px; margin-top: auto">Open the Market</a>
-</div>
-<div class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Guilds</h3>
-<p>Custom ranks, a guild vault, guild homes, levels, allies, enemies and wars.</p>
-<a href="guilds.html" style="display: flex; align-items: center; min-height: 44px; margin-top: auto">Browse guilds</a>
-</div>
-<div class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Reputation</h3>
-<p>After a trade or a fight, leave the other player a positive or negative commendation with /rep. False and mass rep are against the rules.</p>
-<a href="rules.html" style="display: flex; align-items: center; min-height: 44px; margin-top: auto">Reputation rules</a>
-</div>
-<div class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Combat and the Warzone</h3>
-<p>PvP is on everywhere except Spawn and the Market. The Warzone rotates through combat metas with their own item restrictions. Check the Warzone section below for the current meta and its next rotation.</p>
-<a href="#warzone" style="display: flex; align-items: center; min-height: 44px; margin-top: auto">Current Warzone meta and duel wins</a>
-</div>
-<div class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Bounties</h3>
-<p>Put Raw Gold on any head with /bounty. Whoever makes the kill collects the gold, and the head.</p>
-<a href="bounties.html" style="display: flex; align-items: center; min-height: 44px; margin-top: auto">Bounty board</a>
-</div>
-<div class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Mail</h3>
-<p>EnthusiaExpress delivers letters and packages to players who are offline, paid for in Raw Gold. Start with /mail.</p>
-
-</div>
-<div class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Death Duels</h3>
-<p>Challenge a player to a duel in the spawn arena, with your own rules, a wager and a loot vault for the winner.</p>
-<a href="events.html" style="display: flex; align-items: center; min-height: 44px; margin-top: auto">Events and duels</a>
-</div>
-</div>
-</div>
-</section>
-<section class="s-cream" id="commands" aria-label="Commands" style="padding: 72px 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-
-<div class="tab-head" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">COMMANDS</p>
-<h2 class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">The cheat sheet</h2>
-</div>
-<label class="f" style="flex: 0 1 320px; min-width: 0; text-align: left">Search commands
+</div></details></div></div></section>
+<section class="s-red" id="guide-title" aria-labelledby="first-title" style="padding: 72px 0"><div class="jg-wrap" style="max-width: 1240px"><div class="jg-head"><p style="color: var(--kick); letter-spacing: 2px">STEP 2</p><h2 id="first-title" class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Your first hour</h2></div><div class="tip fret-sm jg-prog"><div><p aria-live="polite" data-step-line>0 of 7 done</p><button class="linkbtn" type="button" data-step-reset hidden>Start over</button></div><div class="jg-segs" aria-hidden="true"><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></div></div><ol class="jg-todo"><li class="panel"><button class="tick" type="button" aria-pressed="false" aria-label="Done: Read the rules" data-step="0"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0zM2 4h1v1H2zM3 5h1v1H3z"/></svg></button><details open><summary>Read the rules<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>Raiding, griefing and open PvP are allowed. Cheating is not.</p><p class="jg-links"><a href="rules.html">Rules</a></p></div></details></li><li class="panel"><button class="tick" type="button" aria-pressed="false" aria-label="Done: Open your Diary" data-step="1"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0zM2 4h1v1H2zM3 5h1v1H3z"/></svg></button><details><summary>Open your Diary<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>You get one on your first join. Write your story in it as you go.</p></div></details></li><li class="panel"><button class="tick" type="button" aria-pressed="false" aria-label="Done: Leave spawn and set a home" data-step="2"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0zM2 4h1v1H2zM3 5h1v1H3z"/></svg></button><details><summary>Leave spawn and set a home<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>Only Spawn and the Market are protected. Find somewhere quiet, then run <span class="cmd">/sethome</span></p></div></details></li><li class="panel"><button class="tick" type="button" aria-pressed="false" aria-label="Done: Bank your first Raw Gold" data-step="3"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0zM2 4h1v1H2zM3 5h1v1H3z"/></svg></button><details><summary>Bank your first Raw Gold<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>Raw Gold is the currency. Banked gold cannot be looted. <span class="cmd">/deposit</span></p></div></details></li><li class="panel"><button class="tick" type="button" aria-pressed="false" aria-label="Done: Join or start a guild" data-step="4"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0zM2 4h1v1H2zM3 5h1v1H3z"/></svg></button><details><summary>Join or start a guild<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p><span class="cmd">/g menu</span> <span class="cmd">/g create</span></p><p class="jg-links"><a href="guilds.html">Guilds</a><a href="guildquests.html">Guild quests</a></p></div></details></li><li class="panel"><button class="tick" type="button" aria-pressed="false" aria-label="Done: Link your Discord" data-step="5"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0zM2 4h1v1H2zM3 5h1v1H3z"/></svg></button><details><summary>Link your Discord<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>Unlocks linked features on Discord and this site. <span class="cmd">/link</span></p><p class="jg-links"><a href="account.html">Your profile</a></p></div></details></li><li class="panel"><button class="tick" type="button" aria-pressed="false" aria-label="Done: Claim your daily reward" data-step="6"><svg viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0zM2 4h1v1H2zM3 5h1v1H3z"/></svg></button><details><summary>Claim your daily reward<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>Once a day, plus rewards for achievements. <span class="cmd">/daily</span> <span class="cmd">/rewards</span></p><p class="jg-links"><a href="achievements.html">Achievements</a></p></div></details></li></ol></div></section>
+<section class="s-cream" id="guides" aria-labelledby="guides-title" style="padding: 72px 0"><div class="jg-wrap" style="max-width: 1240px"><div class="jg-head"><p style="color: var(--kick); letter-spacing: 2px">ANY TIME</p><h2 id="guides-title" class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Look something up</h2></div><div class="jg-tabs" role="group" aria-label="Guides"><button class="chip" type="button" aria-pressed="true" data-switch="guide" data-value="commands">Commands</button><button class="chip" type="button" aria-pressed="false" data-switch="guide" data-value="systems">How it works</button><button class="chip" type="button" aria-pressed="false" data-switch="guide" data-value="warzone">Warzone</button><button class="chip" type="button" aria-pressed="false" data-switch="guide" data-value="mods">Mods</button><button class="chip" type="button" aria-pressed="false" data-switch="guide" data-value="faq">Questions</button></div><div id="commands" class="swap jg-panel" data-switch-panel="guide" data-value="commands"><label class="f" style="flex: 0 1 320px; min-width: 0; text-align: left">Search commands
 <input class="field" type="text" placeholder="Try home, gold or guild" data-b-value="{{q}}" data-on-change="setQ">
-</label>
-</div>
-<div class="tabs" role="group" aria-label="Command categories" style="display: flex; flex-wrap: wrap; gap: 8px">
+</label><div class="tabs" role="group" aria-label="Command categories" style="display: flex; flex-wrap: wrap; gap: 8px">
 <button class="chip chip-sm" type="button" data-b-aria-pressed="{{c_all}}" data-on-click="pc_all">All</button>
 <button class="chip chip-sm" type="button" data-b-aria-pressed="{{c_general}}" data-on-click="pc_general">General</button>
 <button class="chip chip-sm" type="button" data-b-aria-pressed="{{c_homes}}" data-on-click="pc_homes">Homes</button>
@@ -320,7 +142,7 @@
 <li class="shop" style="justify-content: flex-start; gap: 4px 16px" data-b-class="shop {{cm21}}"><span class="cmd" style="padding: 4px 12px; flex-shrink: 0">/bal</span><span style="flex: 1 1 200px; min-width: 0">See your balance</span></li>
 <li class="shop" style="justify-content: flex-start; gap: 4px 16px" data-b-class="shop {{cm22}}"><span class="cmd" style="padding: 4px 12px; flex-shrink: 0">/baltop</span><span style="flex: 1 1 200px; min-width: 0">The richest players</span></li>
 <li class="shop" style="justify-content: flex-start; gap: 4px 16px" data-b-class="shop {{cm23}}"><span class="cmd" style="padding: 4px 12px; flex-shrink: 0">/deposit</span><span style="flex: 1 1 200px; min-width: 0">Put Raw Gold in the bank. /deposit all banks everything</span></li>
-<li class="shop" style="justify-content: flex-start; gap: 4px 16px" data-b-class="shop {{cm24}}"><span class="cmd" style="padding: 4px 12px; flex-shrink: 0">/withdrawl</span><span style="flex: 1 1 200px; min-width: 0">Take Raw Gold out of the bank</span></li>
+<li class="shop" style="justify-content: flex-start; gap: 4px 16px" data-b-class="shop {{cm24}}"><span class="cmd" style="padding: 4px 12px; flex-shrink: 0">/withdraw</span><span style="flex: 1 1 200px; min-width: 0">Take Raw Gold out of the bank</span></li>
 <li class="shop" style="justify-content: flex-start; gap: 4px 16px" data-b-class="shop {{cm25}}"><span class="cmd" style="padding: 4px 12px; flex-shrink: 0">/pay</span><span style="flex: 1 1 200px; min-width: 0">Pay another player</span></li>
 <li class="shop" style="justify-content: flex-start; gap: 4px 16px" data-b-class="shop {{cm26}}"><span class="cmd" style="padding: 4px 12px; flex-shrink: 0">/g create</span><span style="flex: 1 1 200px; min-width: 0">Start a guild</span></li>
 <li class="shop" style="justify-content: flex-start; gap: 4px 16px" data-b-class="shop {{cm27}}"><span class="cmd" style="padding: 4px 12px; flex-shrink: 0">/g menu</span><span style="flex: 1 1 200px; min-width: 0">Open the guild menu</span></li>
@@ -356,99 +178,15 @@
 <li class="shop" style="justify-content: flex-start; gap: 4px 16px" data-b-class="shop {{cm57}}"><span class="cmd" style="padding: 4px 12px; flex-shrink: 0">/events</span><span style="flex: 1 1 200px; min-width: 0">Start an event, paid in Raw Gold. Arrives with Events</span><span class="tag tag-gold">Devotee</span></li>
 <li class="shop" style="justify-content: flex-start; gap: 4px 16px" data-b-class="shop {{cm58}}"><span class="cmd" style="padding: 4px 12px; flex-shrink: 0">/start koth</span><span style="flex: 1 1 200px; min-width: 0">Start a KOTH. Arrives with KOTH</span><span class="tag tag-gold">Devotee</span></li>
 </ul>
-<p class="note" data-b-class="note {{cmdEmpty}}">No command matches that search.</p>
-
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px">
-<div class="tip fret" style="padding: 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
-<p style="color: var(--kick); letter-spacing: 2px">RESOURCE PACK</p>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">The Enthusia pack</h3>
-<p>The server resource pack is made by sucrash in a vanilla style: custom guild gear, guild emojis and server emojis. It is offered when you join.</p>
-</div>
-<div class="tip fret" style="padding: 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
-<p style="color: var(--kick); letter-spacing: 2px">MODS AND CLIENTS</p>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">What you can run</h3>
-<p>Performance mods such as Sodium and Iris, Simple Voice Chat, Replay Mod and schematic-only Litematica are fine. World map mods, x-ray, ESP and freecam are not.</p>
-<a class="btn btn-dark" href="rules.html">Full list in the rules</a>
-</div>
-</div>
-
-<div class="panel" style="padding: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px">
-<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Want the deep version?</h3>
-<p style="color: var(--muted)">The wiki has full pages on every mechanic, written and kept up to date by players.</p>
-</div>
-<div style="display: flex; flex-wrap: wrap; gap: 12px"><a class="btn btn-gold" href="https://enthusia.miraheze.org/wiki/Main_Page">Open the wiki</a><a class="btn btn-dark" href="https://discord.gg/5ccgDCmNSc">Ask on Discord</a></div>
-</div>
-</div>
-</section>
-<section id="warzone" class="s-cream" aria-labelledby="warzone-title" style="padding: 56px 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box">
-<div class="tip fret-lg" style="padding: 40px; display: flex; flex-direction: column; gap: 24px">
-<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px"><span data-b-text="wzWeek"></span></p>
-<h2 id="warzone-title" class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Warzone</h2>
-</div>
-<p style="display: flex; align-items: center; gap: 12px; color: var(--good)"><span class="live"></span>Live from the server</p>
-</div>
-<div class="wz-grid">
+<p class="note" data-b-class="note {{cmdEmpty}}">No command matches that search.</p></div><div id="systems" class="swap jg-panel hide" data-switch-panel="guide" data-value="systems"><div class="jg-two"><details class="panel jg-fold"><summary>Raw Gold<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>The currency is a real item. Bank it, or risk losing it. Gold in shulker boxes counts towards your balance. <span class="cmd">/deposit</span> <span class="cmd">/withdraw</span> <span class="cmd">/pay</span></p><p class="jg-links"><a href="leaderboards.html">Richest players</a></p></div></details><details class="panel jg-fold"><summary>The Market<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>Rent one stall and stock it with shops. Every stall can be searched from this site.</p><p class="jg-links"><a href="market.html">Open the Market</a></p></div></details><details class="panel jg-fold"><summary>Guilds<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>Shared vault and homes, custom ranks, levels, allies and wars. <span class="cmd">/g menu</span></p><p class="jg-links"><a href="guilds.html">Browse guilds</a></p></div></details><details class="panel jg-fold"><summary>Reputation<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>Rate a player after a trade or a fight. False or mass ratings break the rules. <span class="cmd">/rep</span></p><p class="jg-links"><a href="rules.html">Reputation rules</a></p></div></details><details class="panel jg-fold"><summary>Combat<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>PvP is on everywhere except Spawn and the Market. The Warzone rotates its own item limits.</p><p class="jg-links"><a href="#warzone">Current Warzone rules</a></p></div></details><details class="panel jg-fold"><summary>Bounties<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>Put Raw Gold on any head. Whoever makes the kill gets the gold and the head. <span class="cmd">/bounty</span></p><p class="jg-links"><a href="bounties.html">Bounty board</a></p></div></details><details class="panel jg-fold"><summary>Mail<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>Send letters and packages to offline players, paid in Raw Gold. <span class="cmd">/mail</span></p></div></details><details class="panel jg-fold"><summary>Death Duels<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>Fight in the spawn arena with your own rules, a wager and a loot vault for the winner. <span class="cmd">/duel watch</span></p><p class="jg-links"><a href="events.html">Events and duels</a></p></div></details></div></div><section id="warzone" class="swap jg-panel hide" data-switch-panel="guide" data-value="warzone" aria-labelledby="warzone-title"><h3 id="warzone-title" class="jg-sub">Warzone</h3><p class="jg-live"><span class="live"></span>Live from the server</p><p class="jg-week"><span data-b-text="wzWeek"></span></p><div class="wz-grid">
 
 <div class="wz-col"><h3>Active rules</h3><p>Unavailable</p></div>
 <div class="wz-col"><h3>Next rotation</h3><p>Unavailable</p></div>
 <div class="wz-col"><h3>Weekly duel wins</h3><p>Unavailable</p></div>
 </div>
-</div>
-</div>
-</section>
-
-<section class="s-red" aria-labelledby="before-title" style="padding: 72px 0; border-top: 4px solid #4a0b08; border-bottom: 4px solid #4a0b08">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">KNOW THE BOUNDARIES</p>
-<h2 id="before-title" class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Before you log in</h2>
-</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px">
-<article class="panel" style="padding: 28px; display: flex; flex-direction: column; gap: 16px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Read the rules</h3>
-<p style="color: var(--muted); flex-grow: 1">Raiding and open PvP are part of Enthusia. Cheating, exploit abuse, harassment, and punishment evasion are not.</p>
-<div style="display: flex"><a class="btn btn-gold" href="rules.html">Read the rules</a></div>
-</article>
-<article class="panel" style="padding: 28px; display: flex; flex-direction: column; gap: 16px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Join the Discord</h3>
-<p style="color: var(--muted); flex-grow: 1">Announcements, conversation, and a quick way to find people playing.</p>
-<div style="display: flex"><a class="btn btn-red" href="https://discord.gg/5ccgDCmNSc" data-link-target="discord" target="_blank" rel="noopener">Join Discord</a></div>
-</article>
-<article class="panel" style="padding: 28px; display: flex; flex-direction: column; gap: 16px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Browse the wiki</h3>
-<p style="color: var(--muted); flex-grow: 1">Find information about server mechanics, notable players, guilds, and community history.</p>
-<div style="display: flex"><a class="btn btn-dark" href="https://enthusia.miraheze.org/wiki/Main_Page" data-link-target="wiki" target="_blank" rel="noopener">Open the wiki</a></div>
-</article>
-</div>
-</div>
-</section>
-
-<section class="s-cream" aria-labelledby="join-faq-title" style="padding: 72px 0">
-<div style="max-width: 960px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">QUESTIONS</p>
-<h2 id="join-faq-title" class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">New player FAQ</h2>
-</div>
-<div style="display: flex; flex-direction: column; gap: 12px">
-<details class="panel" open="">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 24px; color: var(--head)">What versions can I join on?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
-<p class="swap" style="padding: 0 24px 24px; color: var(--muted)">The main server version is 26.2, and any version 1.17 or above can join. The server updates toward the newest Minecraft version over time.</p>
-</details>
-<details class="panel">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 24px; color: var(--head)">Can I grief things?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
-<p class="swap" style="padding: 0 24px 24px; color: var(--muted)">Yes. Raiding, griefing, and base hunting are part of the server. Build with that risk in mind.</p>
-</details>
-<details class="panel">
-<summary style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 24px; color: var(--head)">How do I report a player or a bug?<span aria-hidden="true" style="color: var(--kick)">+</span></summary>
-<p class="swap" style="padding: 0 24px 24px; color: var(--muted)">Join the <a href="https://discord.gg/5ccgDCmNSc" data-link-target="discord" target="_blank" rel="noopener">Discord</a> and open a ticket, or use /report in game.</p>
-</details>
-</div>
-</div>
-</section>
+</section><div id="mods" class="swap jg-panel hide" data-switch-panel="guide" data-value="mods"><div class="jg-two"><div class="panel jg-list"><h3>Allowed</h3><ul><li>Performance mods, such as Sodium and Iris</li><li>Simple Voice Chat</li><li>Replay Mod</li><li>Litematica, schematics only</li><li>Minimaps and world maps that do not reveal caves, players or other hidden information</li></ul></div>
+<div class="panel jg-list no"><h3>Not allowed</h3><ul><li>X-ray</li><li>ESP</li><li>Freecam</li><li>Baritone and other automated movement</li></ul></div></div>
+<p class="jg-note">The server offers its own resource pack when you join: custom guild gear and emojis, made by sucrash. <a href="rules.html#check">Check any mod in the rules</a></p></div><div id="faq" class="swap jg-panel hide" data-switch-panel="guide" data-value="faq"><div class="jg-one"><details class="panel jg-fold" open><summary>What versions can I join on?<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>Java 1.17 or newer, with 26.4 supported. Bedrock works too.</p></div></details><details class="panel jg-fold"><summary>Can I grief things?<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>Yes. Raiding, griefing and base hunting are part of the server, so build with that in mind.</p></div></details><details class="panel jg-fold"><summary>How do I report a player or a bug?<span aria-hidden="true" class="jg-plus">+</span></summary><div class="jg-body"><p>Use <span class="cmd">/report</span> in game, or open a ticket on <a href="https://discord.gg/5ccgDCmNSc" data-link-target="discord" target="_blank" rel="noopener">Discord</a>.</p></div></details></div></div><div class="jg-help"><p><b>Stuck?</b> Someone on Discord can usually help, and the wiki covers every mechanic.</p><div class="jg-btns"><a class="btn btn-red" href="https://discord.gg/5ccgDCmNSc" data-link-target="discord" target="_blank" rel="noopener">Ask on Discord</a><a class="btn btn-dark" href="https://enthusia.miraheze.org/wiki/Main_Page" data-link-target="wiki" target="_blank" rel="noopener">Open the wiki</a></div></div></div></section>
 </main>
 
 <footer class="site-foot s-red">
@@ -484,6 +222,7 @@
 <a href="guildquests.html">Guild quests</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -504,7 +243,6 @@
 <a href="store.html">Store</a>
 <a href="account.html">Account</a>
 <a href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Discord</a>
-<a href="404.html">404 page</a>
 
 </nav>
 
@@ -525,7 +263,7 @@
 
 
 
-<script src="../assets/site-config.js?v=bedrock-20261102" defer></script><script src="../assets/enthusia.js?v=bedrock-20261102" defer></script>
-<script src="../assets/design-bindings.js" defer></script><script src="../assets/player-guide.js" defer></script><script type="module" src="../assets/guide-warzone.js"></script>
-<script type="module" src="../assets/staff-navigation.js"></script></body>
+<script src="../assets/site-config.js?v=4ef8912b" defer></script><script src="../assets/enthusia.js?v=bedrock-20261102" defer></script>
+<script src="../assets/design-bindings.js" defer></script><script src="../assets/player-guide.js?v=5de1d90a" defer></script><script type="module" src="../assets/guide-warzone.js"></script>
+<script type="module" src="../assets/staff-navigation.js"></script><script src="../assets/start-playing.js?v=5148a94f" defer></script><script src="../assets/foot-fold.js?v=7f718951" defer></script><script src="../assets/player-model.js?v=38f19d0b" defer></script><script src="../assets/pick-menu.js?v=a405ca06" defer></script></body>
 </html>

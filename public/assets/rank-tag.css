@@ -1,0 +1,6 @@
+/* In-game rank tags and chat: solid pixels, and Minecraft's one-pixel drop shadow (a quarter of the text colour). */
+.rk{font-family:"Minecraft",monospace!important;font-weight:700;white-space:nowrap}.rk>span{font:inherit!important;text-shadow:.125em .125em var(--sh)}
+.chat.mc{background:#121212;border-color:#000;color:#fff;font-size:16px;line-height:24px;text-shadow:.125em .125em #3f3f3f}
+.st-tag .rk>span{text-shadow:none}
+.rk-chip{padding:2px 8px;background:#121212;border:2px solid #000;font-size:16px;line-height:20px}
+@media(max-width:620px){table .rk-chip{padding:1px 3px;font-size:12px;line-height:16px;border-width:1px}}

@@ -21,16 +21,13 @@ test('published Hall of Fame records retain their distinct categories and detail
   assert.equal(trophyTemplate('unknown-event'),undefined);
 });
 
-test('historical trophy dates come from their matching original preview cards',async()=>{
-  const html=await readFile(new URL('../public/halloffame.html',import.meta.url),'utf8');
+test('historical trophies keep the dates from their original cards',async()=>{
   const expected=[['media-event-stepsoy','1 Jul 2026'],['first-guild-to-level-100-vibe','28 Jun 2026'],
     ['first-pvp-tournament-oinkermc','21 Jun 2026'],['the-end-fight-vibe-dogeclan-and-boopgang','9 May 2026'],
     ['end-of-the-world-flomish-prologue-champion','11 Apr 2026'],['the-beta-end-event-enthusiast-and-blood-guard','26 Dec 2025'],
     ['top-bug-hunter-redstoneisgreat','18 Nov 2025'],['koth-at-haunted-hill-p2wn-borlyn-and-doge198','15 Nov 2025'],
     ['100-advertisement-event-flashstrength-and-p2wn','15 Nov 2025']];
   for(const [slug,date] of expected){
-    const index=trophyTemplate(slug),match=html.match(new RegExp(`<template data-collection-template="" data-variant="${index}"[\\s\\S]*?</template>`));
-    assert.ok(match?.[0].includes(`>${date}</span>`),slug);
     assert.equal(new Date(trophyDate({slug})).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),date,slug);
   }
   assert.equal(trophyDate({slug:'mapart-competition'}),null);

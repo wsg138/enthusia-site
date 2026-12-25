@@ -104,7 +104,7 @@ async function readR2Leaderboard(env, config) {
 }
 
 function buildGuildRequest(env, limit = 10) {
-  let url = false;
+  let url;
   try {
     url = new URL(env.GUILDS_API_URL || DEFAULT_GUILDS_API_URL);
   } catch {

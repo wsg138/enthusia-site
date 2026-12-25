@@ -10,7 +10,7 @@
   const FALLBACK_THEME_KEY = 'enthusia-mobile-theme';
 
   function storageGet(key) {
-    try { return window.localStorage ? localStorage.getItem(key) : null; } catch (e) { return null; }
+    try { return window.localStorage ? localStorage.getItem(key) : null; } catch { return null; }
   }
 
   function storageSet(key, value) {

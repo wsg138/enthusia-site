@@ -94,7 +94,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 .navbtn.cur{color:var(--head);border-bottom-color:var(--gold)}
 .en .foot a{display:flex;align-items:center;min-height:40px;color:var(--ink);text-decoration:none}
 .en .foot a:hover{color:var(--head)}
-.hero{background:linear-gradient(rgba(60,8,5,.3),rgba(60,8,5,.3)),url(assets/rules-council-hall-user.png) center 42%/cover no-repeat}
+.hero{background:linear-gradient(rgba(60,8,5,.3),rgba(60,8,5,.3)),url(assets/rules-council-hall.webp) center 42%/cover no-repeat}
 .mob-btn{display:none}
 @media (max-width:860px){
 .mob-btn{display:flex;border-color:currentColor;min-height:48px}
@@ -126,7 +126,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 </style>
 <link rel="stylesheet" href="assets/exact-design.css"><link rel="stylesheet" href="assets/site-refinements.css?v=header-20261119">
 <link rel="stylesheet" href="assets/punishment-compact.css?v=1">
-</head>
+<link rel="stylesheet" href="assets/timeline-view.css?v=44c8a4d0"><link rel="stylesheet" href="assets/guild-view.css?v=fe20112f"><link rel="stylesheet" href="assets/store-layout.css"><link rel="stylesheet" href="assets/player-view.css?v=b2f3b4e5"><link rel="stylesheet" href="assets/rank-tag.css?v=fb19ae40"><link rel="stylesheet" href="assets/more-view.css?v=6da8bd18"><link rel="stylesheet" href="assets/player-model.css?v=306b4050"><link rel="stylesheet" href="assets/foot-fold.css?v=072f82d1"><link rel="stylesheet" href="assets/pick-menu.css?v=365a0774"></head>
 <body data-mockup="" data-exact-punishments="">
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="en">
@@ -165,6 +165,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -203,38 +204,10 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <div class="crenel"></div>
 </section>
 <section class="s-cream punishment-records-section" aria-label="Public punishment records" style="padding: 72px 0">
-<div class="punishment-records-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
+<div class="punishment-records-wrap gd-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
 
-<div class="tip fret punishment-appeal-prompt" style="padding: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px">
-<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
-<p style="color: var(--kick); letter-spacing: 2px">REQUEST A REVIEW</p>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Appeal a punishment</h3>
-<p>Sign in to confirm the punishment you want reviewed, then answer a few questions for staff.</p>
-</div>
-<a class="btn btn-gold" href="appeal.html">Start an appeal</a>
-</div>
-
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">SEARCH RECORDS</p>
-<h2 class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Moderation history</h2>
-</div>
-
-<div class="tab-head" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px">
-<form id="punishment-search" style="flex: 1 1 360px; min-width: 0px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;">
-<label class="f" style="flex: 1 1 240px; min-width: 0; text-align: left">Player name
-<input class="field" type="text" id="punishment-query">
-</label>
-<button class="btn btn-gold" type="submit">Search</button>
-<button type="button" id="punishment-clear-search" class="btn btn-dark" hidden="">Clear</button></form>
-<div class="tabs" role="group" aria-label="Filter by type" style="display: flex; flex-wrap: wrap; gap: 12px">
-<button class="chip" type="button" data-b-aria-pressed="{{fAll}}" data-on-click="pickAll" data-punishment-filter="ALL" aria-pressed="true">All</button>
-<button class="chip" type="button" data-punishment-filter="ACTIVE" aria-pressed="false">Active</button>
-<button class="chip" type="button" data-b-aria-pressed="{{fBan}}" data-on-click="pickBan" data-punishment-filter="BAN" aria-pressed="false">Bans</button>
-<button class="chip" type="button" data-b-aria-pressed="{{fMute}}" data-on-click="pickMute" data-punishment-filter="MUTE" aria-pressed="false">Mutes</button>
-<button class="chip" type="button" data-b-aria-pressed="{{fWarn}}" data-on-click="pickWarn" data-punishment-filter="WARNING" aria-pressed="false">Warnings</button>
-</div>
-</div>
-
+<form id="punishment-search" class="mv-search"><label class="f"><span>Player name</span><input class="field" type="text" id="punishment-query" autocomplete="off" placeholder="Search a player"></label><button class="btn btn-gold" type="submit">Search</button><button type="button" id="punishment-clear-search" class="btn btn-dark" hidden="">Clear</button></form>
+<div class="mx-pick" role="group" aria-label="Filter by type"><button type="button" data-punishment-filter="ALL" aria-pressed="true"><span data-mv-pic="book"></span><span>All</span></button><button type="button" data-punishment-filter="ACTIVE" aria-pressed="false"><span data-mv-pic="clock"></span><span>Active</span></button><button type="button" data-punishment-filter="BAN" aria-pressed="false"><span data-mv-pic="iron_door"></span><span>Bans</span></button><button type="button" data-punishment-filter="MUTE" aria-pressed="false"><span data-mv-pic="jukebox"></span><span>Mutes</span></button><button type="button" data-punishment-filter="WARNING" aria-pressed="false"><span data-mv-pic="oak_sign"></span><span>Warnings</span></button></div>
 <p aria-live="polite" style="color: var(--muted)"><span data-b-text="countLine" id="punishment-summary"></span></p>
 
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 24px; align-items: stretch; grid-auto-rows: 1fr" id="punishment-results">
@@ -242,7 +215,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 
-</div><button type="button" id="punishment-load-more" class="btn btn-dark" hidden="">Load more</button>
+</div><button type="button" id="punishment-load-more" class="btn btn-dark" hidden="">Load more</button><div class="tl-next"><p><b>Appeal a punishment</b> Sign in to confirm the punishment you want reviewed, then answer a few questions for staff.</p><div><a class="btn btn-gold" href="appeal.html">Start an appeal</a></div></div>
 
 
 </div>
@@ -335,6 +308,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="guildquests.html">Guild quests</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -355,7 +329,6 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="store.html">Store</a>
 <a href="account.html">Account</a>
 <a href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Discord</a>
-<a href="404.html">404 page</a>
 
 </nav>
 
@@ -377,4 +350,5 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 
-<script src="assets/site-config.js" defer=""></script><script src="assets/enthusia.js" defer=""></script><script src="assets/punishments.js?v=6" type="module"></script><script type="module" src="assets/staff-navigation.js"></script></body></html>
+<script src="assets/site-config.js?v=4ef8912b" defer=""></script><script src="assets/enthusia.js" defer=""></script><script type="module" src="assets/page-icons.js?v=ef484c14"></script>
+<script src="assets/punishments.js?v=6" type="module"></script><script type="module" src="assets/staff-navigation.js"></script><script src="assets/foot-fold.js?v=7f718951" defer></script><script src="assets/player-model.js?v=38f19d0b" defer></script><script src="assets/pick-menu.js?v=a405ca06" defer></script></body></html>

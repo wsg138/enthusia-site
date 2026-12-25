@@ -136,13 +136,13 @@ a{color:#b3201a}a:hover{color:#7d120e}
 @media (max-width:520px){.hdr-play{display:none !important}}
 
 </style>
-<link rel="stylesheet" href="assets/market/market.css?v=layers1">
+
 
 
 <link rel="stylesheet" href="assets/exact-design.css">
-<link rel="stylesheet" href="assets/market/exact-insights.css?v=weekly-layout">
-<link rel="stylesheet" href="assets/market/site-theme.css?v=winter-market-2"><link rel="stylesheet" href="assets/site-refinements.css?v=market-overview-frame">
-</head>
+<link rel="stylesheet" href="assets/market/exact-insights.css?v=compact-market">
+<link rel="stylesheet" href="assets/site-refinements.css?v=market-overview-frame">
+<link rel="stylesheet" href="assets/timeline-view.css?v=44c8a4d0"><link rel="stylesheet" href="assets/guild-view.css?v=fe20112f"><link rel="stylesheet" href="assets/leaderboard-view.css?v=15e75548"><link rel="stylesheet" href="assets/player-view.css?v=b2f3b4e5"><link rel="stylesheet" href="assets/market-view.css?v=ff1d0db6"><link rel="stylesheet" href="assets/player-model.css?v=306b4050"><link rel="stylesheet" href="assets/foot-fold.css?v=072f82d1"><link rel="stylesheet" href="assets/pick-menu.css?v=365a0774"></head>
 <body data-mockup>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="en">
@@ -181,6 +181,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -213,78 +214,19 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <section class="hero hero-vars" aria-labelledby="market-title">
 <div style="max-width: 1240px; min-height: 240px; margin: 0 auto; padding: 48px 24px 32px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center">
 <p class="tag tag-gold" style="letter-spacing: 2px">PLAYER ECONOMY</p>
-<h1 id="market-title" class="t-hero2" style="color: var(--head); text-shadow: 6px 6px 0 var(--head-sh)">FIND IT AT THE MARKET</h1>
-<p style="max-width: 700px; padding: 12px 20px; background: rgba(74, 11, 8, 0.8); border: 4px solid #4a0b08">Search player stalls, browse each floor, and plan your route before you visit.</p>
+<h1 id="market-title" class="t-hero2" style="color: var(--head); text-shadow: 6px 6px 0 var(--head-sh)">MARKET</h1>
+<p style="max-width: 700px; padding: 12px 20px; background: rgba(74, 11, 8, 0.8); border: 4px solid #4a0b08">Search every shop, compare prices and find the stall.</p>
 </div>
 <div class="crenel"></div>
 </section>
-<section class="s-cream market-stage" aria-label="Market">
-<div class="market-page-root" data-market-asset-base="assets/market/" data-market-css-asset-base="">
-<section class="market-intro container"><div class="intro-row"><div class="item-search"><label for="item-search">Search market items</label><div class="search-box"><input id="item-search" autocomplete="off" placeholder="Try diamond, oak, enchanted book..." aria-autocomplete="list" aria-controls="search-suggestions"><button id="search-button">Search</button></div><div id="search-suggestions" class="suggestions" role="listbox" hidden></div></div></div></section>
-<section class="filter-shell"><div class="container filters"><button id="mobile-filters" class="mobile-filter-button" aria-expanded="false">Filters</button><div id="filter-fields" class="filter-fields"><button class="mobile-sheet-handle" type="button" aria-expanded="true" aria-label="Collapse filters"><span class="sheet-grip" aria-hidden="true"></span><span class="sheet-compact-label">Filters</span></button><label>Floor<select id="floor-filter"><option value="ALL">All floors</option></select></label><label>Owner<select id="owner-filter"><option value="ALL">All owners</option><option value="PLAYER">Player</option><option value="GUILD">Guild</option><option value="NONE">Unowned</option></select></label><label>Shop type<select id="shop-filter"><option value="ALL">All shops</option><option value="SELL">Selling</option><option value="BUY">Buying</option><option value="TRADE">Trading</option></select></label><label>Stock<select id="stock-filter"><option value="ALL">Any stock</option><option value="IN">In stock</option><option value="OUT">Out of stock</option></select></label><label>Rent status<select id="rent-filter"><option value="ALL">All</option><option value="AVAILABLE">Available</option><option value="UNDER_3_DAYS">Under 3 days</option><option value="UNDER_1_DAY">Under 1 day</option></select></label><div class="filter-sheet-actions"><button id="apply-filters">Apply</button><button id="clear-filters">Clear</button><button id="collapse-filters">Collapse</button></div></div><div class="filter-meta"><span id="result-count"></span><div id="filter-chips"></div><div id="market-connection-status" class="market-connection-status connecting" role="status" aria-live="polite"><span class="connection-dot" aria-hidden="true"></span><span id="market-connection-label">Connecting</span><span id="market-last-updated"></span></div></div></div></section>
-<section class="market-workspace container"><div class="map-card"><div class="map-heading"><div><p class="eyebrow">Interactive map</p><h2>Market overview</h2></div><div class="map-controls"><button id="zoom-out" aria-label="Zoom out">−</button><button id="fit-map">Fit map</button><button id="zoom-in" aria-label="Zoom in">+</button></div></div><div id="market-map" class="map-viewport" tabindex="0" aria-label="Interactive top-down market map"><div id="map-scene" class="map-scene"><img src="assets/market/overview.png?v=winter-market" alt="North-up map of the winter market"><svg id="map-svg"><g id="building-layer"></g><g id="stall-layer"></g><g id="label-layer"><g id="pinned-coordinate-marker" hidden><circle r="4"></circle><path d="M-9 0H9M0-9V9"></path></g></g></svg></div><div id="map-tooltip" class="map-tooltip" hidden></div><div id="coordinate-hud" class="coordinate-hud" aria-live="polite"><span id="coordinate-value">X — · Z —</span><button id="clear-coordinate" type="button" aria-label="Clear pinned coordinates" hidden>×</button></div></div></div><aside id="search-results" class="search-results" aria-live="polite"><button class="mobile-sheet-handle" type="button" aria-expanded="true" aria-label="Collapse search results"><span class="sheet-grip" aria-hidden="true"></span><span class="sheet-compact-label">Search results</span></button><div class="search-results-content"><div class="empty-results"><h2>Browse the whole market</h2><p>Search for an item or select any building on the map.</p></div></div></aside></section>
-<div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
-<aside id="item-inspector" class="item-inspector" aria-labelledby="inspector-title" hidden><button class="mobile-sheet-handle" type="button" aria-expanded="true" aria-label="Collapse market details"><span class="sheet-grip" aria-hidden="true"></span><span class="sheet-compact-label">Item details</span></button><header><div><p id="inspector-kicker" class="eyebrow">Shop item</p><h2 id="inspector-title">Item details</h2></div><button id="inspector-close" aria-label="Close item inspector">×</button></header><div id="inspector-content" class="inspector-content"></div></aside>
-<aside id="market-drawer" class="market-drawer" aria-labelledby="drawer-title" hidden><button class="mobile-sheet-handle" type="button" aria-expanded="true" aria-label="Collapse market details"><span class="sheet-grip" aria-hidden="true"></span><span class="sheet-compact-label">Market details</span></button><header><button id="drawer-back" aria-label="Go back" hidden>←</button><div><p id="drawer-kicker" class="eyebrow"></p><h2 id="drawer-title"></h2><p id="drawer-summary"></p></div><button id="drawer-close" aria-label="Close market details">×</button></header><div id="drawer-content" class="drawer-content"></div></aside>
-<div id="minecraft-hover-tooltip" class="floating-minecraft-tooltip" role="tooltip" hidden></div>
-</div>
-</section>
-
-<section class="mi s-red" aria-labelledby="mi-title">
-<div class="mi-wrap">
-
-<div class="mi-block" id="stall-week">
-<div class="mi-title">
-<p class="mi-kick">MARKET INSIGHTS</p>
-<h2 id="mi-title">STALL OF THE WEEK</h2>
-<p>Sales are tracked Monday through Sunday, Eastern Time. Until a winner is confirmed, this card shows the recorded leader.</p>
-</div>
-<div class="mi-week-layout">
-<div class="tip fret mi-card" id="mi-winner" aria-live="polite"></div>
-<div class="panel mi-card" id="mi-week"></div>
-<div class="mi-block mi-week-hall">
-<h3 style="font-size:24px;line-height:32px;color:var(--head)">Hall of Fame</h3>
-<div class="mi-hall" id="mi-hall"></div>
-</div>
-</div>
-</div>
-
-<div class="mi-block" id="price-tracker">
-<div class="mi-title">
-<p class="mi-kick">PRICE TRACKER</p>
-<h2>WHAT THINGS COST</h2>
-<p>Average raw gold per item from completed player sales. Select an item for its 30 day chart.</p>
-</div>
-<p id="mi-mover-period" hidden>Showing 24-hour changes until 30-day comparisons are available.</p>
-<div class="mi-movers" id="mi-movers"></div>
-<div class="mi-cols">
-<div class="panel mi-card" style="flex:3 1 520px" id="mi-tracker">
-<div class="mi-tools">
-<label class="f">Search items<input class="field" type="text" id="mi-q" autocomplete="off"></label>
-<div class="mi-chips" role="group" aria-label="Sort and filter">
-<button class="chip" type="button" data-mi-sort="all" aria-pressed="true">All</button>
-<button class="chip" type="button" data-mi-sort="up" aria-pressed="false">Risers</button>
-<button class="chip" type="button" data-mi-sort="down" aria-pressed="false">Fallers</button>
-</div>
-</div>
-<div class="mi-table mi-price-table">
-<div class="mi-grid mi-head" aria-hidden="true"><span>Item</span><span>Price</span><span class="h24">24h</span><span class="h7">7d</span><span class="hs">14 days</span></div>
-<div class="mi-table" id="mi-rows"></div>
-</div>
-<p class="mi-note">Only unmodified items from completed sales count. Admin shops, buy shops, barter and self-trades are left out.</p>
-</div>
-<div class="panel mi-card" style="flex:2 1 360px;align-self:flex-start" id="mi-detail" aria-live="polite"></div>
-</div>
-<div class="panel mi-card" id="mi-traded"></div>
-<p style="color:var(--muted)">[Stand-in numbers. The real page reads the sales ledger from the market API.]</p>
-<a href="#market-sales-history" class="btn btn-dark" id="market-sales-history-link">Browse lifetime sales</a>
-</div>
-
-<section class="mi-block" id="market-sales-history" aria-labelledby="market-sales-history-title">
-<div class="mi-title">
-<h2 id="market-sales-history-title">Lifetime sales</h2>
-<p>Browse daily item totals from the Market’s July 9, 2026 launch onward. All dates are Eastern Time.</p>
-</div>
+<section class="s-cream" aria-label="Market" style="padding: 72px 0">
+<div class="gd-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<nav class="mx-pick mk-tabs" aria-label="Market sections" data-mk-tabs></nav>
+<p class="exact-status" role="status" data-mk-status>Loading the market...</p>
+<div class="mx" data-mk-view></div>
+<div class="mx" hidden>
+<div><button type="button" class="btn btn-dark" id="market-sales-history-link" aria-controls="market-sales-history" aria-expanded="false">Browse lifetime sales</button></div>
+<div id="market-sales-history" hidden>
 <div class="panel mi-card">
 <label class="f mi-sales-source">Sales records
 <select class="field" id="market-sales-source">
@@ -307,8 +249,8 @@ a{color:#b3201a}a:hover{color:#7d120e}
 </nav>
 <button class="btn btn-dark mi-sales-retry" type="button" id="market-sales-retry" hidden>Retry</button>
 </div>
-</section>
-
+</div>
+</div>
 </div>
 </section>
 </main>
@@ -346,6 +288,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="guildquests.html">Guild quests</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -366,7 +309,6 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="store.html">Store</a>
 <a href="account.html">Account</a>
 <a href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Discord</a>
-<a href="404.html">404 page</a>
 
 </nav>
 
@@ -398,6 +340,6 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 
-<script src="assets/site-config.js" defer></script><script src="assets/enthusia.js" defer></script><script src="assets/guild-banner-renderer.js"></script><script src="assets/market/map-core.js"></script><script src="assets/market/minecraft/material-icon-manifest.js?v=skull-icon"></script><script src="assets/market/minecraft/font-metrics.js"></script><script src="assets/market/minecraft/item-catalog.js?v=java26-icons"></script><script src="assets/market/minecraft/item-variant-catalog.js"></script><script src="assets/market/market-data.js?v=winter-market"></script><script src="assets/market/market-adapter.js"></script><script src="assets/market/market-api-client.js"></script><script src="assets/market/potion-preview-fix.js"></script><script src="assets/market/market-owner-url.js?v=guild-stall-banners"></script><script src="assets/market/market.js?v=leaderboard-owners"></script><script src="assets/market/map-layers.js?v=map-prices"></script><script type="module" src="assets/market/exact-insights.js?v=stall-hall"></script>
-<script type="module" src="assets/market/lifetime-sales.js?v=mobile-sales-layout"></script><script type="module" src="assets/staff-navigation.js"></script></body>
+<script src="assets/site-config.js?v=4ef8912b" defer></script><script src="assets/enthusia.js" defer></script><script src="assets/guild-banner-renderer.js"></script><script src="assets/market/market-adapter.js"></script><script src="assets/market/market-api-client.js"></script><script src="assets/market/map-layers.js?v=map-prices"></script>
+<script type="module" src="assets/market-view.js?v=878074f5"></script><script type="module" src="assets/market/lifetime-sales.js?v=compact-market"></script><script type="module" src="assets/staff-navigation.js"></script><script src="assets/foot-fold.js?v=7f718951" defer></script><script src="assets/player-model.js?v=38f19d0b" defer></script><script src="assets/pick-menu.js?v=a405ca06" defer></script></body>
 </html>

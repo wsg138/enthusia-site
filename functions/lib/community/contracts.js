@@ -1,3 +1,4 @@
+import {projectMarketCards} from './market-cards.js';
 export const CONTENT_KINDS = new Set(['news','changelog','roadmap','timeline','halloffame','creators','museum','achievements','polls']);
 import { projectGuildQuests } from '../../../public/assets/guild-quests-model.js';
 import { projectPrestige } from '../live-prestige.js';
@@ -58,8 +59,8 @@ export function publicRecord(row) {
   // Correct the legacy Roadmap copy until the published record is edited in the CMS.
   if (safe.kind === 'roadmap' && safe.slug === 'minecraft-26-2' && safe.title === 'Minecraft 26.2' &&
       safe.body === 'Minecraft 26.2 is live. The roadmap also listed an expanded Overworld border.') {
-    safe.title = 'Minecraft 26.3';
-    safe.body = 'SMP runs on Minecraft 26.3. Players should start seeing the new biome and structures in newly generated terrain beyond 100,000 blocks on either the X or Z axis in the Overworld.';
+    safe.title = 'Minecraft 26.4';
+    safe.body = 'The proxy, Hub and SMP now support Minecraft Java 26.4. The Java resource pack has also been updated. You can find the new biome and structures in newly generated terrain beyond 100,000 blocks on either the X or Z axis in the Overworld.';
   }
   return safe;
 }
@@ -171,7 +172,27 @@ function projectMonthlyVotes(input) {
   return {schemaVersion:1,generatedAt,month:input.month,items:projectVoteStandings(input.items),
     history:projectVoteHistory(input.history??[],input.month)};
 }
+function kothRecord(row, ids, generatedAt) {
+  const id=identifier(row.id), at=timestamp(row.at);
+  if (!at || at>generatedAt || ids.has(id)) throw new Error('invalid_match');
+  ids.add(id);
+  const status=row.status;
+  if (!['won','cancelled','no-winner','unranked'].includes(status)) throw new Error('invalid_outcome');
+  const result={id,at,status};
+  if(status==='won' && row.winner) result.winner=text(row.winner,80,true);
+  return result;
+}
+function kothSnapshot(input) {
+  const generatedAt=timestamp(input.generatedAt);
+  if (!generatedAt || Date.parse(generatedAt)>Date.now()+60000) throw new Error('invalid_date');
+  if (!Array.isArray(input.items) || input.items.length>100) throw new Error('invalid_snapshot');
+  const ids=new Set();
+  const items=input.items.map(row=>kothRecord(row,ids,generatedAt));
+  return {schemaVersion:1,generatedAt,items};
+}
 export function projectSnapshot(kind,input) {
+  if(kind==='market-cards')return projectMarketCards(input);
+  if(kind==='koth')return kothSnapshot(input);
   if(kind==='monthly-votes')return projectMonthlyVotes(input);
   if (kind==='prestige') {
     const snapshot={...input};
@@ -207,7 +228,7 @@ export async function verifyProducer(request,env,body,now=Date.now()) {
   const message=encoder.encode(`${time}\n${nonce}\n${new URL(request.url).pathname}\n${body}`);
   let kind;
   try { kind=JSON.parse(body)?.kind; } catch { /* The caller reports malformed JSON after authentication. */ }
-  if(kind==='monthly-votes')return false;
+  if(kind==='monthly-votes'||kind==='koth'||kind==='market-cards')return false;
   if(kind==='guild-rosters')return validHmac(env.GUILD_ROSTER_INGEST_SECRET,bytes,message);
   if(await validHmac(env.COMMUNITY_INGEST_SECRET,bytes,message))return true;
   return kind==='warzone'&&await validHmac(env.WARZONE_INGEST_SECRET,bytes,message);

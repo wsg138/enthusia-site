@@ -15,8 +15,8 @@
 
 <link rel="stylesheet" href="../assets/exact-design.css">
 <link rel="stylesheet" href="../assets/site-refinements.css?v=header-20261119">
-<link rel="stylesheet" href="../assets/staff-rank-colors.css?v=builder-20261103">
-<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="stylesheet" href="../assets/staff-rank-colors.css?v=11dab75e">
+<link rel="stylesheet" href="../assets/player-model.css?v=306b4050"><link rel="stylesheet" href="../assets/foot-fold.css?v=072f82d1"><link rel="stylesheet" href="../assets/pick-menu.css?v=365a0774"><meta name="robots" content="noindex,nofollow,noarchive">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -53,8 +53,10 @@
 <div role="group" aria-label="Community"><strong>Community</strong>
 <a href="guilds.html">Guilds</a>
 <a href="guildquests.html">Guild quests</a>
+<a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -101,8 +103,9 @@
 <button class="chip" type="button" aria-pressed="false" data-switch="role" data-value="Developer">Developers</button>
 <button class="chip" type="button" aria-pressed="false" data-switch="role" data-value="Mod">Mods</button>
 <button class="chip" type="button" aria-pressed="false" data-switch="role" data-value="Helper">Helpers</button>
+<button class="chip" type="button" aria-pressed="false" data-switch="role" data-value="Builder">Builders</button>
 </div>
-<div class="staff-grid">
+<div class="staff-grid" data-switch-panel="role" data-value="Founder Admin Developer Mod Helper">
 <article class="panel staff staff-card swap" data-switch-panel="role" data-value="Founder">
 <img class="px" src="../assets/design/skins/FainNeito.png" alt="" width="64" height="128" loading="lazy">
 <div class="staff-info">
@@ -144,16 +147,6 @@
 </div>
 </article>
 <article class="panel staff staff-card swap" data-switch-panel="role" data-value="Admin">
-<img class="px" src="../assets/design/skins/Borlyn.png" alt="" width="64" height="128" loading="lazy">
-<div class="staff-info">
-<h3 class="t-h3">Borlyn</h3>
-<span class="tag tag-red">Admin</span>
-<p>Minecraft <span>Borlyn</span></p>
-<p>Discord <span>Borlyn</span></p>
-<a href="https://laby.net/@Borlyn" target="_blank" rel="noopener" aria-label="Borlyn on laby.net">View profile</a>
-</div>
-</article>
-<article class="panel staff staff-card swap" data-switch-panel="role" data-value="Admin">
 <img class="px" src="../assets/design/skins/ToxikFlame11.png" alt="" width="64" height="128" loading="lazy">
 <div class="staff-info">
 <h3 class="t-h3">Toxik</h3>
@@ -171,16 +164,6 @@
 <p>Minecraft <span>BadgersMC</span></p>
 <p>Discord <span>BadgersMC</span></p>
 <a href="https://laby.net/@BadgersMC" target="_blank" rel="noopener" aria-label="Badger on laby.net">View profile</a>
-</div>
-</article>
-<article class="panel staff staff-card swap" data-switch-panel="role" data-value="Developer">
-<img class="px" src="../assets/design/skins/BoggersTheFish.png" alt="" width="64" height="128" loading="lazy">
-<div class="staff-info">
-<h3 class="t-h3">BoggersTheFish</h3>
-<span class="tag tag-dark">Developer</span>
-<p>Minecraft <span>BoggersTheFish</span></p>
-<p>Discord <span>boggersthefish</span></p>
-<a href="https://laby.net/@BoggersTheFish" target="_blank" rel="noopener" aria-label="BoggersTheFish on laby.net">View profile</a>
 </div>
 </article>
 <article class="panel staff staff-card swap" data-switch-panel="role" data-value="Mod">
@@ -233,11 +216,31 @@
 <a href="https://laby.net/@Kostpits13_" target="_blank" rel="noopener" aria-label="Kostpits13_ on laby.net">View profile</a>
 </div>
 </article>
+<article class="panel staff staff-card swap" data-switch-panel="role" data-value="Helper">
+<img class="px" src="../assets/design/skins/GodOfSharks.png" alt="" width="64" height="128" loading="lazy">
+<div class="staff-info">
+<h3 class="t-h3">GodOfSharks</h3>
+<span class="tag tag-plain">Helper</span>
+<p>Minecraft <span>GodOfSharks</span></p>
+<p>Discord <span>dj1190</span></p>
+<a href="players.html#44f0d972-a7aa-4145-8bc0-bdd267effed6" aria-label="GodOfSharks on Enthusia">View profile</a>
+</div>
+</article>
+<article class="panel staff staff-card swap" data-switch-panel="role" data-value="Helper">
+<img class="px" src="../assets/design/skins/salemanderrock21.png" alt="" width="64" height="128" loading="lazy">
+<div class="staff-info">
+<h3 class="t-h3">salemanderrock21</h3>
+<span class="tag tag-plain">Helper</span>
+<p>Minecraft <span>salemanderrock21</span></p>
+<p>Discord <span>darthv8258</span></p>
+<a href="players.html#d1ca8560-da3d-4715-af7c-621c50efe218" aria-label="salemanderrock21 on Enthusia">View profile</a>
+</div>
+</article>
 </div>
 </div>
 </section>
 
-<section class="s-red" aria-labelledby="builders-title" style="padding:72px 0;border-bottom:4px solid #4a0b08">
+<section class="s-red" aria-labelledby="builders-title" data-switch-panel="role" data-value="Builder" style="padding:72px 0;border-bottom:4px solid #4a0b08">
 <div style="max-width:1240px;margin:0 auto;padding:0 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:32px">
 <div><p style="color:#ffcf1f;letter-spacing:2px">MEET THE TEAM</p><h2 id="builders-title" class="t-h2" style="color:#ffcf1f">Builders</h2><p>Meet the people who bring Enthusia's worlds to life.</p></div>
 <div class="staff-grid">
@@ -305,6 +308,15 @@
 <a href="https://laby.net/@MondayHater242" target="_blank" rel="noopener" aria-label="MondayHater242 on laby.net">View profile</a>
 </div>
 </article>
+<article class="panel staff staff-card builder-card">
+<img class="px" src="../assets/design/skins/xenokuri.png" alt="" width="64" height="128" loading="lazy">
+<div class="staff-info">
+<h3 class="t-h3">xenokuri</h3>
+<span class="tag tag-plain">Builder</span>
+<p>Minecraft <span>xenokuri</span></p>
+<a href="https://laby.net/@xenokuri" target="_blank" rel="noopener" aria-label="xenokuri on laby.net">View profile</a>
+</div>
+</article>
 </div>
 </div>
 </section>
@@ -369,6 +381,7 @@
 <a href="guildquests.html">Guild quests</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -389,7 +402,6 @@
 <a href="store.html">Store</a>
 <a href="account.html">Account</a>
 <a href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Discord</a>
-<a href="404.html">404 page</a>
 
 </nav>
 
@@ -410,6 +422,6 @@
 
 
 
-<script src="../assets/site-config.js" defer></script><script src="../assets/enthusia.js" defer></script>
-<script type="module" src="../assets/staff-navigation.js"></script></body>
+<script src="../assets/site-config.js?v=4ef8912b" defer></script><script src="../assets/enthusia.js" defer></script>
+<script type="module" src="../assets/staff-navigation.js"></script><script src="../assets/foot-fold.js?v=7f718951" defer></script><script src="../assets/player-model.js?v=38f19d0b" defer></script><script src="../assets/pick-menu.js?v=a405ca06" defer></script></body>
 </html>

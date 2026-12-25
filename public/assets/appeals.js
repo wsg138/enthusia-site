@@ -404,7 +404,7 @@ function isolatedDraftTab() {
 
 function loadDraftId() {
   const key = draftStorageKey();
-  let stored = null;
+  let stored;
   try { stored = key ? sessionStorage.getItem(key) : null; } catch { stored = null; }
   state.draftId = /^[0-9a-f-]{36}$/i.test(stored ?? "") ? stored.toLowerCase() : crypto.randomUUID();
   try { if (key) sessionStorage.setItem(key, state.draftId); } catch { /* The draft still works for this page load. */ }

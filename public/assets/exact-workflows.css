@@ -4,6 +4,16 @@
 .reviewer-meta,.appeal-card-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:12px;margin:0}.reviewer-meta dt,.appeal-card-meta dt{color:#6b3a2a}.reviewer-meta dd,.appeal-card-meta dd{margin:0}
 .reviewer-card-content,.reviewer-response,.reviewer-answers,.reviewer-conversation,.reviewer-decision-actions{display:flex;flex-direction:column;gap:16px}.reviewer-card-content{padding-top:24px}
 .reviewer-state,.appeal-state{display:inline-block;padding:2px 8px;border:4px solid #4a0b08;white-space:nowrap;background:#ffcf1f;color:#3a0d0a}.reviewer-card-disclosure>summary{padding:16px;background:#ffe7b0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}.reviewer-card-disclosure>summary span{color:#6b3a2a}
+/* Evidence is rendered in the exact reviewer theme, not in platform-workflows.css. */
+.reviewer-evidence,.reviewer-evidence-list,.reviewer-evidence-item{min-inline-size:0}
+.reviewer-evidence-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:0;list-style:none}
+.reviewer-evidence-item{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:clamp(8px,2vw,14px);border:2px solid #ecc873;background:#fff8e6}
+.reviewer-evidence-preview{display:block;min-inline-size:0;max-inline-size:100%}
+.reviewer-evidence-preview img{display:block;max-inline-size:100%;max-block-size:min(50vh,24rem);inline-size:auto;block-size:auto;object-fit:contain}
+.reviewer-evidence-item>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-inline-size:0;overflow-wrap:anywhere}
+.reviewer-evidence-item>div strong{min-inline-size:0}
+.reviewer-evidence-open{justify-self:start}
+.appeal-original-evidence{min-inline-size:0;overflow-wrap:anywhere}
 .reviewer-comment,.reviewer-message{padding:12px 16px;background:#ffe7b0;border-left:8px solid #b3201a;overflow-wrap:anywhere}
 body[data-exact-review] button:not(.navbtn),body[data-exact-review] .reviewer-action{font:inherit;min-height:48px;padding:8px 24px;border:4px solid #4a0b08;background:#ffcf1f;color:#3a0d0a;box-shadow:inset 4px 4px 0 #fff3a0,inset -4px -4px 0 #e08f00;cursor:pointer}
 body[data-exact-review] input,body[data-exact-review] select,body[data-exact-review] textarea{font:inherit;box-sizing:border-box;width:100%;min-height:48px;padding:8px 12px;border:4px solid #b3201a;background:#fff;color:#3a0d0a}

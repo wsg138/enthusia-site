@@ -47,3 +47,12 @@ test("admin appearance uploader sends explicit typed media purpose", () => {
   assert.match(adminSource, /configField: "iconImageId"/);
   assert.match(adminSource, /configField: "categoryImageId"/);
 });
+
+test("staff can focus and change each named file selection before a separate upload", async () => {
+  const html = await readFile(new URL("../public/competitions/admin/index.html", import.meta.url), "utf8");
+  assert.equal(/control\.input\.hidden\s*=\s*true/.test(adminSource), false);
+  assert.match(html, /<label for="bannerMediaInput">Banner \/ cover image<\/label>/);
+  assert.match(adminSource, /heading\.htmlFor = input\.id/);
+  assert.match(adminSource, /input\.id = .+purpose/);
+  assert.doesNotMatch(adminSource, /control\.input\.click\(/);
+});

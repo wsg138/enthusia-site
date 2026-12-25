@@ -1,0 +1,10 @@
+/* Enthusia SMP - themed drop-down menus. */
+.pm-native{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;overflow:hidden}
+.pm-button{position:relative;display:block;width:100%;min-height:48px;box-sizing:border-box;padding:8px 44px 8px 12px;border:4px solid #b3201a;background:#fff;color:#3a0d0a;font:inherit;font-size:16px;line-height:24px;text-align:left;cursor:pointer}.pm-button[hidden]{display:none}
+.pm-button::after{content:"";position:absolute;right:14px;top:50%;width:16px;height:8px;margin-top:-4px;background:#b3201a;clip-path:polygon(0 0,25% 0,25% 25%,75% 25%,75% 0,100% 0,100% 50%,75% 50%,75% 75%,62.5% 75%,62.5% 100%,37.5% 100%,37.5% 75%,25% 75%,25% 50%,0 50%)}.pm-button[aria-expanded=true]{background:#ffe7b0}.pm-button[aria-expanded=true]::after{transform:scaleY(-1)}
+.pm-face{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-menu.en{position:fixed;min-height:0;width:auto;z-index:2000;display:flex;flex-direction:column;box-sizing:border-box;border:4px solid #4a0b08;background:#fff8e6;box-shadow:inset 0 0 0 4px #ffcf1f,8px 8px 0 rgba(26,6,4,.35);padding:4px;color:#3a0d0a;font-size:16px;line-height:24px}
+.pm-menu>.field{flex:none;width:auto!important;margin:8px 8px 4px;min-height:44px!important}
+.pm-list{position:relative;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;padding:4px;list-style:none;outline:0;scrollbar-width:auto;scrollbar-color:#b3201a #ecc873}
+.pm-list li{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:6px 12px;cursor:pointer}.pm-list li+li{border-top:2px solid #f3dca0}.pm-list li.at{background:#a51b16;color:#ffe9a8}.pm-list li[aria-selected=true]{background:#ffcf1f;color:#3a0d0a}.pm-list li[aria-selected=true].at{box-shadow:inset 0 0 0 4px #4a0b08}
+.pm-text{flex:1;min-width:0;overflow-wrap:anywhere}.pm-list small{font-size:14px;line-height:18px;opacity:.85;white-space:nowrap}.pm-list .bn{flex:none;width:18px;height:34px;border:0;background:none;box-shadow:none}.pm-list .pm-none{cursor:default}

@@ -1,3 +1,7 @@
+import {marketSummary} from './market-cache.js';
+import {mirrorRow,hasMirror} from '../koth-storage.js';
+import {newsFeed,invalidateNews,failureType,cachedCollection} from './news-cache.js';
+import {ingest} from './ingest.js';
 import { authenticateRequest } from '../auth.js';
 import { getCompetitionIdentitySession } from '../competitions/identity.js';
 import { requireSameOrigin } from '../security.js';
@@ -5,7 +9,6 @@ import { json } from '../responses.js';
 import { vanillaAchievementCatalogue } from '../vanilla-achievement-catalogue.js';
 import customAchievementCapture from '../custom-achievement-capture.js';
 import { addPublishedGuildRosters, publicGuildDetails } from '../public-guild-details.js';
-import { verifyGuildMirror, verifyVoteMirror, verifyCommunityMirror } from './guild-mirror-identity.js';
 import { readGuildDirectory } from '../../api/leaderboards/[[path]].js';
 import { readLiveGuildDirectory, readPublicLeaderboardPlayers, resolvePublicGuildMembers } from '../live-guild-directory.js';
 import { publicMarketBanners, restoreBackupGuildBanners } from '../guild-banner-source.js';
@@ -14,13 +17,12 @@ import { projectGuildDirectory } from '../guild-directory-source.js';
 import { readPublicPlayerDirectory, enrichStoredPlayerGuilds, mergePublicPlayerRoster } from '../player-directory-source.js';
 import { readCommunityUpstream } from './upstream.js';
 import { receiveMarketSales } from './sales-push.js';
-import { salesStatements,snapshotStatement } from './persistence.js';
-import { writeLegacySalesBatch, hasMarketAwardStorage } from './sales-generation-fence.js';
+import { hasMarketAwardStorage } from './sales-generation-fence.js';
 import { topFiveByWeek,consecutiveTopWeeks,easternSaleDaySql } from './market-history.js';
 import { readLifetimeSales } from './market-lifetime-sales.js';
 import { readMarketLeaderboard } from './market-leaderboard.js';
 import { marketWeekKey, marketWeekRange } from '../../../public/assets/market/eastern-week.js';
-import { CONTENT_KINDS, SNAPSHOT_KINDS, identifier, text, validateRecord, decodeRow, publicRecord, projectSnapshot, verifyProducer } from './contracts.js';
+import { CONTENT_KINDS, SNAPSHOT_KINDS, identifier, text, validateRecord, decodeRow, publicRecord, projectSnapshot } from './contracts.js';
 import { uploadNewsMedia, readNewsMedia } from './news-media.js';
 
 import { queueAnnouncement, deliveryStatus, deliverAnnouncement } from './discord-delivery.js';
@@ -107,7 +109,8 @@ async function saveRecord(context,input,actor){
 async function writeRecord(env,record,actor,revision,announce){
   const db=env.COMMUNITY_DB, now=new Date().toISOString();
   const statements=recordStatements(db,record,actor,revision,now);
-  if(announce) statements.push(queueAnnouncement(db,record,actor,now));
+  if(announce) statements.push(queueAnnouncement(db,record,actor,now,revision+1));
+  await invalidateNews(env.EVENTS_DATA,record.kind);
   const result=await db.batch(statements);
   if(!result[0].meta.changes)return json({error:'revision_conflict'},409);
   const discordDelivery=announce ? await submitAnnouncement(env,record.slug) : undefined;
@@ -134,37 +137,6 @@ async function castVote(db,slug,request,actor,row,now){
       ON CONFLICT(poll,voter) DO UPDATE SET choice=excluded.choice,updated_at=excluded.updated_at`)
       .bind(actor.id,choice,now,slug,now,choice,row.revision).run();
   return result.meta.changes?null:json({error:'poll_closed_or_changed'},409);
-}
-async function ingest(db,request,env){
-  const raw=await body(request);
-  let mirrorError;
-  const input=JSON.parse(raw);
-  const mirrorVerifiers = {
-    'monthly-votes': verifyVoteMirror,
-    'guild-rosters': verifyGuildMirror,
-    guildquests: verifyCommunityMirror.bind(null, 'guildquests'),
-    bounties: verifyCommunityMirror.bind(null, 'bounties'),
-  };
-  const verifier = Object.hasOwn(mirrorVerifiers, input.kind) ? mirrorVerifiers[input.kind] : null;
-  const mirrorNonce=request.headers.has('authorization')
-    ? await verifier?.(request,undefined,undefined,error=>{mirrorError=error;}) : null;
-  if(!mirrorNonce&&!await verifyProducer(request,env,raw))
-    return json({error:'invalid_producer_signature',...(mirrorError?{identityError:mirrorError}:{})},401);
-  const now=new Date().toISOString(),nonce=mirrorNonce??request.headers.get('x-enthusia-nonce');
-  // Do not let the legacy signed writer bypass the v2 generation hold.
-  if(input.kind==='sales'&&env.COMMUNITY_SALES_PROTOCOL==='2')return json({error:'sales_generation_unavailable'},503,{'cache-control':'no-store'});
-  const first=db.prepare('INSERT INTO community_nonces(nonce,occurred_at) VALUES (?,?)').bind(nonce,now);
-  const cleanup=db.prepare('DELETE FROM community_nonces WHERE occurred_at<?').bind(new Date(Date.now()-86400000).toISOString());
-  let statements;
-  if(input.kind==='sales'){
-    statements=salesStatements(db,input);
-  }else{
-    const snapshot=projectSnapshot(input.kind,input);
-    statements=[snapshotStatement(db,input.kind,snapshot,now)];
-  }
-  try{const batch=[first,...statements,cleanup];const result=input.kind==='sales'
-    ?await writeLegacySalesBatch(db,batch):await db.batch(batch);if(input.kind!=='sales'&&!result[1].meta.changes)return json({error:input.kind==='guildquests'?'stale_quest_snapshot':'stale_snapshot'},409);}catch(error){if(String(error).includes('UNIQUE'))return json({error:'producer_replay'},409);throw error;}
-  return json({ok:true,received:input.kind==='prestige'?input.guilds.length:input.items.length});
 }
 const easternWeekSql=`date(${easternSaleDaySql},'weekday 0','-6 days')`;
 // A producer flag alone cannot establish historical coverage or continuity after a restore.
@@ -195,7 +167,7 @@ async function stallOfTheWeek(db, category) {
   const cutoff = new Date(Date.now()-15*60000).toISOString();
   const automatic = await db.prepare(`WITH qualified AS (
     SELECT s.id, s.stall, s.gold, s.occurred_at, a.owner_id, a.owner_name, a.representative_uuid
-    FROM market_sales s JOIN market_sale_award_owners a ON a.sale_id=s.id
+    FROM market_stall_sales s JOIN market_stall_owners a ON a.sale_id=s.id
     WHERE a.category=? AND s.occurred_at>=? AND s.occurred_at<?
   ), ranked AS (
     SELECT stall, owner_id FROM qualified GROUP BY stall, owner_id
@@ -210,7 +182,7 @@ async function stallOfTheWeek(db, category) {
     AND json_extract(coverage.payload,'$.awardReady')=1
   WHERE c.id=1 AND c.capture_from<=? AND c.captured_through>=? AND c.observed_at>=?
     AND NOT EXISTS (
-      SELECT 1 FROM market_sales s LEFT JOIN market_sale_award_owners a ON a.sale_id=s.id
+      SELECT 1 FROM market_stall_sales s LEFT JOIN market_stall_owners a ON a.sale_id=s.id
       WHERE a.sale_id IS NULL AND s.occurred_at>=? AND s.occurred_at<?
     )
   ORDER BY q.occurred_at DESC, q.id DESC LIMIT 1`).bind(category,start,end,start,end,cutoff,start,end).first();
@@ -218,18 +190,37 @@ async function stallOfTheWeek(db, category) {
     200, {'cache-control':'no-store'});
 }
 
-async function insights(db,url){
+function rankedStalls(totals){
+  const rows=totals.filter(row=>row.stall).slice(0,50);
+  return {results:rows.map(({stall,gold,quantity})=>({name:stall,gold,quantity,stalls:1}))};
+}
+async function priceHistory(db,url,priceStart,priceEnd){
+  if(!url.searchParams.get('item'))return {results:[]};
+  return db.prepare(`SELECT substr(occurred_at,1,10) AS day,item,SUM(gold)/SUM(quantity) AS price,SUM(quantity) AS quantity FROM market_sales WHERE occurred_at>=? AND occurred_at<=? AND item=? GROUP BY day,item ORDER BY day`).bind(priceStart,priceEnd,url.searchParams.get('item')??'').all();
+}
+async function marketHallResponse(db,bucket){
+  const [hall,stats]=await Promise.all([reviewedMarketAwards(db),mirrorRow(bucket,'market-cards')]);
+  if(stats)hall.cards=JSON.parse(stats.payload).items;
+  return json(hall);
+}
+async function insights(db,url,bucket){
   const view = url.searchParams.get('view');
-  if (view === 'stall-hall') return json(await reviewedMarketAwards(db));
+  if (view === 'stall-hall') return marketHallResponse(db,bucket);
   if (view === 'stall-week') return stallOfTheWeek(db, 'player');
   if (view === 'guild-stall-week') return stallOfTheWeek(db, 'guild');
   if (view === 'lifetime-sales') return json(await readLifetimeSales(db,url.searchParams));
   if (view === 'leaderboard') return json(await readMarketLeaderboard(db,url.searchParams));
+  return salesInsights(db,url,view);
+}
+async function salesInsights(db,url,view){
   const [start,end]=marketWeekRange(url.searchParams.get('week'));
   const mode=url.searchParams.get('mode')==='guild'?'guild':'stall';
   const now=Date.now(), before=days=>new Date(now-days*86400000).toISOString();
   const priceStart=before(30), priceEnd=new Date(now).toISOString();
-  const leaders=await db.prepare(`SELECT ${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM market_sales WHERE occurred_at>=? AND occurred_at<? AND ${mode}<>'' GROUP BY ${mode} ORDER BY gold DESC,${mode} ASC LIMIT 50`).bind(start,end).all();
+  if(view==='history')return json({history:(await priceHistory(db,url,priceStart,priceEnd)).results});
+  const ledger=mode==='stall'?'market_stall_sales':'market_sales';
+  const stallTotals=await db.prepare(`SELECT stall,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(*) AS recorded,COUNT(NULLIF(${mode},'')) AS attributed FROM ${ledger} WHERE occurred_at>=? AND occurred_at<? GROUP BY stall ORDER BY gold DESC,stall ASC`).bind(start,end).all();
+  const leaders=mode==='stall' ? rankedStalls(stallTotals.results) : await db.prepare(`SELECT ${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM market_sales WHERE occurred_at>=? AND occurred_at<? AND ${mode}<>'' GROUP BY ${mode} ORDER BY gold DESC,${mode} ASC LIMIT 50`).bind(start,end).all();
   const prices=await db.prepare(`SELECT item,SUM(gold)/SUM(quantity) AS price,SUM(quantity) AS quantity,COUNT(*) AS trades,MAX(occurred_at) AS lastSale,
     COUNT(DISTINCT substr(occurred_at,1,10)) AS recordedDays,
     (SUM(gold) FILTER (WHERE occurred_at>=?3)) / (SUM(quantity) FILTER (WHERE occurred_at>=?3)) AS latestDay,
@@ -238,19 +229,23 @@ async function insights(db,url){
     FROM market_sales WHERE occurred_at>=?1 AND occurred_at<=?2 GROUP BY item ORDER BY trades DESC LIMIT 500`).bind(priceStart,priceEnd,before(1),before(2)).all();
   const previous=await db.prepare(`SELECT item,SUM(gold)/SUM(quantity) AS price FROM market_sales WHERE occurred_at>=? AND occurred_at<? GROUP BY item`).bind(before(60),priceStart).all();
   const older=new Map(previous.results.map(v=>[v.item,v.price]));
-  const history=await db.prepare(`SELECT substr(occurred_at,1,10) AS day,item,SUM(gold)/SUM(quantity) AS price,SUM(quantity) AS quantity FROM market_sales WHERE occurred_at>=? AND occurred_at<=? AND item=? GROUP BY day,item ORDER BY day`).bind(priceStart,priceEnd,url.searchParams.get('item')??'').all();
-  const weeks=await db.prepare(`SELECT DISTINCT ${easternWeekSql} AS week FROM market_sales ORDER BY week DESC LIMIT 52`).all();
-  const recent=await db.prepare('SELECT MAX(occurred_at) AS updatedAt,COUNT(*) AS sales FROM market_sales').first();
+  const history=await priceHistory(db,url,priceStart,priceEnd);
+  const weeks=await db.prepare(`SELECT ${easternWeekSql} AS week, SUM(COUNT(*)) OVER () AS sales,
+    MAX(MAX(occurred_at)) OVER () AS updatedAt FROM ${ledger} GROUP BY week ORDER BY week DESC LIMIT 52`).all();
+  const recent=weeks.results[0]??{updatedAt:null,sales:0};
   const coverageComplete=salesCoverageComplete;
-  const hall=await db.prepare(`SELECT ${easternWeekSql} AS week,${mode} AS name,SUM(gold) AS gold FROM market_sales WHERE ${mode}<>'' GROUP BY week,${mode} ORDER BY week DESC,gold DESC,${mode} ASC LIMIT 1000`).all();
+  const hall=await db.prepare(`SELECT ${easternWeekSql} AS week,${mode} AS name,SUM(gold) AS gold,SUM(quantity) AS quantity,COUNT(DISTINCT stall) AS stalls FROM ${ledger} WHERE ${mode}<>'' GROUP BY week,${mode} ORDER BY week DESC,gold DESC,${mode} ASC LIMIT 1000`).all();
   const topWeeks=topFiveByWeek(hall.results);
   const selected=start.slice(0,10),streaks=consecutiveTopWeeks(leaders.results,topWeeks,start);
-  const stallTotals=await db.prepare('SELECT stall,SUM(gold) AS gold FROM market_sales WHERE occurred_at>=? AND occurred_at<? GROUP BY stall').bind(start,end).all();
+  const recordedSales=stallTotals.results.reduce((sum,row)=>sum+row.recorded,0);
+  const attributedSales=stallTotals.results.reduce((sum,row)=>sum+row.attributed,0);
   const priceChanges=prices.results.map(({latestDay,previousDay,...record})=>({...record,
     price24h:latestDay,
     change:older.has(record.item)?(record.price/older.get(record.item)-1)*100:null,
     change24h:latestDay!=null&&previousDay>0?(latestDay/previousDay-1)*100:null}));
-  return json({week:start,mode,coverageComplete,leaders:leaders.results.map(v=>({...v,streak:streaks.get(v.name)??0})),hallOfFame:[...topWeeks.entries()].filter(([week])=>week<=selected).map(([week,rows])=>({week,winner:rows[0]})),stallTotals:stallTotals.results,prices:priceChanges,history:history.results,weeks:weeks.results.map(v=>v.week),updatedAt:recent.updatedAt,sales:recent.sales});
+  const lastWeek=marketWeekKey(selected,-1);
+  const previousLeaders=hall.results.filter(row=>row.week===lastWeek).slice(0,50);
+  return json({week:start,mode,coverageComplete,previousLeaders,leaders:leaders.results.map(v=>({...v,streak:streaks.get(v.name)??0})),hallOfFame:[...topWeeks.entries()].filter(([week])=>week<=selected).map(([week,rows])=>({week,winner:rows[0]})),recordedSales,attributedSales,stallTotals:stallTotals.results.map(({stall,gold})=>({stall,gold})),prices:priceChanges,history:history.results,weeks:weeks.results.map(v=>v.week),updatedAt:recent.updatedAt,sales:recent.sales});
 }
 async function guildFallback(context, db) {
   let snapshot = null;
@@ -409,7 +404,7 @@ async function achievementResponse(db, env) {
     customUpdatedAt: custom.generatedAt ?? custom.updatedAt, items: [...definitions, ...vanilla.items] });
 }
 async function snapshotRoute(db, kind, env) {
-  const row = await db.prepare('SELECT payload,updated_at FROM community_snapshots WHERE kind=?').bind(kind).first();
+  const row = await mirrorRow(env.EVENTS_DATA,kind) ?? await db.prepare('SELECT payload,updated_at FROM community_snapshots WHERE kind=?').bind(kind).first();
   if (row) return storedSnapshot(row,kind,env);
   if (kind==='players') return playerDirectoryResponse(env);
   const upstream=await readCommunityUpstream(kind,env);
@@ -445,8 +440,8 @@ async function resolvePrestigeCredits(snapshot,db) {
   for (const h of history) h.credited=h.credited.map(uuid=>({uuid,name:names.get(uuid)??null}));
 }
 
-async function monthlyVotes(db) {
-  const row=await db.prepare("SELECT payload FROM community_snapshots WHERE kind='monthly-votes'").first();
+async function monthlyVotes(db,env) {
+  const row=await mirrorRow(env.EVENTS_DATA,'monthly-votes') ?? await db.prepare("SELECT payload FROM community_snapshots WHERE kind='monthly-votes'").first();
   if (!row) return unavailable();
   const snapshot=projectSnapshot('monthly-votes',JSON.parse(row.payload));
   const now=new Date();
@@ -463,8 +458,12 @@ async function publicRoute(context, parts) {
   if (context.request.method!=='GET' || parts.length!==1) return notFound();
   const db = context.env.COMMUNITY_DB, kind = parts[0];
   if(kind==='guild-rosters')return notFound();
-  if(kind==='monthly-votes')return monthlyVotes(db);
-  if (SNAPSHOT_KINDS.has(kind)) return snapshotRoute(db,kind,context.env);
+  if(kind==='monthly-votes')return monthlyVotes(db,context.env);
+  if(cachedCollection(kind))return newsFeed(context.env.EVENTS_DATA,kind,()=>recordList(db,kind,false));
+  return publicCollection(db,kind,context.env);
+}
+function publicCollection(db,kind,env){
+  if (SNAPSHOT_KINDS.has(kind)) return snapshotRoute(db,kind,env);
   return CONTENT_KINDS.has(kind) ? recordList(db,kind,false) : notFound();
 }
 
@@ -477,12 +476,12 @@ async function routeCommunity(context, parts, dependencies) {
         ? receiveMarketSales(context.env,context.request,await body(context.request)) : notFound();
     case 'ingest':
       return parts.length===1 && context.request.method==='POST'
-        ? ingest(context.env.COMMUNITY_DB,context.request,context.env) : notFound();
+        ? ingest(context.env.COMMUNITY_DB,context.request,context.env,await body(context.request)) : notFound();
     case 'admin': return adminRoute(context,parts,dependencies);
     case 'polls': return pollRoute(context,parts,dependencies);
     case 'alerts': return alertsRoute(context,parts,dependencies);
     case 'insights':
-      return context.request.method==='GET' ? insights(context.env.COMMUNITY_DB,new URL(context.request.url)) : notFound();
+      return context.request.method==='GET' ? marketSummary(context.env.EVENTS_DATA,context.request,()=>insights(context.env.COMMUNITY_DB,new URL(context.request.url),context.env.EVENTS_DATA)) : notFound();
     default: return publicRoute(context,parts);
   }
 }
@@ -490,7 +489,7 @@ async function routeCommunity(context, parts, dependencies) {
 function requestError(error) {
   if (error instanceof SyntaxError) return json({error:'invalid_json'},400);
   if (/^(invalid_|missing_|body_too_large|duplicate_)/.test(error.message)) return json({error:error.message},400);
-  return unavailable();
+  return json({error:'community_service_unavailable'},503,{'x-feed-status':failureType(error)});
 }
 
 function requestBoundary(request, parts) {
@@ -529,7 +528,11 @@ export async function handleCommunity(context,dependencies={editor,identity}) {
   if (request.method==='GET' && parts.length===1 && parts[0]==='achievements') {
     return achievementResponse(db,env);
   }
-  if (!db) return unavailable();
+  if (!db && !standalone(env,parts[0])) return unavailable();
   try { return await routeCommunity(context,parts,dependencies); }
   catch (error) { return requestError(error); }
+}
+
+function standalone(env,kind){
+  return kind==='ingest'||Boolean(env.EVENTS_DATA && (cachedCollection(kind)||hasMirror(kind)));
 }

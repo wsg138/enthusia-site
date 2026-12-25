@@ -42,7 +42,7 @@ for (const file of htmlFiles) {
   references.push(...[...html.matchAll(/url\((["']?)([^)"'\s]+)\1\)/g)].map(match=>match[2]).filter(value=>!value.startsWith("var(")));
   for (const value of references) {
     const reference = value.split(/[?#]/, 1)[0];
-    if (!reference || /^(?:https?:|mailto:|tel:|data:|\/\/)/.test(reference)) continue;
+    if (!reference || /^(?:https?:|mailto:|tel:|data:|minecraft:|\/\/)/.test(reference)) continue;
     const localPath = reference.startsWith("/")
       ? path.join(publicDir, reference.slice(1))
       : path.resolve(path.dirname(fullPath), reference);
@@ -130,9 +130,9 @@ for (const file of marketRequired) {
 const marketHtml = await readFile(path.join(publicDir, "market.html"), "utf8");
 if (!marketHtml.includes('href="market.html" class="active" aria-current="page"')) errors.push("market.html: missing active Market navigation");
 if (!marketHtml.includes("NOT AN OFFICIAL MINECRAFT PRODUCT")) errors.push("market.html: missing Minecraft product disclaimer");
-const ownerUrlScript = marketHtml.indexOf("assets/market/market-owner-url.js");
-const marketScript = marketHtml.indexOf("assets/market/market.js");
-if (ownerUrlScript < 0 || marketScript < 0 || ownerUrlScript > marketScript) errors.push("market.html: owner URL helper must load before the Market viewer");
+const adapterScript = marketHtml.indexOf("assets/market/market-adapter.js");
+const marketScript = marketHtml.indexOf("assets/market-view.js");
+if (adapterScript < 0 || marketScript < 0 || adapterScript > marketScript) errors.push("market.html: the Market adapter must load before the Market viewer");
 for (const file of topLevelHtmlFiles.filter(file => !["404.html", "celestial-test.html"].includes(file))) {
   const html = await readFile(path.join(publicDir, file), "utf8");
   if (!html.includes('href="market.html"')) errors.push(`${file}: missing Market navigation`);

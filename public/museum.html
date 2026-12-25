@@ -149,8 +149,8 @@ button.frameit:hover{transform:translateY(-4px)}
 
 </style>
 <link rel="stylesheet" href="assets/exact-design.css"><link rel="stylesheet" href="assets/site-refinements.css?v=header-20261119">
-</head>
-<body data-exact-collection="museum">
+<link rel="stylesheet" href="assets/timeline-view.css?v=44c8a4d0"><link rel="stylesheet" href="assets/guild-view.css?v=fe20112f"><link rel="stylesheet" href="assets/store-layout.css"><link rel="stylesheet" href="assets/player-view.css?v=b2f3b4e5"><link rel="stylesheet" href="assets/rank-tag.css?v=fb19ae40"><link rel="stylesheet" href="assets/more-view.css?v=6da8bd18"><link rel="stylesheet" href="assets/player-model.css?v=306b4050"><link rel="stylesheet" href="assets/foot-fold.css?v=072f82d1"><link rel="stylesheet" href="assets/pick-menu.css?v=365a0774"></head>
+<body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="en">
 
@@ -188,6 +188,7 @@ button.frameit:hover{transform:translateY(-4px)}
 <a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -221,138 +222,15 @@ button.frameit:hover{transform:translateY(-4px)}
 <div style="max-width: 1240px; min-height: 240px; margin: 0 auto; padding: 48px 24px 32px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center">
 <p class="tag tag-gold" style="letter-spacing: 2px">WORLD</p>
 <h1 id="museum-title" class="t-hero2" style="color: var(--head); text-shadow: 6px 6px 0 var(--head-sh)">MAPART MUSEUM</h1>
-<p style="max-width: 700px; padding: 12px 20px; background: rgba(74, 11, 8, 0.8); border: 4px solid #4a0b08">The permanent collection: every map artwork on the walls, and the players who made it.</p>
+<p style="max-width: 700px; padding: 12px 20px; background: rgba(74, 11, 8, 0.8); border: 4px solid #4a0b08">Map artwork by Enthusia players, hung for good.</p>
 </div>
 <div class="crenel"></div>
 </section>
-<section class="s-cream" aria-label="The collection" style="padding: 72px 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-
-<div class="tip fret" style="padding: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px">
-<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-<span class="tag tag-gold" style="align-self: flex-start">Opens mid-November 2026</span>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">The first pieces come from the Mapart Competition</h3>
-<p>The competition opens on 24 October and voting starts on 8 November. Winners and accepted entries are hung when the results are announced.</p>
-</div>
-<a class="btn btn-gold" href="competitions/detail.html?competition=mapart">Enter the competition</a>
-</div>
-
-<div class="tab-head" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">THE COLLECTION</p>
-<h2 class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Walk the halls</h2>
-</div>
-<div class="tabs" role="group" aria-label="Filter by wing" style="display: flex; flex-wrap: wrap; gap: 12px">
-<button class="chip" type="button" data-b-aria-pressed="{{fAll}}" data-on-click="pickAll">All</button>
-<button class="chip" type="button" data-b-aria-pressed="{{fComp}}" data-on-click="pickComp">Competition</button>
-<button class="chip" type="button" data-b-aria-pressed="{{fCommunity}}" data-on-click="pickCommunity">Community</button>
-<button class="chip" type="button" data-b-aria-pressed="{{fStaff}}" data-on-click="pickStaff">Staff picks</button>
-</div>
-</div>
-<p class="note">Mockup note: the museum has no pieces yet, so these frames are stand-ins. Each one will show the real map, its title and its artist.</p>
-
-<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px">
-<div style="flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
-<p aria-live="polite" style="color: var(--muted)"><span data-b-text="countLine"></span></p>
-<div class="wall">
-<template data-collection-template="" data-variant="0"><div class="" style="display: flex; flex-direction: column; gap: 8px" data-b-class="{{m0}}">
-<button class="frameit" type="button" aria-label="Exhibit 01, Competition 2026" data-b-aria-pressed="{{ms0}}" data-on-click="mk0"><span class="map mp0"></span></button>
-<span>Exhibit 01</span>
-<span style="color: var(--muted)">2 x 2 maps</span>
-</div></template>
-<template data-collection-template="" data-variant="1"><div class="" style="display: flex; flex-direction: column; gap: 8px" data-b-class="{{m1}}">
-<button class="frameit" type="button" aria-label="Exhibit 02, Competition 2026" data-b-aria-pressed="{{ms1}}" data-on-click="mk1"><span class="map mp1"></span></button>
-<span>Exhibit 02</span>
-<span style="color: var(--muted)">3 x 2 maps</span>
-</div></template>
-<template data-collection-template="" data-variant="2"><div class="" style="display: flex; flex-direction: column; gap: 8px" data-b-class="{{m2}}">
-<button class="frameit" type="button" aria-label="Exhibit 03, Competition 2026" data-b-aria-pressed="{{ms2}}" data-on-click="mk2"><span class="map mp2"></span></button>
-<span>Exhibit 03</span>
-<span style="color: var(--muted)">1 x 1 maps</span>
-</div></template>
-<template data-collection-template="" data-variant="3"><div class="" style="display: flex; flex-direction: column; gap: 8px" data-b-class="{{m3}}">
-<button class="frameit" type="button" aria-label="Exhibit 04, Community" data-b-aria-pressed="{{ms3}}" data-on-click="mk3"><span class="map mp3"></span></button>
-<span>Exhibit 04</span>
-<span style="color: var(--muted)">2 x 1 maps</span>
-</div></template>
-<template data-collection-template="" data-variant="4"><div class="" style="display: flex; flex-direction: column; gap: 8px" data-b-class="{{m4}}">
-<button class="frameit" type="button" aria-label="Exhibit 05, Community" data-b-aria-pressed="{{ms4}}" data-on-click="mk4"><span class="map mp4"></span></button>
-<span>Exhibit 05</span>
-<span style="color: var(--muted)">1 x 1 maps</span>
-</div></template>
-<template data-collection-template="" data-variant="5"><div class="" style="display: flex; flex-direction: column; gap: 8px" data-b-class="{{m5}}">
-<button class="frameit" type="button" aria-label="Exhibit 06, Community" data-b-aria-pressed="{{ms5}}" data-on-click="mk5"><span class="map mp5"></span></button>
-<span>Exhibit 06</span>
-<span style="color: var(--muted)">2 x 2 maps</span>
-</div></template>
-<template data-collection-template="" data-variant="6"><div class="" style="display: flex; flex-direction: column; gap: 8px" data-b-class="{{m6}}">
-<button class="frameit" type="button" aria-label="Exhibit 07, Community" data-b-aria-pressed="{{ms6}}" data-on-click="mk6"><span class="map mp6"></span></button>
-<span>Exhibit 07</span>
-<span style="color: var(--muted)">1 x 2 maps</span>
-</div></template>
-<template data-collection-template="" data-variant="7"><div class="" style="display: flex; flex-direction: column; gap: 8px" data-b-class="{{m7}}">
-<button class="frameit" type="button" aria-label="Exhibit 08, Staff picks" data-b-aria-pressed="{{ms7}}" data-on-click="mk7"><span class="map mp7"></span></button>
-<span>Exhibit 08</span>
-<span style="color: var(--muted)">2 x 2 maps</span>
-</div></template>
-<template data-collection-template="" data-variant="8"><div class="" style="display: flex; flex-direction: column; gap: 8px" data-b-class="{{m8}}">
-<button class="frameit" type="button" aria-label="Exhibit 09, Staff picks" data-b-aria-pressed="{{ms8}}" data-on-click="mk8"><span class="map mp8"></span></button>
-<span>Exhibit 09</span>
-<span style="color: var(--muted)">1 x 1 maps</span>
-</div></template>
-</div>
-</div>
-
-<div class="panel" style="flex: 2 1 360px; min-width: 0; padding: 28px; display: flex; flex-direction: column; gap: 16px">
-<p style="color: var(--kick); letter-spacing: 2px"><span data-b-text="dNo"></span></p>
-<div class="frameit" style="cursor: default"><span class="map" data-b-class="map {{dMap}}"><i>[Mapart image]</i></span></div>
-<h3 style="font-size: 32px; line-height: 40px; color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">[Mapart title]</h3>
-<p>[What the piece shows, in the artist's own words]</p>
-<dl class="meta">
-<div><dt>Artist</dt><dd><a href="players.html">[Player name]</a></dd></div>
-<div><dt>Size</dt><dd><span data-b-text="dSize"></span></dd></div>
-<div><dt>Wing</dt><dd><span data-b-text="dWing"></span></dd></div>
-<div><dt>Find it</dt><dd><span data-b-text="dWhere"></span></dd></div>
-<div><dt>Added</dt><dd>[Date]</dd></div>
-<div><dt>Helpers</dt><dd>[Material helpers]</dd></div>
-</dl>
-</div>
-</div>
-</div>
-</section>
-<section class="s-red" aria-label="Visit and submit" style="padding: 72px 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">GET ON THE WALL</p>
-<h2 class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">From your map to the museum</h2>
-</div>
-<ol class="grid4 eq">
-<li class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px"><span class="slot" style="width: 48px; height: 48px; font-size: 24px; line-height: 24px">1</span><h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Build it</h3><span>Make your map artwork on the server and fill the maps.</span></li>
-<li class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px"><span class="slot" style="width: 48px; height: 48px; font-size: 24px; line-height: 24px">2</span><h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Send it</h3><span>Mail the filled maps to the Mapart Manager with EnthusiaExpress.</span></li>
-<li class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px"><span class="slot" style="width: 48px; height: 48px; font-size: 24px; line-height: 24px">3</span><h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Review</h3><span>Staff check the piece against the rules and pick a wall for it.</span></li>
-<li class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 8px"><span class="slot" style="width: 48px; height: 48px; font-size: 24px; line-height: 24px">4</span><h3 style="font-size: 24px; line-height: 32px; color: var(--head)">On display</h3><span>It hangs in the museum and on this page, with your name on it.</span></li>
-</ol>
-<p class="note">The submission steps follow the planned Mapart Manager inbox. Confirm them before this page goes live.</p>
-<div class="panel" style="padding: 24px 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
-<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Carry it into battle</h3>
-<p style="color: var(--muted)">Devotee donors can display mapart on their shields, with the shield keeping its vanilla shape.</p>
-</div>
-<a class="btn btn-dark" href="store.html">Store ranks</a>
-</div>
-<div class="tip fret" style="padding: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
-<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">VISIT IN-GAME</p>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">See them at full size</h3>
-<p>The museum is built by 0uzen. [How to get there in-game]</p>
-</div>
-<div style="display: flex; flex-wrap: wrap; gap: 12px">
-<a class="btn btn-gold" href="join.html">Join the server</a>
-<a class="btn btn-dark" href="gallery.html">Screenshot gallery</a>
-</div>
-</div>
-</div>
+<section class="s-cream" aria-label="Mapart Museum" style="padding: 72px 0">
+<div class="gd-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px"><div class="mv"><script type="application/json" data-mv-items>[{"title": "Exhibit 01", "text": "A stand-in. The real piece will show its title, its artist and their own words about it.", "wing": "Competition 2026", "w": 2, "h": 2, "where": "Great Hall, north wall", "cls": "mp0"}, {"title": "Exhibit 02", "text": "A stand-in. The real piece will show its title, its artist and their own words about it.", "wing": "Competition 2026", "w": 3, "h": 2, "where": "Great Hall, north wall", "cls": "mp1"}, {"title": "Exhibit 03", "text": "A stand-in. The real piece will show its title, its artist and their own words about it.", "wing": "Competition 2026", "w": 1, "h": 1, "where": "Great Hall, east wall", "cls": "mp2"}, {"title": "Exhibit 04", "text": "A stand-in. The real piece will show its title, its artist and their own words about it.", "wing": "Community", "w": 2, "h": 1, "where": "Long Gallery", "cls": "mp3"}, {"title": "Exhibit 05", "text": "A stand-in. The real piece will show its title, its artist and their own words about it.", "wing": "Community", "w": 1, "h": 1, "where": "Long Gallery", "cls": "mp4"}, {"title": "Exhibit 06", "text": "A stand-in. The real piece will show its title, its artist and their own words about it.", "wing": "Community", "w": 2, "h": 2, "where": "Long Gallery", "cls": "mp5"}, {"title": "Exhibit 07", "text": "A stand-in. The real piece will show its title, its artist and their own words about it.", "wing": "Community", "w": 1, "h": 2, "where": "Long Gallery", "cls": "mp6"}, {"title": "Exhibit 08", "text": "A stand-in. The real piece will show its title, its artist and their own words about it.", "wing": "Staff picks", "w": 2, "h": 2, "where": "Founders Room", "cls": "mp7"}, {"title": "Exhibit 09", "text": "A stand-in. The real piece will show its title, its artist and their own words about it.", "wing": "Staff picks", "w": 1, "h": 1, "where": "Founders Room", "cls": "mp8"}]</script><div class="mv" data-mv-gallery><div class="gd-pic mv-piece" data-mv-piece aria-live="polite"></div>
+<div class="mv-chips" data-mv-wings role="group" aria-label="Pick a wing"></div><div class="mv-wall" data-mv-wall></div><p class="mv-small" data-mv-stand-in>The museum has no pieces yet, so these frames are stand-ins.</p></div>
+<div class="tip fret-sm mv-shut"><span data-mv-pic="filled_map"></span><div><h2>Not open yet</h2><p>The first pieces will come from the Mapart Competition. It is being rescheduled, and the new date will be announced on Discord.</p></div><a class="btn btn-gold" href="https://discord.gg/5ccgDCmNSc">Join the Discord</a></div>
+<div class="mv-title"><h2 class="t-h2">Get on the wall</h2></div><ol class="mv-steps panel"><li><b>1</b><span>Build it<small>Make your map artwork on the server and fill the maps.</small></span></li><li><b>2</b><span>Send it<small>Mail the filled maps to the Mapart Manager with EnthusiaExpress.</small></span></li><li><b>3</b><span>Review<small>Staff check the piece against the rules and pick a wall for it.</small></span></li><li><b>4</b><span>On display<small>It hangs in the museum and on this page, with your name on it.</small></span></li></ol><div class="tl-next"><p><b>Carry it into battle</b> Devotee donors can display mapart on their shields.</p><div><a class="btn btn-gold" href="store.html">Store ranks</a></div></div><div class="tl-next"><p><b>See them at full size</b> The museum is being built in-game by 0uzen.</p><div><a class="btn btn-gold" href="join.html">Join the server</a><a class="btn btn-dark" href="gallery.html">Screenshot gallery</a></div></div></div></div>
 </section>
 </main>
 
@@ -389,6 +267,7 @@ button.frameit:hover{transform:translateY(-4px)}
 <a href="guildquests.html">Guild quests</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -409,7 +288,6 @@ button.frameit:hover{transform:translateY(-4px)}
 <a href="store.html">Store</a>
 <a href="account.html">Account</a>
 <a href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Discord</a>
-<a href="404.html">404 page</a>
 
 </nav>
 
@@ -431,4 +309,4 @@ button.frameit:hover{transform:translateY(-4px)}
 
 
 
-<script src="assets/site-config.js" defer=""></script><script src="assets/enthusia.js" defer=""></script><script src="assets/design-bindings.js" defer=""></script><script type="module" src="assets/exact-collections.js"></script><script type="module" src="assets/staff-navigation.js"></script></body></html>
+<script src="assets/site-config.js?v=4ef8912b" defer=""></script><script src="assets/enthusia.js" defer=""></script><script type="module" src="assets/museum-view.js?v=96d2d2b0"></script><script type="module" src="assets/staff-navigation.js"></script><script src="assets/foot-fold.js?v=7f718951" defer></script><script src="assets/player-model.js?v=38f19d0b" defer></script><script src="assets/pick-menu.js?v=a405ca06" defer></script></body></html>

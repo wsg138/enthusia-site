@@ -32,7 +32,7 @@ test('stale founder roles refresh from Discord before staff authorization',async
     calls++;assert.equal(url,`https://discord.com/api/v10/guilds/${guild}/members/${user}`);
     assert.equal(options.headers.authorization,`Bot ${context.env.ENTHUSIA_SITE_DISCORD_BOT_TOKEN}`);
     assert.equal(new Headers(options.headers).get('user-agent'), 'DiscordBot (https://enthusia.info, 1.0)');
-    assert.equal(options.redirect,'error');assert.ok(options.signal);
+    assert.equal(options.redirect,'manual');assert.ok(options.signal);
     return member();
   },async()=>{
     const session=await context.authenticate();assert.deepEqual(session.roles,['founder']);
@@ -51,6 +51,7 @@ test('fresh staff roles do not trigger another Discord call',async()=>{
 for(const [name,fetcher] of [
   ['removed staff role',async()=>member([])],
   ['departed guild member',async()=>new Response('',{status:404})],
+  ['Discord redirect',async()=>Response.redirect('https://example.org/',302)],
   ['Discord outage',async()=>new Response('',{status:503})],
   ['rate limit',async()=>new Response('',{status:429})],
   ['wrong user',async()=>member([role],'100000000000000099')],

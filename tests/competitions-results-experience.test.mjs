@@ -56,14 +56,16 @@ test("detail view includes responsive skins, gallery lightbox, two-column rules,
 });
 
 test("about documentation explains PieCloak from its public contract", async () => {
-  const page = await readFile(new URL("../public/plugins.html", import.meta.url), "utf8");
-  assert.match(page, /id="piecloak"/);
-  assert.match(page, /Within 24 blocks/);
-  assert.match(page, /From 24 to 48 blocks/);
+  const page = await readFile(new URL("../public/about.html", import.meta.url), "utf8");
+  const slider = await readFile(new URL("../public/assets/about-view.js", import.meta.url), "utf8");
+  // The build serves plugins.html as /about, so the two must stay the same page.
+  assert.equal(await readFile(new URL("../public/plugins.html", import.meta.url), "utf8"), page);
+  assert.match(slider, /Up to 24 blocks away, everything is always sent/);
+  assert.match(slider, /From 24 to 48 blocks/);
   assert.match(page, /does not hide players or ordinary base blocks/);
   assert.match(page, /enthusia\.miraheze\.org\/wiki\/Main_Page/);
   assert.doesNotMatch(page, /Managed clues|base clues/);
-  assert.match(page, /build underground/);
+  assert.match(page, /Build underground/);
   assert.doesNotMatch(page, /exterior wall/);
   assert.match(page, /copper golems/);
 });

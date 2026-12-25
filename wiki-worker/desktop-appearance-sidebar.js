@@ -18,7 +18,7 @@
   function storageGet() {
     try {
       return window.localStorage ? localStorage.getItem(DEFAULTED_KEY) : null;
-    } catch (e) {
+    } catch {
       return null;
     }
   }

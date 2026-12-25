@@ -135,7 +135,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <link rel="stylesheet" href="assets/exact-design.css">
 <link rel="stylesheet" href="assets/site-refinements.css?v=header-20261119">
 <link rel="stylesheet" href="assets/store-layout.css">
-</head>
+<link rel="stylesheet" href="assets/timeline-view.css?v=44c8a4d0"><link rel="stylesheet" href="assets/guild-view.css?v=fe20112f"><link rel="stylesheet" href="assets/rank-tag.css?v=fb19ae40"><link rel="stylesheet" href="assets/store-view.css?v=c7839619"><link rel="stylesheet" href="assets/player-model.css?v=306b4050"><link rel="stylesheet" href="assets/foot-fold.css?v=072f82d1"><link rel="stylesheet" href="assets/pick-menu.css?v=365a0774"></head>
 <body data-exact-store="" data-mockup>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="en">
@@ -174,6 +174,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -214,6 +215,14 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <section class="s-cream" aria-label="Shop" style="padding: 32px 0 40px">
 <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
 
+<div class="st-try">
+<div class="gd-pic st-stage"><p class="st-tag" data-st-tag></p><div data-st-player class="st-player"></div></div>
+<div class="tip fret-sm st-side"><h2>Try it on</h2>
+<label>Your Minecraft name<input class="field" data-st-name type="text" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Steve"></label>
+<div class="st-ranks" role="group" aria-label="Rank to try"><button class="chip" type="button" aria-pressed="true" data-st-rank="avid">Avid</button><button class="chip" type="button" aria-pressed="false" data-st-rank="devotee">Devotee</button></div>
+<div class="tl-slots" data-st-list="avid" role="group" aria-label="Avid perks"><button class="tl-slot slot" type="button" aria-pressed="false" aria-label="Chat" data-st-perk="colours" data-text="Avid prefix, chat colours, bold, italic and underline." data-icon="oak_sign"></button><button class="tl-slot slot" type="button" aria-pressed="false" aria-label="/sit" data-st-perk="sit" data-text="Sit down anywhere with /sit." data-icon="oak_planks"></button><button class="tl-slot slot" type="button" aria-pressed="false" aria-label="/lay" data-st-perk="lay" data-text="Lie down with /lay." data-icon="red_bed"></button><button class="tl-slot slot" type="button" aria-pressed="false" aria-label="/sign" data-st-perk="sign" data-text="Put a coloured signature and a message on the item in your hand. It is permanent." data-icon="writable_book"></button><button class="tl-slot slot" type="button" aria-pressed="false" aria-label="/track" data-st-perk="track" data-text="Count player kills, mob kills or blocks mined on an item. The count stays when it changes hands." data-icon="iron_sword"></button><button class="tl-slot slot" type="button" aria-pressed="false" aria-label="[item]" data-st-perk="item" data-text="Show the item in your hand in chat." data-icon="netherite_sword"></button><button class="tl-slot slot" type="button" aria-pressed="false" aria-label="/seen" data-st-perk="seen" data-text="Check when a player last logged in." data-icon="clock"></button></div><div class="tl-slots" data-st-list="devotee" role="group" aria-label="Devotee perks" hidden><button class="tl-slot slot" type="button" aria-pressed="false" aria-label="Chat" data-st-perk="colours" data-text="Devotee prefix, chat colours, bold, italic and underline." data-icon="oak_sign"></button><button class="tl-slot slot" type="button" aria-pressed="false" aria-label="/mapshield" data-st-perk="shield" data-text="Put approved map art on your shield. Seen on Java Edition with the server resource pack." data-icon="filled_map"></button><button class="tl-slot slot" type="button" aria-pressed="false" aria-label="/spin" data-st-perk="twist" data-text="Spin on the spot with /spin." data-icon="ender_eye"></button><button class="tl-slot slot" type="button" aria-pressed="false" aria-label="[inv]" data-st-perk="inv" data-text="Share your inventory in chat." data-icon="bundle"></button><button class="tl-slot slot" type="button" aria-pressed="false" aria-label="[ender]" data-st-perk="ender" data-text="Share your ender chest in chat." data-icon="ender_pearl"></button><button class="tl-slot slot" type="button" aria-pressed="false" aria-label="/seen" data-st-perk="seen" data-text="Check when a player last logged in." data-icon="clock"></button></div>
+<p class="st-say" data-st-say aria-live="polite"></p><p class="chat mc" data-st-chat></p><p class="st-note">A preview. Chat and tooltips can look different in-game.</p></div>
+</div>
 <div style="display: flex; flex-direction: column; gap: 8px">
 
 <h2 id="ranks-title" class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Choose your rank</h2>
@@ -229,7 +238,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <span style="font-size: 48px; line-height: 56px; color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">$5.00</span>
 <span style="color: var(--muted)">USD - one-time, permanent</span>
 </div>
-<p class="chat"><span style="color: #55e0ff">[Avid]</span> <span data-b-text="chatName"></span>: hello!</p>
+<p class="chat mc"><span data-st-rk="Avid">[Avid]</span> <span data-b-text="chatName"></span>: hello!</p>
 <p>Sign your gear and track kills or blocks mined.</p>
 <details class="store-details"><summary>Avid perks and commands</summary>
 <div class="store-perks">
@@ -255,7 +264,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <span style="font-size: 48px; line-height: 56px; color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">$10.00</span>
 <span style="color: var(--muted)">USD per month - subscription</span>
 </div>
-<p class="chat"><span style="color: #8f9bff">[Devotee]</span> <span data-b-text="chatName"></span>: hello!</p>
+<p class="chat mc"><span data-st-rk="Devotee">[Devotee]</span> <span data-b-text="chatName"></span>: hello!</p>
 <p>Display approved map art on shields in Java Edition.</p>
 <details class="store-details"><summary>Devotee perks and commands</summary>
 <div class="store-perks">
@@ -284,7 +293,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <tr><th scope="row">Custom gear</th><td>Signatures and stat trackers</td><td>Approved map art on shields (Java)</td></tr>
 <tr><th scope="row">Poses</th><td>Sit and lie down</td><td>Spin</td></tr>
 <tr><th scope="row">Share in chat</th><td>Held item</td><td>Inventory and ender chest</td></tr>
-<tr><th scope="row">Chat prefix</th><td>[Avid]</td><td>[Devotee]</td></tr>
+<tr><th scope="row">Chat prefix</th><td><span class="rk-chip" data-st-rk="Avid">[Avid]</span></td><td><span class="rk-chip" data-st-rk="Devotee">[Devotee]</span></td></tr>
 <tr><th scope="row">Discord game chat</th><td>Read</td><td>Read and send</td></tr>
 <tr><th scope="row">Avatar head emoji</th><td>—</td><td>Included</td></tr>
 <tr><th scope="row">Start events and KOTH</th><td>—</td><td>When each feature launches</td></tr>
@@ -373,6 +382,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="guildquests.html">Guild quests</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -393,7 +403,6 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="store.html">Store</a>
 <a href="account.html">Account</a>
 <a href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Discord</a>
-<a href="404.html">404 page</a>
 
 </nav>
 
@@ -413,6 +422,6 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 
-<script src="assets/site-config.js" defer></script><script src="assets/enthusia.js" defer></script><script src="assets/design-bindings.js" defer></script><script src="assets/exact-store.js?v=rank-prices" defer></script>
-<script type="module" src="assets/staff-navigation.js"></script></body>
+<script src="assets/site-config.js?v=4ef8912b" defer></script><script src="assets/enthusia.js" defer></script><script src="assets/design-bindings.js" defer></script><script src="assets/exact-store.js?v=rank-prices" defer></script>
+<script type="module" src="assets/staff-navigation.js"></script><script type="module" src="assets/store-view.js?v=ba3372d2"></script><script src="assets/foot-fold.js?v=7f718951" defer></script><script src="assets/player-model.js?v=38f19d0b" defer></script><script src="assets/pick-menu.js?v=a405ca06" defer></script></body>
 </html>

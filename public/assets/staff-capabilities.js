@@ -1,7 +1,10 @@
 async function session(path) {
   try {
     const response = await fetch(path, {credentials:'same-origin', cache:'no-store', headers:{accept:'application/json'}});
-    return {status:response.status, data:response.ok ? await response.json() : {}};
+    const status = response.status;
+    if (response.ok) return {status, data:await response.json()};
+    const failure = status === 401 ? await response.json().catch(() => null) : null;
+    return {status, data:{}, staffSignInRequired:failure?.error === 'staff_sign_in_required'};
   } catch {
     return {status:0, data:{}};
   }
@@ -17,7 +20,9 @@ export function staffCapabilities(refresh=false) {
       competitions:reviewer.data.competitions === true,
       publishing:publisher.data.editor === true,
       gallery:gallery.data.authenticated === true && gallery.data.staff?.review === true,
+      staffSignInRequired:reviewer.staffSignInRequired === true,
       signedOut:reviewer.status === 401 && gallery.data.authenticated !== true,
+      reviewerUnavailable:!reviewer.status || reviewer.status >= 500,
       unavailable:[reviewer,publisher,gallery].some(result => !result.status || result.status >= 500)
     }));
   }

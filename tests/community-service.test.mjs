@@ -10,6 +10,7 @@ import { guildQuestPreview } from '../scripts/guild-quests-preview-data.mjs';
 function database(){
   const sql=new DatabaseSync(':memory:');sql.exec(readFileSync(new URL('../migrations/community/0001_community.sql',import.meta.url),'utf8'));
   sql.exec(readFileSync(new URL('../migrations/community/0002_market_generation_fence.sql',import.meta.url),'utf8'));
+  sql.exec(readFileSync(new URL('../migrations/community/0006_market_modified_sales.sql',import.meta.url),'utf8'));
   const db={prepare(query){let values=[];return {bind(...v){values=v;return this;},async first(){return sql.prepare(query).get(...values)??null;},async all(){return {results:sql.prepare(query).all(...values)};},async run(){const r=sql.prepare(query).run(...values);return {meta:{changes:Number(r.changes)}};}};},async batch(statements){sql.exec('BEGIN');try{const r=[];for(const s of statements)r.push(await s.run());sql.exec('COMMIT');return r;}catch(e){sql.exec('ROLLBACK');throw e;}}};
   return {db,sql};
 }
@@ -598,7 +599,13 @@ test('Discord announcement requires an opted-in publication and confirmed delive
     assert.ok(embed.description.includes('**🏠 Homes**\n> • Use `/home`'));
     assert.deepEqual(embed.footer,{text:'by Fain',icon_url:avatarUrl});
     assert.equal(embed.image.url,'https://enthusia.info'+article.image);
-    await call('admin/news',{...article,status:'published',announce:true,revision:3});
+    const statusPath='admin/discord-delivery/news/hello';
+    assert.equal((await (await call(statusPath)).json()).status,'sent');
+    const changed=await call('admin/news',{...article,title:'Next day',status:'published',announce:true,revision:3});
+    assert.equal((await changed.json()).discordDelivery,'earlier_revision');
+    assert.equal((await (await call(statusPath)).json()).status,'earlier_revision');
+    sql.exec("UPDATE community_records SET payload=json_remove(payload,'$.articleRevision') WHERE kind='discord_news_delivery'");
+    assert.equal((await (await call(statusPath)).json()).status,'legacy_receipt');
     await call('admin/discord-delivery/news/hello',{});
     assert.equal(sends.length,1);
     const preview=await call('admin/news',{...article,slug:'preview-only',status:'published',announce:true},'https://preview.pages.dev');
@@ -646,6 +653,9 @@ test('Discord retries only definitely unsent announcements and keeps the article
     assert.equal((await call('admin/news',{...input,slug:'collision',revision:1})).status,409);
     assert.equal((await (await call('admin/discord-delivery/news/collision')).json()).status,null);
     assert.equal((await call('discord_news_delivery')).status,404);
+    await call('admin/news',{...input,slug:'bad-config',status:'draft',revision:1});
+    assert.equal((await (await call('admin/discord-delivery/news/bad-config',{})).json()).status,'outdated');
+    assert.equal(sends,2);
   } finally {globalThis.fetch=originalFetch;sql.close();}
 });
 test('Market Hall of Fame exposes reviewed results for completed weeks without requiring current coverage',async()=>{
@@ -688,5 +698,45 @@ test('monthly vote board returns current and previous UTC standings without priv
     assert.equal(rollover.stale,true);
     assert.deepEqual(rollover.items,[]);
     assert.deepEqual(rollover.history,[{month:prior.slice(0,7),items:[{name:'*Bedrock Player',votes:17}]}]);
+  } finally {sql.close();}
+});
+
+test('Market charts read only one item and default summaries reuse recorded previous standings during outages',async()=>{
+  const {db,sql}=database();
+  let reads=0, stored;
+  const bucket={
+    async get(){return stored && {json:async()=>stored,etag:'v1'};},
+    async put(key,value){stored=JSON.parse(value);},
+  };
+  const get=async(query='')=>handleCommunity({
+    request:new Request('https://site.example/api/community/insights'+query),
+    params:{path:'insights'},env:{COMMUNITY_DB:db,EVENTS_DATA:bucket},
+  },dependencies);
+  try {
+    const date=new Date(Date.now()-7*86400000).toISOString();
+    sql.prepare('INSERT INTO market_sales VALUES (?,?,?,?,?,?,?)').run('trade','stall2','Guild','stone',2,80,date);
+    const prepare=db.prepare;
+    db.prepare=q=>{reads++;return prepare(q);};
+    const chart=await (await get('?view=history&item=stone')).json();
+    assert.equal(chart.history[0].price,40);
+    assert.equal(reads,1);
+    assert.equal(stored,undefined);
+    const add=sql.prepare('INSERT INTO market_sales VALUES (?,?,?,?,?,?,?)');
+    add.run('ranked','stall1','Guild','stone',1,5,new Date(Date.now()-1).toISOString());
+    add.run('unknown','','Guild','stone',1,5,new Date(Date.now()-1).toISOString());
+    const summary=await (await get()).json();
+    assert.equal(reads,6); // One chart lookup and five summary queries.
+    assert.equal(summary.sales,3);
+    assert.equal(summary.leaders[0].quantity,1);
+    assert.equal(summary.recordedSales,2);
+    assert.equal(summary.attributedSales,1);
+    assert.equal(summary.previousLeaders[0].name,'stall2');
+    db.prepare=()=>{throw new Error('D1 daily limit');};
+    assert.deepEqual(await (await get()).json(),summary);
+    assert.equal((await get('?view=history&item=dirt')).status,503);
+    stored.saved-=3600000;
+    assert.equal((await (await get()).json()).stale,true);
+    stored.saved-=86400000;
+    assert.equal((await get()).status,503);
   } finally {sql.close();}
 });

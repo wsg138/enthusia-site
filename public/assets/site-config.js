@@ -212,10 +212,8 @@ window.ENTHUSIA = {
         avatarUsername: "1aa50ca2-a806-4d5c-ae8e-a553fd1a8b7d",
         role: "Founder"
       },
-      { name: "Borlyn", username: "Borlyn", role: "Admin" },
       { name: "Toxik", username: "ToxikFlame11", role: "Admin" },
       { name: "Badger", username: "BadgersMC", role: "Developer" },
-      { name: "BoggersTheFish", username: "BoggersTheFish", role: "Developer" },
       { name: "Bob", username: "SirBobertt", role: "Mod" },
       { name: "Rafffff", username: "Rafffff3282", role: "Mod" },
       {
@@ -235,7 +233,7 @@ window.ENTHUSIA = {
         answer: [
           {
             type: "text",
-            value: "The main server version is 26.3, and any version 1.17 or above can join. The server updates toward the newest Minecraft version over time."
+            value: "Enthusia supports Minecraft Java 26.4. Players on Java 1.17 and newer can join."
           }
         ]
       },

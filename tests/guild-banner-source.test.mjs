@@ -24,7 +24,7 @@ test('direct guild designs take precedence over market copies and UUID formattin
 test('optional market failure retains guild rankings and its request carries no guild credentials',async()=>{
   const rankings={entries:[{id,name:'WOT'}]};
   for(const fetcher of [async()=>{throw Error('offline');},async()=>new Response('',{status:503}),async()=>new Response('invalid JSON')])assert.equal(await publicMarketBanners(rankings,fetcher),rankings);
-  const result=await publicMarketBanners(rankings,async(url,options)=>{assert.equal(url,'https://market-api.enthusia.info/v1/market');assert.deepEqual(options.headers,{Accept:'application/json'});assert.equal(options.redirect,'error');return Response.json({stalls:[owner()]});});assert.deepEqual(result.entries[0].banner,design);
+  const result=await publicMarketBanners(rankings,async(url,options)=>{assert.equal(url,'https://market-api.enthusia.info/v1/market');assert.deepEqual(options.headers,{Accept:'application/json'});assert.equal(options.redirect,'manual');return Response.json({stalls:[owner()]});});assert.deepEqual(result.entries[0].banner,design);
 });
 test('guild podium without a banner renders a neutral banner, never a member skin',()=>{
   const source=readFileSync(new URL('../public/assets/page-leaderboards.js',import.meta.url),'utf8');

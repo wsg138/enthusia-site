@@ -77,9 +77,9 @@ test("claim and reopen use the displayed appeal's UUID and version, never the ca
 });
 
 test("reviewer pages use a status-scoped cursor and keep exact record identity", async t => {
-  const queue = node(), search = node(), refresh = node(), status = node(), more = node(), notice = node();
+  const queue = node(), search = node(), refresh = node(), status = node(), more = node(), notice = node(), login = node();
   const controls = { "#appeals": queue, "#review-search": search, "#refresh": refresh, "#status": status,
-    "#reviewer-status": notice, "#load-more-appeals": more };
+    "#reviewer-appeals-sign-in": login, "#reviewer-status": notice, "#load-more-appeals": more };
   globalThis.document = { location: { origin }, createElement: node, querySelector: selector => controls[selector] };
   t.after(() => { delete globalThis.document; });
 
@@ -210,6 +210,19 @@ test("reviewer pages use a status-scoped cursor and keep exact record identity",
       assert.equal(url.hash, "");
     }
     assert.ok(reads.every(([, , , mode, redirect]) => mode === "same-origin" && redirect === "manual"));
+  });
+
+  await t.test("staff session recovery works during pagination", async () => {
+    replies.push(page(rows, "next_A-1"), Response.json({ error: "staff_sign_in_required" }, { status: 401 }));
+    await refresh.click();
+    await more.click();
+    assert.equal(queue.children.length, 0);
+    assert.equal(login.hidden, false);
+    assert.match(login.href, /returnTo=%2Freviewer%2Fappeals.html/);
+    replies.push(Response.json({ error: "staff_access_temporarily_unavailable" }, { status: 503 }));
+    await refresh.click();
+    assert.equal(login.hidden, true);
+    assert.match(notice.textContent, /Staff access could not be checked/);
   });
 
   await t.test("expired or denied authorization clears every page and cannot be undone by search", async () => {

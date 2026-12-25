@@ -150,9 +150,9 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 </style>
 <link rel="stylesheet" href="../assets/exact-design.css"><link rel="stylesheet" href="../assets/site-refinements.css?v=header-20261119">
-<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="stylesheet" href="../assets/timeline-view.css?v=44c8a4d0"><link rel="stylesheet" href="../assets/guild-view.css?v=fe20112f"><link rel="stylesheet" href="../assets/bounty-view.css?v=5a1a3a8d"><link rel="stylesheet" href="../assets/player-model.css?v=306b4050"><link rel="stylesheet" href="../assets/foot-fold.css?v=072f82d1"><link rel="stylesheet" href="../assets/pick-menu.css?v=365a0774"><meta name="robots" content="noindex,nofollow,noarchive">
 </head>
-<body data-exact-directory="bounties">
+<body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="en">
 
@@ -187,8 +187,10 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <div role="group" aria-label="Community"><strong>Community</strong>
 <a href="guilds.html">Guilds</a>
 <a href="guildquests.html">Guild quests</a>
+<a href="prestige.html">Hall of Prestige</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -227,166 +229,32 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <div class="crenel"></div>
 </section>
 <section class="s-cream" aria-label="Bounty board" style="padding: 72px 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px"><p class="exact-status" role="status" data-directory-status="" hidden=""></p>
-
-<div class="tab-head" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px">
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">THE BOARD</p>
-<h2 class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Most wanted</h2>
-</div>
-<p style="display: flex; align-items: center; gap: 12px; color: var(--good)"><span class="live"></span>Live from the server</p>
-</div>
-<div class="stats">
-<div class="stat"><b>6</b><span>Open bounties</span></div>
-<div class="stat"><b>7,310</b><span>Raw Gold on offer</span></div>
-<div class="stat"><b>2,400</b><span>Highest bounty</span></div>
-<div class="stat"><b>2</b><span>Claimed this week</span></div>
-</div>
-<div class="tab-head" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px">
-<div class="tabs" role="group" aria-label="Filter bounties" style="display: flex; flex-wrap: wrap; gap: 12px">
-<button class="chip" type="button" data-b-aria-pressed="{{fOpen}}" data-on-click="pickOpen">Open</button>
-<button class="chip" type="button" data-b-aria-pressed="{{fClaimed}}" data-on-click="pickClaimed">Claimed</button>
-<button class="chip" type="button" data-b-aria-pressed="{{fAll}}" data-on-click="pickAll">All</button>
-</div>
-<div role="group" aria-label="Sort bounties" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
-<span style="color: var(--muted)">Sort by</span>
-<button class="chip chip-sm" type="button" data-b-aria-pressed="{{sHigh}}" data-on-click="pickHigh">Highest</button>
-<button class="chip chip-sm" type="button" data-b-aria-pressed="{{sNew}}" data-on-click="pickNew">Newest</button>
-</div>
-</div>
-<p aria-live="polite" style="color: var(--muted)"><span data-b-text="countLine"></span></p>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 32px 24px; align-items: start">
-<template data-design-template="row" data-variant="0"><article class="poster" data-b-class="poster {{b0}}">
-<span class="w">WANTED</span>
-<img class="px" src="../assets/design/56e374cdacb7.png" alt="" style="width: 96px; height: 96px; border: 4px solid #4a0b08">
-
-<h3 style="font-size: 24px; line-height: 32px; overflow-wrap: anywhere; max-width: 100%">Steve</h3>
-<span style="font-size: 32px; line-height: 40px; color: #7d120e">2,400</span>
-<span>Raw Gold</span>
-<span style="color: #6b3a2a">Set by Alex and 2 others</span>
-<span style="color: #6b3a2a">3 Oct 2026</span>
-</article></template>
-<template data-design-template="row" data-variant="1"><article class="poster" data-b-class="poster {{b1}}">
-<span class="w">WANTED</span>
-<img class="px" src="../assets/design/56e374cdacb7.png" alt="" style="width: 96px; height: 96px; border: 4px solid #4a0b08">
-
-<h3 style="font-size: 24px; line-height: 32px; overflow-wrap: anywhere; max-width: 100%">Zuri</h3>
-<span style="font-size: 32px; line-height: 40px; color: #7d120e">1,850</span>
-<span>Raw Gold</span>
-<span style="color: #6b3a2a">Set by Kai</span>
-<span style="color: #6b3a2a">3 Oct 2026</span>
-</article></template>
-<template data-design-template="row" data-variant="2"><article class="poster" data-b-class="poster {{b2}}">
-<span class="w">WANTED</span>
-<img class="px" src="../assets/design/56e374cdacb7.png" alt="" style="width: 96px; height: 96px; border: 4px solid #4a0b08">
-
-<h3 style="font-size: 24px; line-height: 32px; overflow-wrap: anywhere; max-width: 100%">Noor</h3>
-<span style="font-size: 32px; line-height: 40px; color: #7d120e">1,200</span>
-<span>Raw Gold</span>
-<span style="color: #6b3a2a">Set by Sunny and 1 other</span>
-<span style="color: #6b3a2a">2 Oct 2026</span>
-</article></template>
-<template data-design-template="row" data-variant="3"><article class="poster" data-b-class="poster {{b3}}">
-<span class="w">WANTED</span>
-<img class="px" src="../assets/design/56e374cdacb7.png" alt="" style="width: 96px; height: 96px; border: 4px solid #4a0b08">
-
-<h3 style="font-size: 24px; line-height: 32px; overflow-wrap: anywhere; max-width: 100%">Makena</h3>
-<span style="font-size: 32px; line-height: 40px; color: #7d120e">900</span>
-<span>Raw Gold</span>
-<span style="color: #6b3a2a">Set by Efe</span>
-<span style="color: #6b3a2a">3 Oct 2026</span>
-</article></template>
-<template data-design-template="row" data-variant="4"><article class="poster" data-b-class="poster {{b4}}">
-<span class="w">WANTED</span>
-<img class="px" src="../assets/design/56e374cdacb7.png" alt="" style="width: 96px; height: 96px; border: 4px solid #4a0b08">
-
-<h3 style="font-size: 24px; line-height: 32px; overflow-wrap: anywhere; max-width: 100%">Ari</h3>
-<span style="font-size: 32px; line-height: 40px; color: #7d120e">640</span>
-<span>Raw Gold</span>
-<span style="color: #6b3a2a">Set by Steve and 3 others</span>
-<span style="color: #6b3a2a">2 Oct 2026</span>
-</article></template>
-<template data-design-template="row" data-variant="5"><article class="poster" data-b-class="poster {{b5}}">
-<span class="w">WANTED</span>
-<img class="px" src="../assets/design/56e374cdacb7.png" alt="" style="width: 96px; height: 96px; border: 4px solid #4a0b08">
-
-<h3 style="font-size: 24px; line-height: 32px; overflow-wrap: anywhere; max-width: 100%">Sunny</h3>
-<span style="font-size: 32px; line-height: 40px; color: #7d120e">320</span>
-<span>Raw Gold</span>
-<span style="color: #6b3a2a">Set by Noor</span>
-<span style="color: #6b3a2a">2 Oct 2026</span>
-</article></template>
-<template data-design-template="row" data-variant="6"><article class="poster" data-b-class="poster {{b6}}">
-<span class="w">WANTED</span>
-<img class="px" src="../assets/design/56e374cdacb7.png" alt="" style="width: 96px; height: 96px; border: 4px solid #4a0b08">
-<span class="stamp">CLAIMED</span>
-<h3 style="font-size: 24px; line-height: 32px; overflow-wrap: anywhere; max-width: 100%">Kai</h3>
-<span style="font-size: 32px; line-height: 40px; color: #7d120e">1,500</span>
-<span>Raw Gold</span>
-<span style="color: #1c7a32">Claimed by Efe</span>
-<span style="color: #6b3a2a">2 Oct 2026</span>
-</article></template>
-<template data-design-template="row" data-variant="7"><article class="poster" data-b-class="poster {{b7}}">
-<span class="w">WANTED</span>
-<img class="px" src="../assets/design/56e374cdacb7.png" alt="" style="width: 96px; height: 96px; border: 4px solid #4a0b08">
-<span class="stamp">CLAIMED</span>
-<h3 style="font-size: 24px; line-height: 32px; overflow-wrap: anywhere; max-width: 100%">Alex</h3>
-<span style="font-size: 32px; line-height: 40px; color: #7d120e">750</span>
-<span>Raw Gold</span>
-<span style="color: #1c7a32">Claimed by Makena</span>
-<span style="color: #6b3a2a">3 Oct 2026</span>
-</article></template>
+<div class="bt-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box">
+<p class="exact-status" role="status" data-bt-status>Loading the bounty board...</p>
+<div data-bt-page hidden>
+<div class="bt-chips" role="group" aria-label="Choose a view" data-bt-view></div>
+<div class="bt-tools"><div class="bt-chips" role="group" aria-label="Filter bounties" data-bt-filter></div><label class="bt-sort">Sort by <select class="field" data-bt-sort></select></label><input class="field" type="search" data-bt-find placeholder="Find a player" aria-label="Find a player" autocomplete="off"></div>
+<p class="bt-note" role="status" data-bt-count></p>
+<div class="bt-board" data-bt-board><ul class="bt-wall" role="list" data-bt-wall></ul></div>
+<div class="bt-menu" data-bt-menu hidden></div>
+<div class="bt-more" data-bt-more></div>
+<div class="bt-stage" data-bt-stage></div>
+<div class="gd-stats bt-stats" data-bt-stats></div>
 </div>
 </div>
 </section>
-<section class="s-red" aria-label="How bounties work" style="padding: 72px 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-
-<div style="display: flex; flex-direction: column; gap: 8px">
-<p style="color: var(--kick); letter-spacing: 2px">HOW IT WORKS</p>
-<h2 class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Name your price</h2>
-</div>
-<div class="grid3 eq">
-<div class="tip fret-sm" style="padding: 24px; display: flex; flex-direction: column; gap: 8px">
-<span class="slot" style="width: 48px; height: 48px; font-size: 24px; line-height: 24px">1</span>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Set it</h3>
-<p>Put Raw Gold on any player from in-game, at a price of your choosing.</p>
-<span class="cmd">/bounty</span>
-</div>
-<div class="tip fret-sm" style="padding: 24px; display: flex; flex-direction: column; gap: 8px">
-<span class="slot" style="width: 48px; height: 48px; font-size: 24px; line-height: 24px">2</span>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Hunt</h3>
-<p>Bounties are public. Find your target and win the fight, anywhere PvP is allowed.</p>
-<span class="cmd">/bounty list</span>
-</div>
-<div class="tip fret-sm" style="padding: 24px; display: flex; flex-direction: column; gap: 8px">
-<span class="slot" style="width: 48px; height: 48px; font-size: 24px; line-height: 24px">3</span>
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Collect</h3>
-<p>The kill pays out the gold, and you keep the head of the slain as a trophy.</p>
-
-</div>
-</div>
-</div>
-</section>
-<section class="s-cream" aria-label="More ways to settle it" style="padding: 72px 0">
-<div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
-
-<div class="grid3">
-<div class="panel" style="padding: 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Settle it in the arena</h3>
-<p>Challenge them to a Death Duel instead, with a wager and a loot vault for the winner.</p>
-<a class="btn btn-dark" href="events.html">Events and duels</a>
-</div>
-<div class="panel" style="padding: 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Know your target</h3>
-<p>Look up their guild, their allies and their record before you go hunting.</p>
-<a class="btn btn-dark" href="players.html">Player profiles</a>
-</div>
-<div class="panel" style="padding: 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
-<h3 style="font-size: 24px; line-height: 32px; color: var(--head)">Bounties in the Discord</h3>
-<p>Players also post their own offers in the bounty board channel on Discord.</p>
-<a class="btn btn-dark" href="https://discord.gg/5ccgDCmNSc">Open Discord</a>
-</div>
+<section class="s-red" aria-labelledby="bt-how" style="padding: 56px 0">
+<div class="bt-wrap" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box">
+<h2 id="bt-how" class="t-h2" style="color: var(--head); text-shadow: 4px 4px 0 var(--head-sh)">Name your price</h2>
+<ol class="bt-steps" role="list">
+<li class="tip"><span class="slot" aria-hidden="true">1</span><div><h3>Set it</h3><p>Put Raw Gold on any player from in-game, at a price of your choosing.</p><button class="cmd" type="button" data-bt-copy="/bounty">/bounty</button></div></li>
+<li class="tip"><span class="slot" aria-hidden="true">2</span><div><h3>Hunt</h3><p>Bounties are public. Find your target and win the fight, anywhere PvP is allowed.</p><button class="cmd" type="button" data-bt-copy="/bounty list">/bounty list</button></div></li>
+<li class="tip"><span class="slot" aria-hidden="true">3</span><div><h3>Collect</h3><p>The kill pays out the gold, and you keep the head of the slain as a trophy.</p></div></li>
+</ol>
+<div class="bt-links">
+<a class="btn btn-dark" href="events.html"><span><b>Events and duels</b><small>Settle it in a Death Duel instead, with a wager and a loot vault for the winner.</small></span></a>
+<a class="btn btn-dark" href="players.html"><span><b>Player profiles</b><small>Look up their guild and record before you go hunting.</small></span></a>
+<a class="btn btn-dark" href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener"><span><b>Bounties in the Discord</b><small>Players also post their own offers in the bounty board channel.</small></span></a>
 </div>
 </div>
 </section>
@@ -425,6 +293,7 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="guildquests.html">Guild quests</a>
 <a href="players.html">Players</a>
 <a href="leaderboards.html">Leaderboards</a>
+<a href="matches.html">Matches</a>
 <a href="halloffame.html">Hall of Fame</a>
 <a href="achievements.html">Achievements</a>
 <a href="creators.html">Creators</a>
@@ -445,7 +314,6 @@ a{color:#b3201a}a:hover{color:#7d120e}
 <a href="store.html">Store</a>
 <a href="account.html">Account</a>
 <a href="https://discord.gg/5ccgDCmNSc" target="_blank" rel="noopener">Discord</a>
-<a href="404.html">404 page</a>
 
 </nav>
 
@@ -467,4 +335,4 @@ a{color:#b3201a}a:hover{color:#7d120e}
 
 
 
-<script src="../assets/site-config.js" defer=""></script><script src="../assets/enthusia.js" defer=""></script><script type="module" src="../assets/exact-directory.js?directory-feed-state=20261102"></script><script type="module" src="../assets/staff-navigation.js"></script></body></html>
+<script src="../assets/site-config.js?v=4ef8912b" defer=""></script><script src="../assets/enthusia.js" defer=""></script><script type="module" src="../assets/bounty-view.js?v=362d2fa7"></script><script type="module" src="../assets/staff-navigation.js"></script><script src="../assets/foot-fold.js?v=7f718951" defer></script><script src="../assets/player-model.js?v=38f19d0b" defer></script><script src="../assets/pick-menu.js?v=a405ca06" defer></script></body></html>

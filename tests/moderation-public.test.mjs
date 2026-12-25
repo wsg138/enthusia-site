@@ -2,16 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 
-test("moderation page uses a CSP-compliant external same-origin script", () => {
-  const html = readFileSync(new URL("../public/moderation.html", import.meta.url), "utf8");
-  const policy = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
-  assert.match(policy, /script-src 'self'/);
-  assert.match(html, /<script src="assets\/moderation\.js\?v=1" defer><\/script>/);
-  assert.doesNotMatch(html, /<script\s*>/i);
-  const script = readFileSync(new URL("../public/assets/moderation.js", import.meta.url), "utf8");
-  assert.match(script, /loadRecent\(true\)/);
-});
-
+import { onRequest } from "../functions/moderation.js";
 import { buildPunishmentsTarget, clampLimit } from "../functions/api/moderation/punishments.js";
 import { buildSearchTarget, isValidSearchQuery } from "../functions/api/moderation/search.js";
 import { buildCaseTarget, isValidCaseId } from "../functions/api/moderation/cases/[id].js";
@@ -19,7 +10,7 @@ import { buildCaseTarget, isValidCaseId } from "../functions/api/moderation/case
 test("appeal and staff reviewer interfaces comply with script-src self", () => {
   const cases = [
     ["../public/appeal.html", "assets/appeals.js?v=7", "../public/assets/appeals.js"],
-    ["../public/reviewer/appeals.html", "../assets/reviewer-appeals.js?v=5", "../public/assets/reviewer-appeals.js"]
+    ["../public/reviewer/appeals.html", "../assets/reviewer-appeals.js?v=appeals-pages", "../public/assets/reviewer-appeals.js"]
   ];
   for (const [htmlPath, src, jsPath] of cases) {
     const html = readFileSync(new URL(htmlPath, import.meta.url), "utf8");
@@ -29,11 +20,12 @@ test("appeal and staff reviewer interfaces comply with script-src self", () => {
   }
 });
 
-test("public case renderer never enumerates unapproved case fields", () => {
-  const script = readFileSync(new URL("../public/assets/moderation.js", import.meta.url), "utf8");
-  assert.doesNotMatch(script, /Object\.keys\(detail\)/);
-  assert.doesNotMatch(script, /JSON\.stringify\(value\)/);
-  assert.match(script, /"publicReason"/);
+test("the old moderation page forwards to Punishments", () => {
+  const response = onRequest({ request: new Request("https://enthusia.info/moderation") });
+  assert.equal(response.status, 308);
+  assert.equal(response.headers.get("location"), "https://enthusia.info/punishments");
+  const html = readFileSync(new URL("../public/moderation.html", import.meta.url), "utf8");
+  assert.match(html, /http-equiv="refresh" content="0;url=punishments\.html"/);
 });
 
 test("buildPunishmentsTarget defaults to limit=30 with no other params", () => {

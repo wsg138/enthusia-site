@@ -173,7 +173,7 @@
           this.reconnectAttempt = 0;
           if (!this.isSocketOpen()) this.scheduleReconnect(0);
           return snapshot;
-        } catch (error) {
+        } catch {
           if (this.source !== "api") this.emitStatus("unavailable");
           else this.emitStatus(this.online ? "reconnecting" : "offline");
           this.scheduleSnapshotRetry();

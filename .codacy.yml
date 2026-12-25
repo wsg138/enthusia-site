@@ -4,3 +4,6 @@ engines:
     exclude_paths:
       # This D1 migration uses SQLite and is executed by the community tests.
       - "migrations/community/0002_market_generation_fence.sql"
+# D1 SQLite views and RAISE triggers are verified by the SQLite migration test.
+exclude_paths:
+  - "migrations/community/0006_market_modified_sales.sql"

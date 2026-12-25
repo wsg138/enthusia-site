@@ -28,7 +28,7 @@ async function requiredFile(filePath) {
   try {
     return await readFile(filePath);
   } catch (error) {
-    if (error?.code === "ENOENT") throw new Error(`Missing required deployment asset: ${filePath}`);
+    if (error?.code === "ENOENT") throw new Error(`Missing required deployment asset: ${filePath}`, { cause: error });
     throw error;
   }
 }

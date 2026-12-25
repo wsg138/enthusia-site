@@ -1,4 +1,4 @@
-import { communityApiPath } from './community-route.js?v=monthly-votes';
+import { communityApiPath } from './community-route.js?v=compact-market';
 
 function applyAttributes(node,attributes){
   for(const [key,value] of Object.entries(attributes)){

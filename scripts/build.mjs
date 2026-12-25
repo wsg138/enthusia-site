@@ -9,7 +9,10 @@ const client = path.join(output, "client");
 
 await rm(output, { recursive: true, force: true });
 await mkdir(client, { recursive: true });
-await cp(source, client, { recursive: true });
+await cp(source, client, {
+  recursive: true,
+  filter: file => file !== path.join(source, "celestial-test.html")
+});
 await cp(path.join(source, "plugins.html"), path.join(client, "about.html"));
 await cp(path.join(source, "404.html"), path.join(client, "branded-not-found.html"));
 await mkdir(path.join(output, ".openai"), { recursive: true });

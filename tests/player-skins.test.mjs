@@ -55,3 +55,14 @@ test('a new Floodgate UUID can use the current Geyser skin without a saved textu
     'https://mc-heads.net/avatar/'+bedrockTexture+'/48'
   ]);
 });
+
+test('the 3D models get the whole skin texture, and a clear miss when there is none',async()=>{
+  const urls=[];
+  const route=createSkinRoute(async url=>{urls.push(String(url));return pngResponse();});
+  const result=await route(request(bedrockId,'skin'));
+  assert.equal(result.headers.get('content-type'),'image/png');
+  assert.deepEqual(urls,['https://mc-heads.net/skin/'+bedrockTexture]);
+  const missing=await createSkinRoute(async()=>new Response('no',{status:404}))(request('AbsentName09','skin'));
+  assert.equal(missing.status,404);
+  assert.equal((await createSkinRoute()(request('https://example.org/skin','skin'))).status,404);
+});

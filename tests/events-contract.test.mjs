@@ -2,7 +2,7 @@
 //
 // 1. Board-name parsing via the exported getRequestedBoard helper.
 // 2. onRequestGet routing: index default, known boards, unknown board 404,
-//    missing R2 binding 500, missing R2 object 404, success passthrough.
+//    missing R2 binding 500, unpublished optional boards, missing index 404, success passthrough.
 // 3. Sample schedule.json / stats.json fixtures validated against the
 //    documented JSON contract via the exported validators.
 
@@ -108,16 +108,6 @@ test("onRequestGet: missing R2 binding returns 500 JSON error", async () => {
   assert.equal(body.binding, "EVENTS_DATA");
 });
 
-test("onRequestGet: missing R2 object returns 404 JSON error", async () => {
-  const env = { EVENTS_DATA: { get: async () => null } };
-  const { status, body } = await readJson(
-    onRequestGet({ params: { path: ["stats"] }, env })
-  );
-  assert.equal(status, 404);
-  assert.equal(body.ok, false);
-  assert.equal(body.key, "events/stats.json");
-});
-
 test("onRequestGet: empty board serves the index board", async () => {
   const env = { EVENTS_DATA: { get: async () => null } };
   const { status, body } = await readJson(
@@ -177,3 +167,27 @@ test("validateStatsDoc: rejects malformed rows", () => {
   delete noDate.recentEvents[1].date;
   assert.throws(() => validateStatsDoc(noDate), /recentEvents\[1\].*"date"/);
 });
+
+for (const board of ["schedule", "stats"]) {
+  test("missing " + board + " export has an explicit uncached unpublished state", async () => {
+    const env = { EVENTS_DATA: { get: async () => null } };
+    const response = await onRequestGet({params:{path:[board]}, env});
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    const body = await response.json();
+    assert.equal(body.status, "unpublished");
+    assert.equal(body.updatedAt, null);
+    if (board === "stats") assert.deepEqual(body.recentEvents, []);
+    else {
+      assert.equal(body.physicalEvents.nextEventAt, null);
+      assert.equal(body.physicalEvents.nextVoteAt, null);
+      assert.equal(body.chatEvents.nextChatEventAt, null);
+    }
+  });
+  test(board + " storage errors are not reported as an empty schedule", async () => {
+    const env = { EVENTS_DATA: { get: async () => { throw new Error("storage unavailable"); } } };
+    const response = await onRequestGet({params:{path:[board]}, env});
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).ok, false);
+  });
+}

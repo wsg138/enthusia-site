@@ -45,7 +45,7 @@ export async function onRequestGet({params,env,request}) {
   const html = (await page.text()).replace('<head>','<head><base href="/">')
     .replace(/<title>[^<]*<\/title>/,()=>'<title>'+title+'</title>')
     .replace('href="#main-content"',()=> 'href="'+escape(new URL(request.url).pathname)+'#main-content"')
-    .replace(/<section class="s-cream" aria-label="Posts"[\s\S]*?<\/main>/,()=>'<section class="s-cream release-main">'+content+'</section></main>')
+    .replace(/<section [^>]*aria-label="Posts"[\s\S]*?<\/main>/,()=>'<section class="s-cream release-main">'+content+'</section></main>')
     .replace(/src="assets\/exact-news\.js[^"]*"/,'src="/assets/news-article.js"')
     .replace('</head>','<link rel="stylesheet" href="/assets/news-article.css"></head>');
   const headers = new Headers(page.headers);
