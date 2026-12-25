@@ -466,43 +466,42 @@ function displayPage(page, previous) {
 function requestPage(previous, signal) {
   const status = statusFilter.value;
   if (status !== "ALL" && !Object.keys(statusNames).includes(status)) throw new Error("Invalid appeal status");
-  const origin = document.location.origin;
+
   const params = new URLSearchParams({ status });
   if (previous) params.set("cursor", previous.cursor);
-  const url = new URL("/api/reviewer/appeals?" + params, origin);
-  if (url.origin !== origin || url.pathname !== "/api/reviewer/appeals") {
-    throw new Error("Unexpected appeal endpoint");
-  }
-  return fetch(url, {
+  return fetch("/api/reviewer/appeals?" + params.toString(), {
     mode: "same-origin", credentials: "same-origin", redirect: "manual",
     headers: { accept: "application/json" }, signal
   });
 }
 
+function showLogin() {
+  clearQueue("Your staff session expired. Sign in again with Discord to restore Appeals.");
+  if (!signIn) return;
+  signIn.href = "/api/competitions/auth/discord/start?returnTo=%2Freviewer%2Fappeals.html";
+  signIn.hidden = false;
+}
+
+async function pageFailure(response, signal) {
+  const failure = [401, 503].includes(response.status) ? await response.json().catch(() => null) : null;
+  if (signal.aborted) return;
+  if (response.status === 401 && failure?.error === "staff_sign_in_required") return showLogin();
+  if (response.status === 503 && failure?.error === "staff_access_temporarily_unavailable") {
+    clearQueue("Staff access could not be checked. Use Refresh to try again.");
+    return;
+  }
+  if (![401, 403].includes(response.status)) throw new Error("Appeals unavailable");
+  clearQueue("Your account is not authorized to review appeals.");
+}
+
 async function fetchPage(previous, signal) {
   const response = await requestPage(previous, signal);
   if (signal.aborted) return;
-  if (response.status === 401 || response.status === 503) {
-    const failure = await response.json().catch(() => null);
-    if (signal.aborted) return;
-    if (response.status === 401 && failure?.error === "staff_sign_in_required") {
-      clearQueue("Your staff session expired. Sign in again with Discord to restore Appeals.");
-      if (signIn) {
-        signIn.href = "/api/competitions/auth/discord/start?returnTo=%2Freviewer%2Fappeals.html";
-        signIn.hidden = false;
-      }
-      return;
-    }
-    if (response.status === 503 && failure?.error === "staff_access_temporarily_unavailable") {
-      clearQueue("Staff access could not be checked. Use Refresh to try again.");
-      return;
-    }
-  }
-  if (response.status === 401 || response.status === 403 || response.type === "opaqueredirect" || response.redirected) {
+  if (response.type === "opaqueredirect" || response.redirected) {
     clearQueue("Your account is not authorized to review appeals.");
     return;
   }
-  if (!response.ok) throw new Error("Appeals unavailable");
+  if (!response.ok) return pageFailure(response, signal);
   const payload = await response.json();
   if (!signal.aborted) displayPage(readPage(payload, previous), previous);
 }

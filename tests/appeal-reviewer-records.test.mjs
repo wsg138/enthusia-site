@@ -94,8 +94,10 @@ test("reviewer pages use a status-scoped cursor and keep exact record identity",
       writes.push([path, JSON.parse(options.body).expectedVersion]);
       return { status: 409 };
     }
-    destinations.push(path);
-    reads.push([String(path), options.credentials, options.signal, options.mode, options.redirect]);
+    assert.match(path, /^\/api\/reviewer\/appeals\?status=/);
+    const destination = new URL(path, origin);
+    destinations.push(destination);
+    reads.push([String(destination), options.credentials, options.signal, options.mode, options.redirect]);
     return replies.shift();
   });
   status.value = "OPEN";
