@@ -1,3 +1,4 @@
+import {body} from './request-body.js';
 import {recordList} from './record-list.js';
 import {marketSummary} from './market-cache.js';
 import {mirrorRow,hasMirror} from '../koth-storage.js';
@@ -46,15 +47,6 @@ async function editor(request,env,allowDiscordPublisher=false){
   if(!s.roles.some(role=>roles.has(role)))return null;
   return {id:s.player?.uuid??s.subject,avatarUrl:discordAvatar(s.discord),name:s.player?.name??s.discord?.globalName??s.discord?.username??'Staff',
     rank:s.roles.includes('founder')?'Founder':s.roles.includes('admin')?'Admin':'Staff'};
-}
-async function body(request){
-  if(Number(request.headers.get('content-length')??0)>150000)throw new Error('body_too_large');
-  const reader=request.body?.getReader();if(!reader)throw new Error('missing_body');
-  const chunks=[];let size=0;
-  let finished=false;
-  while(!finished){const {done,value}=await reader.read();finished=done;if(done)break;size+=value.byteLength;if(size>150000){await reader.cancel();throw new Error('body_too_large');}chunks.push(value);}
-  const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length;}
-  return new TextDecoder().decode(bytes);
 }
 function staffRecord(input,actor){
   return {...validateRecord(input),authorName:actor.name??'Staff',authorRank:actor.rank??'Staff'};
