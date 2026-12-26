@@ -8,6 +8,7 @@ GUILDS_DIRECTORY_DEFAULT_URL = "https://guilds-origin.enthusia.info/api/communit
 GUILDS_PRESTIGE_DEFAULT_URL = "https://guilds-origin.enthusia.info/api/community/prestige"
 APP_ENV = "production"
 STAFF_API_TARGET = "production"
+WRAPPED_ENABLED = "false"
 COMPETITIONS_ENABLED = "true"
 COMPETITIONS_PUBLIC_ACCESS = "true"
 GALLERY_STAFF_MODERATION = "true"

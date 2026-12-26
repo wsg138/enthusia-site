@@ -4,7 +4,7 @@ async function pages(dir, rel='') {
   const out=[];
   for(const e of await readdir(dir,{withFileTypes:true})) {
     const p=path.posix.join(rel,e.name);
-    if(e.isDirectory()&&!['assets','preview','wiki-demo'].includes(e.name))out.push(...await pages(path.join(dir,e.name),p));
+    if(e.isDirectory()&&!['assets','preview','wiki-demo','wrapped'].includes(e.name))out.push(...await pages(path.join(dir,e.name),p));
     else if(e.isFile()&&e.name.endsWith('.html')&&e.name!=='celestial-test.html')out.push(p);
   }
   return out;
