@@ -424,21 +424,21 @@ function validateAnswer(field) {
   return field.input.validity.valid;
 }
 
-function answersValid() {
-  return answerFields.every(validateAnswer);
-}
-
 function otherPunishment(punishment) {
   return punishment && cooldownDraft?.draftId === state.draftId
     && String(punishment.id).toLowerCase() !== cooldownDraft.punishmentId;
 }
 
 function updateSubmitState() {
-  submitButton.disabled = !state.selected || otherPunishment(state.selected) || state.selected.appealable === false || !answersValid() || state.uploading || state.submitting;
+  submitButton.disabled = !state.selected || otherPunishment(state.selected) || state.selected.appealable === false || state.uploading || state.submitting;
 }
 
 function updateAnswer(field) {
-  field.count.textContent = field.input.value.length.toLocaleString();
+  const raw = field.input.value.length;
+  const plain = appealPlainText(field.input.value).length;
+  field.count.textContent = plain < field.minimum && plain !== raw
+    ? `${plain} of ${field.minimum} required characters · ${raw.toLocaleString()}`
+    : raw.toLocaleString();
   validateAnswer(field);
   if (!field.preview.hidden) renderAppealMarkup(field.preview, field.input.value);
   updateSubmitState();
@@ -946,10 +946,15 @@ function confirmsLinkedSubmission(response, receipt, attempt, sent) {
 async function submitAppeal(event) {
   event.preventDefault();
   if (state.submitting || state.uploading || otherPunishment(state.selected)) return;
-  if (!state.selected || state.selected.appealable === false || !answersValid()) {
-    result.textContent = "Complete every required answer before sending the appeal.";
-    form.reportValidity();
-    updateSubmitState();
+  if (!state.selected || state.selected.appealable === false) {
+    result.textContent = "Select an eligible punishment before sending your appeal.";
+    return;
+  }
+  const invalid = answerFields.find((field) => !validateAnswer(field));
+  if (invalid) {
+    if (invalid.input.hidden) togglePreview(invalid, invalid.root.querySelector("[data-preview]"));
+    result.textContent = invalid.input.validationMessage || "Check the highlighted answer.";
+    invalid.input.reportValidity();
     return;
   }
   const attempt = state.selected;
