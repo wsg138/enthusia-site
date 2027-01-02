@@ -25,6 +25,8 @@ test('Wrapped is off unless it is switched on, and production ships it off', asy
   const config = readFileSync('wrangler.toml', 'utf8');
   assert.match(config, /^WRAPPED_ENABLED = "false"$/m);
   assert.doesNotMatch(config, /WRAPPED_SAMPLES/);
+  assert.match(config, /\[\[env\.production\.d1_databases\]\]\nbinding = "WRAPPED_DB"\n/);
+  assert.equal(config.match(/WRAPPED_DB/g).length, 1, 'real records are bound to production only');
 });
 
 test('made-up players are served only where samples are allowed', async () => {

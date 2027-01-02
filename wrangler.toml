@@ -43,6 +43,12 @@ database_name = "enthusia-community"
 database_id = "1519be01-f6e5-4122-bdde-ef03fff5df27"
 migrations_dir = "migrations/community"
 
+[[env.production.d1_databases]]
+binding = "WRAPPED_DB"
+database_name = "enthusia-wrapped"
+database_id = "d27b6f06-af97-4d16-8707-65ddd24b1070"
+migrations_dir = "migrations/wrapped"
+
 [[env.production.r2_buckets]]
 bucket_name = "enthusia-competitions-media"
 binding = "COMPETITIONS_MEDIA"
